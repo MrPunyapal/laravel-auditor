@@ -1,0 +1,58 @@
+name: Release preflight
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'packages/rust/Cargo.toml'
+      - '.github/workflows/release-preflight.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Inspect proposed crate identity (read only)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import tomllib
+          import urllib.error
+          import urllib.request
+
+          with open("packages/rust/Cargo.toml", "rb") as manifest:
+              package = tomllib.load(manifest)["package"]
+          name, version = package["name"], package["version"]
+          assert package.get("publish") == ["crates-io"], "Unexpected publish registry"
+          assert name == "laravel-auditor", "Review crate identity before changing it"
+          for candidate in dict.fromkeys((name, name.replace("-", "_"))):
+              request = urllib.request.Request(
+                  "https://crates.io/api/v1/crates/" + candidate,
+                  headers={"User-Agent": "laravel-auditor-release-preflight (https://github.com/MrPunyapal/laravel-auditor)"},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      data = json.load(response)
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      raise
+                  print(f"{candidate}: registry returned 404; no crate found by this name.")
+                  continue
+              crate = data["crate"]
+              repository = crate.get("repository") or ""
+              expected = "https://github.com/MrPunyapal/laravel-auditor"
+              if repository.rstrip("/").removesuffix(".git").lower() != expected.lower():
+                  raise SystemExit("Crate exists with a different or absent repository; publication blocked.")
+              print(f"{candidate}: existing crate points to this repository. Verify ownership separately.")
+              if any(item["num"] == version for item in data["versions"]):
+                  print(f"Version {version} already exists; never republish or overwrite it.")
+          print("Lookup is not a reservation or proof of ownership. No publication was attempted.")
+          PY
