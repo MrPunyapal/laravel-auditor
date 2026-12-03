@@ -24,6 +24,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
+          import re
           import tomllib
           import urllib.error
           import urllib.request
@@ -46,8 +47,31 @@ jobs:
                       raise
                   print(f"{candidate}: registry returned 404; no crate found by this name.")
                   continue
-              crate = data["crate"]
-              repository = crate.get("repository") or ""
+              numeric = r"(?:0|[1-9][0-9]*)"
+              identifier = r"(?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
+              semver = re.compile(
+                  rf"^{numeric}\.{numeric}\.{numeric}"
+                  rf"(?:-{identifier}(?:\.{identifier})*)?"
+                  r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
+              )
+              crate = data.get("crate") if isinstance(data, dict) else None
+              versions = data.get("versions") if isinstance(data, dict) else None
+              if (
+                  not isinstance(crate, dict)
+                  or crate.get("id") != candidate
+                  or not isinstance(versions, list)
+                  or any(
+                      not isinstance(item, dict)
+                      or not isinstance(item.get("num"), str)
+                      or not semver.fullmatch(item["num"])
+                      for item in versions
+                  )
+              ):
+                  raise SystemExit("Registry response had an unexpected schema; publication blocked.")
+              repository = crate.get("repository")
+              if repository is not None and not isinstance(repository, str):
+                  raise SystemExit("Registry response had an unexpected schema; publication blocked.")
+              repository = repository or ""
               expected = "https://github.com/MrPunyapal/laravel-auditor"
               if repository.rstrip("/").removesuffix(".git").lower() != expected.lower():
                   raise SystemExit("Crate exists with a different or absent repository; publication blocked.")
