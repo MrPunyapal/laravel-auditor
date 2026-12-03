@@ -12,3 +12,37 @@ Run the application with its development-only Auditor build tag. See the package
 5. Write evidence-backed findings using `finding.schema.json`. Use `auditor:report`, `auditor:baseline` and `auditor:review` on complete, explicitly selected artifacts. Keep IDs stable and distinguish a missing finding from a verified fix.
 
 See [methodology.md](methodology.md) for severity, confidence and verification. Limit collected data to approved structural metadata. Keep credentials, database values, SQL expressions, private paths and raw source out of shared artifacts.
+
+## Evidence and review workflow
+
+Work in a trusted development checkout. Start with the changed packages, their callers, the registered routes, and the relevant tests. Inspect actual dependencies and the installed Laravel Go version; do not assume PHP Laravel APIs or behavior apply. Confirm that source files, build tags, workspace, connection and approval scope match the intended environment. Capture only approved metadata; never dump requests, environment variables, database rows, credentials, or raw migration SQL.
+
+### Security and authorization
+
+Trace each externally reachable handler from route registration through middleware, request validation, authorization and database access. Review the global middleware separately; inventory order is not dispatch precedence. Verify authentication and resource-level authorization for guests, other users and other tenants. Check request DTO binding, ownership filters and unsafe raw SQL or template escaping. Look for unsafe redirects, outbound request destinations, filesystem paths, and secrets in logs or errors. Confirm actual outcomes in representative integration tests before claiming a vulnerability.
+
+### Go architecture and correctness
+
+Trace dependencies across handlers, models, domain services and adapters. Prefer explicit contracts and narrow interfaces where they clarify behavior; flag cycles, hidden global state or duplicate rules only when they cause a concrete problem. Follow error paths, wrapping and sentinel/type checks (errors.Is and errors.As). Check that failure is not converted into success or ignored and that zero values, nil pointers, slices and maps are handled according to their intended contracts.
+
+### Concurrency and resource lifetime
+
+Identify shared mutable state, goroutine launch sites, cancellation ownership and shutdown paths. Verify synchronization and channel ownership, bounded queues and workers, select behavior on cancellation, and termination on error. Ensure context is propagated to DB, HTTP and background operations when appropriate, with deadlines and cancellation functions released. Inspect rows, files, response bodies, timers and transactions for cleanup on every exit, not only success. Use go test -race on relevant packages and targeted tests for interleavings; a passing race run does not prove absence of races or leaks.
+
+### Database and migrations
+
+Trace ORM/query-builder calls and transactions to check tenant predicates, parameterization, query counts, index usefulness and error/rollback handling. Verify catalog evidence with actual driver semantics; partial coverage does not imply absent indexes or constraints. Assess migration ordering, locks, rewrites, implicit commits, data backfills and rollback/recovery plans in a disposable representative database. Separate schema indicators from verified deployment impact.
+
+### Performance and dependencies
+
+Check query and network fan-out, unbounded reads, allocation hot spots, unnecessary serialization and cancellation behavior in relevant request paths. Measure with representative benchmarks, profiles, traces or query plans before asserting improvements. Inspect resolved module paths, versions, workspace replacements and direct versus transitive requirements. Use trusted advisory sources or govulncheck in an explicitly approved environment; distinguish vulnerable dependency versions from reachable vulnerable code. Do not automatically change dependencies or run networked commands.
+
+### Testing and conventions
+
+Use focused unit tests, httptest or Laravel Go's test helpers, real driver fixtures, table-driven boundary tests and failure-path assertions. Run relevant go test, go vet and go test -race commands where the trusted environment permits. Use fuzzing for parsers and untrusted input boundaries where useful. Check gofmt, clear package boundaries and exported API documentation; avoid style-only findings without practical consequence. Verify production build tags and binary dependency exclusion when reviewing development-only packages.
+
+### Record findings
+
+Keep stable IDs and include the exact safe reference, observed evidence, consequence, severity and independent confidence, proposed correction and verification method. Distinguish structural change, risk hypothesis and demonstrated failure. Do not claim absent baseline IDs are remediated. Summarize untested areas and incomplete evidence separately.
+
+References for verifying behavior: [Go diagnostics](https://go.dev/doc/diagnostics), [Go race detector](https://go.dev/doc/articles/race_detector), [context](https://pkg.go.dev/context), [database/sql](https://pkg.go.dev/database/sql), [Go modules](https://go.dev/ref/mod), [Go vulnerability management](https://go.dev/security/vuln/), and the [official Laravel Go framework source](https://github.com/laravel/go-framework). Use the version installed in the application.
