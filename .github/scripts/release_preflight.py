@@ -38,7 +38,9 @@ def _registry_response(candidate: str, open_url: Callable[..., Any]) -> dict[str
             data = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:
+            error.close()
             return None
+        error.close()
         raise PreflightError(f"Registry lookup failed with HTTP {error.code}; publication blocked.") from error
     except (TimeoutError, OSError, json.JSONDecodeError) as error:
         raise PreflightError("Registry lookup failed or returned invalid JSON; publication blocked.") from error

@@ -101,6 +101,7 @@ class ReleasePreflightTest(unittest.TestCase):
         for scenario in sorted(scenarios):
             with self.subTest(scenario=scenario):
                 self.run_case(scenario)
+        print(f"Validated {len(scenarios)} registry response scenarios")
 
     def test_unknown_crate_name_is_rejected_before_network_access(self):
         with self.assertRaises(PreflightError):
