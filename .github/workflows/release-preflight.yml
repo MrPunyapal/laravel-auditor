@@ -6,6 +6,8 @@ on:
     paths:
       - 'packages/rust/Cargo.toml'
       - '.github/workflows/release-preflight.yml'
+      - '.github/scripts/release_preflight.py'
+      - '.github/scripts/test_release_preflight.py'
 
 permissions:
   contents: read
@@ -19,64 +21,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Test registry preflight
+        run: python3 -m unittest discover -s .github/scripts -p 'test_release_preflight.py' -v
       - name: Inspect proposed crate identity (read only)
         shell: bash
-        run: |
-          python3 - <<'PY'
-          import json
-          import re
-          import tomllib
-          import urllib.error
-          import urllib.request
-
-          with open("packages/rust/Cargo.toml", "rb") as manifest:
-              package = tomllib.load(manifest)["package"]
-          name, version = package["name"], package["version"]
-          assert package.get("publish") == ["crates-io"], "Unexpected publish registry"
-          assert name == "laravel-auditor", "Review crate identity before changing it"
-          for candidate in dict.fromkeys((name, name.replace("-", "_"))):
-              request = urllib.request.Request(
-                  "https://crates.io/api/v1/crates/" + candidate,
-                  headers={"User-Agent": "laravel-auditor-release-preflight (https://github.com/MrPunyapal/laravel-auditor)"},
-              )
-              try:
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      data = json.load(response)
-              except urllib.error.HTTPError as error:
-                  if error.code != 404:
-                      raise
-                  print(f"{candidate}: registry returned 404; no crate found by this name.")
-                  continue
-              numeric = r"(?:0|[1-9][0-9]*)"
-              identifier = r"(?:0|[1-9][0-9]*|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)"
-              semver = re.compile(
-                  rf"^{numeric}\.{numeric}\.{numeric}"
-                  rf"(?:-{identifier}(?:\.{identifier})*)?"
-                  r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
-              )
-              crate = data.get("crate") if isinstance(data, dict) else None
-              versions = data.get("versions") if isinstance(data, dict) else None
-              if (
-                  not isinstance(crate, dict)
-                  or crate.get("id") != candidate
-                  or not isinstance(versions, list)
-                  or any(
-                      not isinstance(item, dict)
-                      or not isinstance(item.get("num"), str)
-                      or not semver.fullmatch(item["num"])
-                      for item in versions
-                  )
-              ):
-                  raise SystemExit("Registry response had an unexpected schema; publication blocked.")
-              repository = crate.get("repository")
-              if repository is not None and not isinstance(repository, str):
-                  raise SystemExit("Registry response had an unexpected schema; publication blocked.")
-              repository = repository or ""
-              expected = "https://github.com/MrPunyapal/laravel-auditor"
-              if repository.rstrip("/").removesuffix(".git").lower() != expected.lower():
-                  raise SystemExit("Crate exists with a different or absent repository; publication blocked.")
-              print(f"{candidate}: existing crate points to this repository. Verify ownership separately.")
-              if any(item["num"] == version for item in data["versions"]):
-                  raise SystemExit(f"Version {version} already exists (including yanked versions); publication blocked.")
-          print("Lookup is not a reservation or proof of ownership. No publication was attempted.")
-          PY
+        run: python3 .github/scripts/release_preflight.py
