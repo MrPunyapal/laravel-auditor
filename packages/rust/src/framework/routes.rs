@@ -174,7 +174,7 @@ pub fn capture_route_context(app: &Application) -> Result<Observation, Error> {
     } else {
         None
     };
-    let route_reason = order_reason.or_else(|| {
+    let route_reason = order_reason.or({
         if redacted_middleware {
             Some("redacted")
         } else if !records.is_empty() {

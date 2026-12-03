@@ -30,6 +30,8 @@ jobs:
         run: python3 ../sync-native-resources.py --check
       - name: Native conformance and unit tests
         run: cargo +${{ matrix.toolchain }} test
+      - name: Portable-only tests
+        run: cargo +${{ matrix.toolchain }} test --no-default-features
       - name: Clippy
         run: cargo +${{ matrix.toolchain }} clippy --all-targets -- -D warnings
       - name: Format
@@ -37,40 +39,15 @@ jobs:
       - name: Package verification
         run: cargo +${{ matrix.toolchain }} package --allow-dirty
 
-  framework-probe:
+  framework-consumer:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install minimum toolchain
         run: rustup toolchain install 1.99.0 --profile minimal
-      - name: Verify registry metadata
-        run: |
-          cargo +1.99.0 search laravel-rust --limit 10
-          cargo +1.99.0 search laravel-auditor --limit 10
-          cargo +1.99.0 info --registry crates-io laravel-rust
-          cargo +1.99.0 info --registry crates-io laravel-rust@0.1.5
-      - name: Boot official application skeleton at pinned source revision
-        run: |
-          git clone https://github.com/laravel/rust.git "$RUNNER_TEMP/laravel-rust-probe"
-          cd "$RUNNER_TEMP/laravel-rust-probe"
-          git checkout --detach 53c0ea15446e62fa719844c8b0a7426e72fc8baa
-          # Pin the tested framework version, rather than relying on a floating 0.1 requirement.
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("Cargo.toml")
-          text = path.read_text()
-          old = 'laravel-rust = { version = "0.1",'
-          assert text.count(old) == 1
-          path.write_text(text.replace(old, 'laravel-rust = { version = "=0.1.5",'))
-          PY
-          cargo +1.99.0 run -- route:list --json > "$RUNNER_TEMP/routes.json"
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-          routes = json.loads((Path(os.environ["RUNNER_TEMP"]) / "routes.json").read_text())
-          assert isinstance(routes, list) and routes
-          print(json.dumps(routes, indent=2))
-          PY
+      - name: Build package archive
+        run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
+      - name: Test packaged Auditor in official consumer
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
