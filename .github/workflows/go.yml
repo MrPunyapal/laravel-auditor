@@ -26,18 +26,21 @@ jobs:
           cache: false
       - name: Toolchain
         run: go version
+      - name: Check embedded resources
+        working-directory: .
+        run: python3 packages/sync-native-resources.py --check --package go
       - name: Verify committed module metadata
         run: |
           go mod tidy -diff
           go mod verify
       - name: Native package integration
-        run: go test -v .
+        run: go test -v ./...
       - name: Portable contract tests
         run: go test -v ./internal/observation
       - name: Portable vet
         run: go vet ./...
       - name: Portable race tests
-        run: go test -race ./internal/observation
+        run: go test -race ./...
       - name: Development-only exclusion in external consumer
         shell: bash
         run: |
@@ -101,7 +104,9 @@ jobs:
           with zipfile.ZipFile(data["Zip"]) as archive:
               names = set(archive.namelist())
               for name in ("go.mod", "go.sum", "LICENSE.md", "README.md", "auditor.go",
-                           "snapshot.go", "internal/observation/observation-v1.schema.json"):
+                           "snapshot.go", "internal/observation/observation-v1.schema.json",
+                           "resources/methodology.md", "resources/schema/finding.schema.json",
+                           "resources/skills/laravel-auditor-go/SKILL.md"):
                   assert prefix + name in names, name
               assert not any(name.startswith(prefix + "contracts/") for name in names)
               assert not any(name.startswith(prefix + "conformance/") for name in names)
@@ -112,6 +117,8 @@ jobs:
           go version -m enabled | grep -F "$module"
           ./enabled auditor:snapshot > snapshot.json
           ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
+          ./enabled auditor:install codex
+          test -s .agents/skills/laravel-auditor-go/SKILL.md
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -127,3 +134,64 @@ jobs:
             gofmt -d .
             exit 1
           fi
+
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            go: '1.27.0'
+          - os: windows-latest
+            go: '1.27.x'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - run: go test ./...
+      - run: go build -tags auditor ./examples/consumer
+      - run: go build ./examples/consumer
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: auditor_fixture
+          POSTGRES_USER: auditor
+          POSTGRES_PASSWORD: fixture
+        ports:
+          - 5432:5432
+        options: --health-cmd 'pg_isready -U auditor -d auditor_fixture' --health-interval 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: auditor_fixture
+          MYSQL_USER: auditor
+          MYSQL_PASSWORD: fixture
+          MYSQL_ROOT_PASSWORD: fixture-root
+        ports:
+          - 3306:3306
+        options: --health-cmd 'mysqladmin ping -h 127.0.0.1' --health-interval 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: packages/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: packages/go/go.mod
+          cache: false
+      - run: go test -run '^TestCatalogAndMigrationLedger$' -count=1 -v .
+        env:
+          AUDITOR_TEST_POSTGRES: postgres://auditor:fixture@127.0.0.1:5432/auditor_fixture?sslmode=disable
+          AUDITOR_TEST_MYSQL: mysql://auditor:fixture@127.0.0.1:3306/auditor_fixture

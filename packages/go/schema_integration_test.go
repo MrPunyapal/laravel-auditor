@@ -1,0 +1,108 @@
+package auditor_test
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+
+	auditor "github.com/MrPunyapal/laravel-auditor/packages/go"
+	laravel "go.laravel.com"
+	"go.laravel.com/config"
+	"go.laravel.com/crypt"
+	"go.laravel.com/db"
+	"go.laravel.com/db/mysql"
+	"go.laravel.com/db/postgres"
+	"go.laravel.com/db/sqlite"
+)
+
+func TestCatalogAndMigrationLedger(t *testing.T) {
+	cases := []struct {
+		name, url string
+		driver    db.Driver
+	}{
+		{"sqlite", "sqlite::memory:", sqlite.Driver},
+		{"pgsql", os.Getenv("AUDITOR_TEST_POSTGRES"), postgres.Driver},
+		{"mysql", os.Getenv("AUDITOR_TEST_MYSQL"), mysql.Driver},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.url == "" {
+				t.Skip("dedicated fixture database not configured")
+			}
+			t.Chdir(t.TempDir())
+			cfg := config.Default()
+			cfg.App.Env = config.Testing
+			cfg.App.Key = crypt.GenerateKey(cfg.App.Cipher)
+			cfg.Database.URL = tc.url
+			pkg := auditor.New()
+			pkg.Schema = &auditor.SchemaScope{Alias: "fixture", Scope: "fixture-catalog",
+				AllowTable: func(_ string, name string) bool { return name != "private_fixture" }}
+			neverRun := func(_ context.Context) error { t.Fatal("migration ran during snapshot"); return nil }
+			registered := []db.Migration{
+				{Name: "001_fixture", Run: neverRun},
+				{Name: "002_pending", Run: neverRun},
+			}
+			pkg.Migrations = &auditor.MigrationScope{Scope: "fixture-ledger", Registered: registered,
+				AllowName: func(name string) bool { return strings.HasSuffix(name, "_fixture") || name == "002_pending" }}
+			app, err := laravel.New(laravel.Options{Config: cfg, Env: config.NewEnv(nil),
+				Drivers: []db.Driver{tc.driver}, Packages: []laravel.Package{pkg}, Migrations: registered})
+			if err != nil {
+				t.Fatal("boot test application:", err)
+			}
+			t.Cleanup(func() { _ = app.Close() })
+			// Fixtures are constructed by the test, outside the auditor command.
+			ctx := app.Context(t.Context())
+			conn := db.From(ctx)
+			for _, stmt := range []string{
+				"create table audit_parent (id integer primary key)",
+				"create table audit_child (id integer primary key, parent_id integer, label varchar(64) default 'synthetic_private_default' not null, generated_id integer generated always as (id + 1) stored, constraint audit_parent_fk foreign key (parent_id) references audit_parent(id) on delete cascade)",
+				"create unique index audit_child_label on audit_child (label, parent_id)",
+				"create table private_fixture (secret varchar(64))",
+				"insert into audit_child (id, label) values (1, 'synthetic_private_row')",
+				"create table migrations (id integer primary key, migration varchar(255), batch integer)",
+				"insert into migrations (id, migration, batch) values (1, '001_fixture', 1)",
+			} {
+				if _, err := conn.Exec(ctx, stmt); err != nil {
+					t.Fatal("create catalog fixture:", err)
+				}
+			}
+			out, err := call(t, app, "auditor:snapshot")
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, secret := range []string{"synthetic_private_default", "synthetic_private_row", "private_fixture"} {
+				if strings.Contains(out, secret) {
+					t.Fatal("snapshot disclosed private fixture metadata")
+				}
+			}
+			var doc struct {
+				Sections map[string]struct {
+					Status  string
+					Records []map[string]any
+				}
+			}
+			if err := json.Unmarshal([]byte(out), &doc); err != nil {
+				t.Fatal(err)
+			}
+			got := map[string]map[string]any{}
+			for _, r := range doc.Sections["schema"].Records {
+				if n, ok := r["name"].(string); ok {
+					got[n] = r
+				}
+			}
+			if doc.Sections["schema"].Status != "partial" || got["generated_id"]["generated"] != true ||
+				got["audit_child_label"]["unique"] != true || got["generated_id"]["driver"] != tc.name {
+				t.Fatalf("unexpected catalog evidence: %s", out)
+			}
+			if tc.name != "sqlite" && got["audit_parent_fk"]["on_delete"] != "cascade" {
+				t.Fatalf("missing foreign key: %s", out)
+			}
+			ledger := doc.Sections["migrations"]
+			if ledger.Status != "observed" || len(ledger.Records) != 3 {
+				t.Fatalf("unexpected migration ledger: %s", out)
+			}
+		})
+	}
+}

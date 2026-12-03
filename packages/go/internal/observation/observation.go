@@ -30,7 +30,7 @@ func Parse(raw []byte) (*Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !schemaValid(v, schema) {
+	if schema.Validate(v) != nil {
 		return nil, errors.New("invalid observation schema")
 	}
 	d := &Document{data: v.(map[string]any), sections: map[string]section{}}

@@ -20,6 +20,19 @@ type Package struct {
 	// RouteDisclosure explicitly approves route metadata for portable output.
 	// Nil leaves route capture not_requested. Configure before application boot.
 	RouteDisclosure func(web.Route) bool
+	// RouteScope is a stable, non-sensitive label for the disclosure policy.
+	RouteScope string
+	// RouteSymbolPrefixes approves additional qualified handler and middleware
+	// prefixes, such as "example.com/app/".
+	RouteSymbolPrefixes []string
+	// DependencyGraph opts into an offline resolution of an application module or workspace.
+	DependencyGraph *DependencyGraph
+	// Schema opts into read-only catalog inspection on the command's application database.
+	Schema *SchemaScope
+	// Source opts into syntax-only inspection of explicitly selected Go files.
+	Source *SourceScope
+	// Migrations opts into read-only inspection of the application migration ledger.
+	Migrations *MigrationScope
 }
 
 var _ laravel.Package = (*Package)(nil)
@@ -37,7 +50,9 @@ func (p *Package) Register(app *laravel.Registrar) error {
 	app.Commands(&compareCommand{}, &snapshotCommand{
 		router: func() *routing.Router { return router },
 		allow:  allow,
+		config: *p,
 	})
+	app.Commands(workflowCommands(p.Source)...)
 	return nil
 }
 

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"runtime/debug"
 	"slices"
 	"strings"
 
@@ -20,11 +21,12 @@ const routeScope = "router-table-answered-methods"
 type snapshotCommand struct {
 	router func() *routing.Router
 	allow  func(web.Route) bool
+	config Package
 }
 
 func (*snapshotCommand) Name() string { return "auditor:snapshot" }
 func (*snapshotCommand) Description() string {
-	return "Capture explicitly approved route metadata as a portable observation"
+	return "Capture explicitly scoped application metadata as a portable observation"
 }
 
 type record = map[string]any
@@ -49,19 +51,35 @@ func (c *snapshotCommand) Run(ctx context.Context, console *console.Console) err
 		"authorization": unavailable("source", "not_requested", "not_requested"),
 		"migrations":    unavailable("source", "not_requested", "not_requested"),
 	}
+	if c.config.DependencyGraph != nil {
+		sections["dependencies"] = c.config.DependencyGraph.collect(ctx)
+	}
+	if c.config.Schema != nil {
+		sections["schema"] = c.config.Schema.collect(ctx)
+	}
+	if c.config.Source != nil {
+		sections["authorization"], sections["migrations"] = c.config.Source.collect(ctx)
+	}
+	if c.config.Migrations != nil {
+		sections["migrations"] = c.config.Migrations.collect(ctx, sections["migrations"])
+	}
 	if c.allow != nil {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if router := c.router(); router != nil {
-			routes, order, err := collectRoutes(ctx, router.Routes(), c.allow)
+		scope := routeScope
+		if safeLabel(c.config.RouteScope) {
+			scope += ":" + c.config.RouteScope
+		}
+		if router := c.router(); router != nil && (c.config.RouteScope == "" || safeLabel(c.config.RouteScope)) {
+			routes, order, err := collectRoutes(ctx, router.Routes(), c.allow, scope, c.config.RouteSymbolPrefixes)
 			if err != nil {
 				return err
 			}
 			sections["routes"], sections["route_order"] = routes, order
 		} else {
-			sections["routes"] = unavailable(routeScope, "failed", "collection_failed")
-			sections["route_order"] = unavailable(routeScope, "failed", "collection_failed")
+			sections["routes"] = unavailable(scope, "failed", "collection_failed")
+			sections["route_order"] = unavailable(scope, "failed", "collection_failed")
 		}
 	}
 	raw, err := json.Marshal(record{
@@ -70,8 +88,8 @@ func (c *snapshotCommand) Run(ctx context.Context, console *console.Console) err
 		"producer": record{
 			"language":          "go",
 			"framework":         "laravel",
-			"framework_version": laravel.Version,
-			"version":           "dev",
+			"framework_version": moduleBuildVersion("go.laravel.com", laravel.Version),
+			"version":           moduleBuildVersion("github.com/MrPunyapal/laravel-auditor/packages/go", "dev"),
 		},
 		"sections": sections,
 	})
@@ -103,12 +121,18 @@ var (
 	symbolPattern = regexp.MustCompile("^[a-zA-Z0-9_./.*()\\[\\],-]+$")
 )
 
-func safeSymbol(s string) bool {
-	return len(s) <= 512 && symbolPattern.MatchString(s) &&
-		!strings.Contains(s, "..") && !strings.HasPrefix(s, "/") &&
-		(strings.HasPrefix(s, "go.laravel.com/") || strings.HasPrefix(s, "go.laravel.com.") ||
-			strings.HasPrefix(s, "app/") || strings.HasPrefix(s, "app.") ||
-			strings.HasPrefix(s, "main."))
+func safeSymbol(s string, extra []string) bool {
+	if len(s) > 512 || !symbolPattern.MatchString(s) || strings.Contains(s, "..") || strings.HasPrefix(s, "/") {
+		return false
+	}
+	for _, prefixes := range [][]string{{"go.laravel.com/", "go.laravel.com.", "app/", "app.", "main."}, extra} {
+		for _, prefix := range prefixes {
+			if (strings.HasSuffix(prefix, "/") || strings.HasSuffix(prefix, ".")) && len(prefix) > 1 && strings.HasPrefix(s, prefix) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func nullableString(s string) any {
@@ -126,9 +150,9 @@ type routeCandidate struct {
 	redacted bool
 }
 
-func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route) bool) (evidenceSection, evidenceSection, error) {
-	routes := unavailable(routeScope, "partial", "incomplete_metadata")
-	order := evidenceSection{Status: "observed", Scope: routeScope, Records: []record{}}
+func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route) bool, scope string, prefixes []string) (evidenceSection, evidenceSection, error) {
+	routes := unavailable(scope, "partial", "incomplete_metadata")
+	order := observed(scope)
 	candidates := make([]routeCandidate, 0, len(native))
 	counts := map[string]int{}
 	redacted := false
@@ -169,7 +193,10 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 		counts[string(key)]++
 		// The policy is local application code. It approves all fields
 		// eligible for emission, not just the URI.
-		approved := allow(route)
+		policyRoute := route
+		policyRoute.Methods = slices.Clone(route.Methods)
+		policyRoute.Middleware = slices.Clone(route.Middleware)
+		approved := allow(policyRoute)
 		if !approved {
 			redacted = true
 			candidates = append(candidates, routeCandidate{identity: string(key)})
@@ -197,7 +224,7 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 			}
 		}
 		if route.Handler != "" {
-			if safeSymbol(route.Handler) {
+			if safeSymbol(route.Handler, prefixes) {
 				full["handler"] = route.Handler
 			} else {
 				metadataRedacted = true
@@ -205,7 +232,7 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 		}
 		middleware := make([]string, 0, len(route.Middleware))
 		for _, name := range route.Middleware {
-			if !safeSymbol(name) {
+			if !safeSymbol(name, prefixes) {
 				middleware = nil
 				metadataRedacted = true
 				break
@@ -247,4 +274,24 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 		routes.Status, routes.Reason = "observed", nil
 	}
 	return routes, order, nil
+}
+
+func moduleBuildVersion(path, fallback string) string {
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, module := range info.Deps {
+			if module.Path != path {
+				continue
+			}
+			if module.Replace != nil {
+				if moduleVersion.MatchString(module.Replace.Version) {
+					return module.Replace.Version
+				}
+				return "local"
+			}
+			if moduleVersion.MatchString(module.Version) {
+				return module.Version
+			}
+		}
+	}
+	return fallback
 }

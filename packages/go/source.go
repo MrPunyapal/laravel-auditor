@@ -1,0 +1,248 @@
+package auditor
+
+import (
+	"context"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io/fs"
+	"os"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"go.laravel.com/db"
+)
+
+// SourceScope approves repository-relative Go files for syntax inspection.
+// Scope identifies the file selection and disclosure boundary.
+type SourceScope struct {
+	Root  string
+	Scope string
+	Files []string
+}
+
+// MigrationScope inspects the default connection's Laravel migration ledger.
+// Registered is the registration list supplied by the host, if available.
+type MigrationScope struct {
+	Scope      string
+	Registered []db.Migration
+	AllowName  func(string) bool
+}
+
+var sourcePath = regexp.MustCompile(`^[A-Za-z0-9_./-]{1,240}\.go$`)
+
+func (s SourceScope) collect(ctx context.Context) (evidenceSection, evidenceSection) {
+	authScope, migrationScope := "go-source:"+s.Scope, "go-source:"+s.Scope
+	if !safeLabel(s.Scope) {
+		authScope, migrationScope = "go-source", "go-source"
+	}
+	auth, migrations := observed(authScope), observed(migrationScope)
+	indicators, ok := s.scan(ctx, &auth, &migrations)
+	_ = indicators
+	if !ok {
+		return unavailable(authScope, "failed", "collection_failed"), unavailable(migrationScope, "failed", "collection_failed")
+	}
+	return auth, migrations
+}
+
+func (s SourceScope) scan(ctx context.Context, auth, migrations *evidenceSection) ([]migrationIndicator, bool) {
+	if !safeLabel(s.Scope) || s.Root == "" || len(s.Files) > 2000 {
+		return nil, false
+	}
+	root, err := os.OpenRoot(s.Root)
+	if err != nil {
+		return nil, false
+	}
+	defer root.Close()
+	files := slices.Clone(s.Files)
+	slices.Sort(files)
+	var indicators []migrationIndicator
+	for _, name := range slices.Compact(files) {
+		if ctx.Err() != nil || !fs.ValidPath(name) || !sourcePath.MatchString(name) {
+			return nil, false
+		}
+		raw, err := readRegular(root.FS(), name, 1<<20)
+		if err != nil {
+			return nil, false
+		}
+		fset := token.NewFileSet()
+		f, err := parser.ParseFile(fset, name, raw, 0)
+		if err != nil {
+			return nil, false
+		}
+		indicators = append(indicators, inspectSource(fset, f, name, auth, migrations)...)
+	}
+	// This is a scan of selected syntax across build variants, without Go type
+	// checking, indirect calls, package registration or runtime decisions.
+	auth.markPartial("incomplete_metadata")
+	migrations.markPartial("incomplete_metadata")
+	return indicators, true
+}
+
+func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migrations *evidenceSection) []migrationIndicator {
+	imports := map[string]string{}
+	for _, spec := range f.Imports {
+		path, _ := strconv.Unquote(spec.Path.Value)
+		switch path {
+		case "go.laravel.com/auth", "go.laravel.com/db", "go.laravel.com/schema":
+			alias := path[strings.LastIndex(path, "/")+1:]
+			if spec.Name != nil {
+				alias = spec.Name.Name
+			}
+			if alias != "_" && alias != "." {
+				imports[alias] = path
+			}
+		}
+	}
+	reference := func(pos token.Pos) string {
+		p := fset.PositionFor(pos, false)
+		return name + ":" + strconv.Itoa(p.Line) + ":" + strconv.Itoa(p.Column)
+	}
+	var indicators []migrationIndicator
+	var inspectRun func(ast.Node)
+	inspectRun = func(node ast.Node) {
+		ast.Inspect(node, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+			pkg, method := importedSelector(call.Fun, imports)
+			if pkg == "go.laravel.com/schema" && slices.Contains([]string{"Drop", "DropIfExists", "Rename", "DropAllTables", "Alter"}, method) {
+				indicators = append(indicators, migrationIndicator{Operation: method, Reference: reference(call.Pos())})
+			}
+			return true
+		})
+	}
+	inspectMigration := func(elements []ast.Expr, pos token.Pos) {
+		migrations.Records = append(migrations.Records, record{"kind": "source_declaration", "reference": reference(pos)})
+		for _, element := range elements {
+			field, ok := element.(*ast.KeyValueExpr)
+			if !ok {
+				continue
+			}
+			key, ok := field.Key.(*ast.Ident)
+			if !ok {
+				continue
+			}
+			switch key.Name {
+			case "Run":
+				switch run := field.Value.(type) {
+				case *ast.FuncLit:
+					inspectRun(run.Body)
+				case *ast.Ident:
+					if run.Obj != nil {
+						if declaration, ok := run.Obj.Decl.(*ast.FuncDecl); ok && declaration.Body != nil {
+							inspectRun(declaration.Body)
+						}
+					}
+				}
+			case "NoTransaction":
+				if literal, ok := field.Value.(*ast.Ident); ok && literal.Name == "true" && literal.Obj == nil {
+					indicators = append(indicators, migrationIndicator{Operation: "NoTransaction", Reference: reference(field.Pos())})
+				}
+			}
+		}
+	}
+	ast.Inspect(f, func(node ast.Node) bool {
+		switch n := node.(type) {
+		case *ast.CallExpr:
+			pkg, selector := importedSelector(n.Fun, imports)
+			if pkg == "go.laravel.com/auth" && slices.Contains([]string{"Can", "Allows", "Authorize", "AuthorizeFor"}, selector) {
+				auth.Records = append(auth.Records, record{"kind": "call_site", "reference": reference(n.Pos())})
+			}
+		case *ast.FuncDecl:
+			if n.Type.Results != nil {
+				for _, result := range n.Type.Results.List {
+					pkg, selector := importedSelector(result.Type, imports)
+					if pkg == "go.laravel.com/auth" && (selector == "Ability" || selector == "GuestAbility") {
+						auth.Records = append(auth.Records, record{"kind": "ability_declaration", "reference": reference(n.Pos())})
+						break
+					}
+				}
+			}
+		case *ast.CompositeLit:
+			pkg, selector := importedSelector(n.Type, imports)
+			if pkg == "go.laravel.com/db" && selector == "Migration" {
+				inspectMigration(n.Elts, n.Pos())
+			}
+			if typ, ok := n.Type.(*ast.ArrayType); ok {
+				pkg, selector := importedSelector(typ.Elt, imports)
+				if pkg == "go.laravel.com/db" && selector == "Migration" {
+					for _, entry := range n.Elts {
+						if literal, ok := entry.(*ast.CompositeLit); ok && literal.Type == nil {
+							inspectMigration(literal.Elts, literal.Pos())
+						}
+					}
+				}
+			}
+		}
+		return true
+	})
+	return indicators
+}
+
+func importedSelector(expr ast.Expr, imports map[string]string) (string, string) {
+	switch n := expr.(type) {
+	case *ast.IndexExpr:
+		expr = n.X
+	case *ast.IndexListExpr:
+		expr = n.X
+	}
+	sel, ok := expr.(*ast.SelectorExpr)
+	if !ok {
+		return "", ""
+	}
+	alias, ok := sel.X.(*ast.Ident)
+	if !ok || alias.Obj != nil {
+		return "", ""
+	}
+	return imports[alias.Name], sel.Sel.Name
+}
+
+func (m MigrationScope) collect(ctx context.Context, source evidenceSection) evidenceSection {
+	if !safeLabel(m.Scope) || m.AllowName == nil {
+		return unavailable("go-migration-ledger", "failed", "collection_failed")
+	}
+	scope := "go-migration-ledger:" + m.Scope
+	if source.Status != "not_requested" {
+		scope += ":" + source.Scope
+	}
+	runtime := observed(scope)
+	runtime.Records = append(runtime.Records, source.Records...)
+	if source.Status != "not_requested" && source.Status != "observed" || m.Registered == nil {
+		runtime.markPartial("incomplete_metadata")
+	}
+	conn := db.From(ctx)
+	if conn == nil || conn.Pool() == nil {
+		return migrationLedgerFailed(runtime)
+	}
+	ctx, cancel := context.WithTimeout(ctx, evidenceTimeout)
+	defer cancel()
+	statuses, err := (db.Migrator{DB: conn, Migrations: m.Registered}).Status(ctx)
+	if err != nil {
+		return migrationLedgerFailed(runtime)
+	}
+	for _, status := range statuses {
+		if len(status.Name) > 160 || !namePattern.MatchString(status.Name) || !m.AllowName(status.Name) {
+			runtime.markPartial("redacted")
+			continue
+		}
+		if status.Registered {
+			runtime.Records = append(runtime.Records, record{"kind": "registered", "reference": status.Name})
+		}
+		if status.Batch > 0 {
+			runtime.Records = append(runtime.Records, record{"kind": "applied", "reference": status.Name})
+		}
+	}
+	return runtime
+}
+
+func migrationLedgerFailed(runtime evidenceSection) evidenceSection {
+	if len(runtime.Records) > 0 {
+		runtime.markPartial("incomplete_metadata")
+		return runtime
+	}
+	return unavailable(runtime.Scope, "failed", "collection_failed")
+}
