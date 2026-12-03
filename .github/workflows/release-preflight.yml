@@ -53,6 +53,6 @@ jobs:
                   raise SystemExit("Crate exists with a different or absent repository; publication blocked.")
               print(f"{candidate}: existing crate points to this repository. Verify ownership separately.")
               if any(item["num"] == version for item in data["versions"]):
-                  print(f"Version {version} already exists; never republish or overwrite it.")
+                  raise SystemExit(f"Version {version} already exists (including yanked versions); publication blocked.")
           print("Lookup is not a reservation or proof of ownership. No publication was attempted.")
           PY
