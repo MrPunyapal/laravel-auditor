@@ -107,14 +107,14 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 			got := map[string]map[string]any{}
 			for _, r := range doc.Sections["schema"].Records {
 				if n, ok := r["name"].(string); ok {
-					got[n] = r
+					got[r["kind"].(string)+":"+n] = r
 				}
 			}
-			if doc.Sections["schema"].Status != "partial" || got["generated_id"]["generated"] != true ||
-				got["audit_child_label"]["unique"] != true || got["generated_id"]["driver"] != tc.name {
+			if doc.Sections["schema"].Status != "partial" || got["column:generated_id"]["generated"] != true ||
+				got["index:audit_child_label"]["unique"] != true || got["column:generated_id"]["driver"] != tc.name {
 				t.Fatalf("unexpected catalog evidence: %s", out)
 			}
-			if tc.name != "sqlite" && got["audit_parent_fk"]["on_delete"] != "cascade" {
+			if tc.name != "sqlite" && got["foreign_key:audit_parent_fk"]["on_delete"] != "cascade" {
 				t.Fatalf("missing foreign key: %s", out)
 			}
 			ledger := doc.Sections["migrations"]

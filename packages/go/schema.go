@@ -22,7 +22,7 @@ type SchemaScope struct {
 }
 
 var catalogName = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_$]{0,127}$`)
-var catalogType = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_ .(),\[\]]{0,127}$`)
+var catalogType = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9_ .]*(\([0-9]+(, *[0-9]+)*\))?([a-zA-Z0-9_ .]|\[\])*$`)
 
 func (s SchemaScope) collect(ctx context.Context) evidenceSection {
 	if !safeLabel(s.Alias) || !safeLabel(s.Scope) || s.AllowTable == nil {
@@ -173,7 +173,7 @@ func (s SchemaScope) inspectTable(ctx context.Context, section *evidenceSection,
 	}
 	known := make(map[string]bool, len(columns))
 	for _, column := range columns {
-		if !catalogName.MatchString(column.Name) || !catalogType.MatchString(column.NativeType) {
+		if !catalogName.MatchString(column.Name) || len(column.NativeType) > 128 || !catalogType.MatchString(column.NativeType) {
 			section.markPartial("redacted")
 			continue
 		}

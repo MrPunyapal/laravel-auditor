@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/MrPunyapal/laravel-auditor/packages/go"
@@ -25,11 +26,14 @@ func boot(t *testing.T, enabled bool) *laravel.App {
 	options := laravel.Options{
 		Config: cfg,
 		Env:    config.NewEnv(nil),
+		Middleware: func(m *laravel.Middleware, _ *config.Config) {
+			m.Global.Append(web.MiddlewareFunc(fixtureGlobal))
+		},
 		Routes: laravel.Routes{
 			Web: func(route *routing.Router, _ *config.Config) {
 				route.Get("/auditor-fixture/{id}", func(*web.Request) *web.Response {
 					return web.Text("fixture")
-				}).Name("fixture.show")
+				}).Name("fixture.show").Middleware(web.MiddlewareFunc(fixtureFirst), web.MiddlewareFunc(fixtureSecond))
 				route.Post("/synthetic-sensitive-token", func(*web.Request) *web.Response {
 					return web.Text("fixture")
 				})
@@ -39,6 +43,8 @@ func boot(t *testing.T, enabled bool) *laravel.App {
 	if enabled {
 		pkg := auditor.New()
 		pkg.RouteDisclosure = func(r web.Route) bool { return r.Name == "fixture.show" }
+		pkg.RouteScope = "public-fixture"
+		pkg.RouteSymbolPrefixes = []string{"github.com/MrPunyapal/laravel-auditor/packages/go_test."}
 		options.Packages = []laravel.Package{pkg}
 	}
 	app, err := laravel.New(options)
@@ -52,6 +58,10 @@ func boot(t *testing.T, enabled bool) *laravel.App {
 	})
 	return app
 }
+
+func fixtureFirst(r *web.Request, next web.Next) *web.Response  { return next(r) }
+func fixtureSecond(r *web.Request, next web.Next) *web.Response { return next(r) }
+func fixtureGlobal(r *web.Request, next web.Next) *web.Response { return next(r) }
 
 func call(t *testing.T, app *laravel.App, args ...string) (string, error) {
 	t.Helper()
@@ -150,6 +160,10 @@ func TestWithoutPackage(t *testing.T) {
 
 func TestNativeSnapshot(t *testing.T) {
 	app := boot(t, true)
+	standalone := boot(t, false)
+	if len(app.Routes()) != len(standalone.Routes()) {
+		t.Fatal("registering Auditor changed the route table")
+	}
 	out, err := call(t, app, "auditor:snapshot")
 	if err != nil {
 		t.Fatal(err)
@@ -178,6 +192,11 @@ func TestNativeSnapshot(t *testing.T) {
 		routes.Records[0]["constraint_parameters"] != nil ||
 		doc.Sections["schema"].Status != "not_requested" {
 		t.Fatalf("unexpected snapshot: %s", out)
+	}
+	middleware, ok := routes.Records[0]["middleware"].([]any)
+	if !ok || len(middleware) < 2 || !strings.HasSuffix(middleware[len(middleware)-2].(string), ".fixtureFirst") ||
+		!strings.HasSuffix(middleware[len(middleware)-1].(string), ".fixtureSecond") || strings.Contains(out, ".fixtureGlobal") {
+		t.Fatalf("unexpected route middleware scope or order: %s", out)
 	}
 	path := filepath.Join(t.TempDir(), "snapshot.json")
 	if err := os.WriteFile(path, []byte(out), 0o600); err != nil {

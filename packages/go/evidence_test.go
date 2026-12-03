@@ -44,12 +44,13 @@ func TestResolvedModuleGraph(t *testing.T) {
 		t.Fatalf("unexpected local identity: %s", raw)
 	}
 
-	work := writeFixture(t, root, "go.work", "go 1.27\n\nuse (\n ./app\n ./second\n)\n")
-	writeFixture(t, root, "second/go.mod", "module example.com/second\n\ngo 1.27\n")
+	work := writeFixture(t, root, "go.work", "go 1.27\n\nuse (\n ./app\n ./second\n)\n\nreplace example.com/transitive => ./transitive\n")
+	writeFixture(t, root, "second/go.mod", "module example.com/second\n\ngo 1.27\n\nrequire example.com/transitive v0.1.1\n")
 	t.Setenv("GOWORK", work)
 	graph.Scope = "workspace"
 	section = graph.collect(t.Context())
-	if section.Status != "partial" || len(section.Records) != 2 || section.Records[0]["direct"] != nil {
+	if section.Status != "observed" || len(section.Records) != 2 || section.Records[0]["direct"] != true ||
+		section.Records[1]["direct"] != true || !strings.Contains(section.Scope, ":workspace:") {
 		t.Fatalf("unexpected workspace graph: %#v", section)
 	}
 	if _, err := os.Stat(work + ".sum"); !errors.Is(err, os.ErrNotExist) {
@@ -61,6 +62,33 @@ func TestResolvedModuleGraph(t *testing.T) {
 	if section.Status != "partial" || len(section.Records) != 0 || section.Reason != "redacted" {
 		t.Fatalf("unexpected private graph: %#v", section)
 	}
+}
+
+func TestVersionedModuleReplacement(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("GOWORK", "off")
+	writeFixture(t, root, "go.mod", "module example.com/fixture\n\ngo 1.27\n\nrequire example.com/mapped v1.2.0\n"+
+		"replace example.com/mapped => github.com/google/uuid v1.6.0\n")
+	sums, err := os.ReadFile("go.sum")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFixture(t, root, "go.sum", string(sums))
+	graph := DependencyGraph{Directory: root, Scope: "replacement", AllowModule: func(string) bool { return true }}
+	section := graph.collect(t.Context())
+	if section.Status != "observed" {
+		t.Fatalf("expected versioned build list: %#v", section)
+	}
+	for _, module := range section.Records {
+		if module["package"] == "example.com/mapped" {
+			replacement, ok := module["replacement"].(record)
+			if !ok || module["version"] != "v1.2.0" || replacement["package"] != "github.com/google/uuid" || replacement["version"] != "v1.6.0" {
+				t.Fatalf("unexpected replacement: %#v", module)
+			}
+			return
+		}
+	}
+	t.Fatal("original module identity missing")
 }
 
 func TestSelectedSource(t *testing.T) {

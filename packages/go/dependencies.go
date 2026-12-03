@@ -3,6 +3,7 @@ package auditor
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -28,6 +29,7 @@ type DependencyGraph struct {
 type listedModule struct {
 	Path     string
 	Version  string
+	GoMod    string
 	Main     bool
 	Indirect bool
 	Replace  *listedModule
@@ -69,12 +71,14 @@ func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
 	}
 	workspace := strings.TrimSpace(string(workPath))
 	if workspace != "" && workspace != "off" {
+		scope = "go-resolved-build-list:workspace:" + g.Scope
 		workspace, err = copyWorkspace(workspace, scratch)
 		if err != nil {
 			return failed
 		}
 	} else {
 		workspace = "off"
+		scope = "go-resolved-build-list:module:" + g.Scope
 	}
 	// Resolve the app's selected module/workspace without updating manifests or
 	// accessing a proxy, VCS server, checksum service or toolchain downloader.
@@ -104,7 +108,7 @@ func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
 	if cmd.Wait() != nil || limited.N == 0 {
 		return failed
 	}
-	return g.buildList(scope, modules)
+	return g.buildList(scope, modules, workspace != "off")
 }
 
 // In workspace mode the Go tool can update go.work.sum even with
@@ -121,9 +125,18 @@ func copyWorkspace(original, scratch string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	seen := map[string]bool{}
 	for _, use := range work.Use {
+		absolute := use.Path
 		if !filepath.IsAbs(use.Path) {
-			absolute := filepath.ToSlash(filepath.Join(dir, use.Path))
+			absolute = filepath.Join(dir, use.Path)
+		}
+		absolute = filepath.ToSlash(filepath.Clean(absolute))
+		if seen[absolute] {
+			return "", errors.New("duplicate workspace module directory")
+		}
+		seen[absolute] = true
+		if absolute != use.Path {
 			module := use.ModulePath
 			if err := work.DropUse(use.Path); err != nil {
 				return "", err
@@ -160,16 +173,12 @@ func copyWorkspace(original, scratch string) (string, error) {
 	return copyPath, nil
 }
 
-func (g DependencyGraph) buildList(scope string, modules []listedModule) evidenceSection {
+func (g DependencyGraph) buildList(scope string, modules []listedModule, workspace bool) evidenceSection {
 	section := observed(scope)
-	mainCount := 0
-	for _, m := range modules {
-		if m.Main {
-			mainCount++
-		}
+	var workspaceDirect map[string]bool
+	if workspace {
+		workspaceDirect = workspaceRequirements(modules)
 	}
-	// Multiple main modules have no single direct-dependency perspective.
-	// A workspace with one main module has that module's perspective.
 	seen := map[[2]string]int{}
 	for _, m := range modules {
 		if !m.Main {
@@ -189,9 +198,13 @@ func (g DependencyGraph) buildList(scope string, modules []listedModule) evidenc
 			continue
 		}
 		var direct any = !m.Indirect
-		if mainCount != 1 {
-			direct = nil
-			section.markPartial("incomplete_metadata")
+		if workspace {
+			if workspaceDirect == nil {
+				direct = nil
+				section.markPartial("incomplete_metadata")
+			} else {
+				direct = workspaceDirect[m.Path]
+			}
 		}
 		var replacement any
 		if r := m.Replace; r != nil {
@@ -219,6 +232,35 @@ func (g DependencyGraph) buildList(scope string, modules []listedModule) evidenc
 		})
 	}
 	return section
+}
+
+// The workspace build list can select a version different from a particular
+// main's require directive. A selected path is direct if any active main has
+// a non-indirect requirement for that path.
+func workspaceRequirements(modules []listedModule) map[string]bool {
+	direct := map[string]bool{}
+	for _, m := range modules {
+		if !m.Main {
+			continue
+		}
+		if !filepath.IsAbs(m.GoMod) {
+			return nil
+		}
+		raw, err := readRegular(os.DirFS(filepath.Dir(m.GoMod)), filepath.Base(m.GoMod), 1<<20)
+		if err != nil {
+			return nil
+		}
+		manifest, err := modfile.ParseLax("go.mod", raw, nil)
+		if err != nil {
+			return nil
+		}
+		for _, req := range manifest.Require {
+			if !req.Indirect {
+				direct[req.Mod.Path] = true
+			}
+		}
+	}
+	return direct
 }
 
 func (g DependencyGraph) approved(path string) bool {
