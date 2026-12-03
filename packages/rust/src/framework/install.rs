@@ -24,6 +24,7 @@ const SKILLS: &[(&str, &str)] = &[
 #[derive(Clone, Copy, clap::ValueEnum)]
 enum Agent {
     Codex,
+    #[value(alias = "claude-code", alias = "claude_code")]
     Claude,
 }
 

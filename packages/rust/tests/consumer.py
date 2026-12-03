@@ -155,6 +155,7 @@ def assert_catalog(command, alias, driver):
     assert key["columns"] == ["a", "z"] and key["target_columns"] == ["second", "first"]
     assert key["on_delete"] == "cascade"
     assert sections["migrations"]["status"] == "observed"
+    print(f"{driver}: read-only catalog, composite keys, generated state and privacy verified.")
     return sections["migrations"]["records"]
 
 
@@ -227,7 +228,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
 
         tree = run(CARGO + ["tree", "--no-default-features", "--edges", "normal,build"], app).stdout
         assert "laravel-auditor" not in tree
-        assert "auditor:context" not in command(False, "list").stdout
+        assert "auditor:" not in command(False, "list").stdout
         native = json.loads(command(False, "route:list", "--json").stdout)
         assert native
         default_symbols = run(["nm", "-C", str(binary)], app).stdout
@@ -237,7 +238,8 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         enabled_tree = run(CARGO + ["tree", "--features", "auditor", "--edges", "normal,build"], app).stdout
         assert "laravel-auditor" in enabled_tree
         help_text = command(True, "list").stdout
-        assert "auditor:context" in help_text and "auditor:compare" in help_text
+        assert all(f"auditor:{name}" in help_text for name in
+                   ("context", "compare", "report", "baseline", "migration-risk", "install"))
         enabled_symbols = run(["nm", "-C", str(binary)], app).stdout
         assert "laravel_auditor::" in enabled_symbols
         assert json.loads(command(True, "route:list", "--json").stdout) == native
@@ -257,9 +259,12 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         assert sections["route_order"]["records"] == expected_order
         rows = {record["uri"]: record for record in sections["routes"]["records"]}
         assert rows["/api/audit-any"]["methods"] == ["ANY"]
+        assert rows["/api/audit-any"]["method_semantics"] == "unknown"
         assert rows["/api/audit-head"]["methods"] == ["HEAD"]
+        assert rows["/api/audit-head"]["method_semantics"] == "explicit"
         assert rows["/api/audit-redirect"]["handler"] is None
         assert rows["/"]["middleware"] == native[0]["middleware"]
+        assert rows["/"]["method_semantics"] == "unknown"
         assert all(sections[key]["status"] == "not_requested" for key in ("schema", "dependencies", "authorization"))
         assert {"kind": "registered", "reference": migration.stem} in sections["migrations"]["records"]
         print(f"Enabled consumer: native commands, route order and redaction verified ({len(native)} routes).")
@@ -267,6 +272,19 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         ledger = assert_catalog(command, "audit-sqlite", "sqlite")
         assert {"kind": "applied", "reference": "2000_01_01_000001_applied_fixture"} in ledger
         assert sqlite.read_bytes() == sqlite_before
+        schema_before = temp / "schema-before.json"
+        schema_after = temp / "schema-after.json"
+        with sqlite3.connect(sqlite) as conn:
+            conn.execute("DROP INDEX redacted_partial")
+        schema_before.write_text(command(True, "auditor:context", "--connection", "audit-sqlite").stdout)
+        with sqlite3.connect(sqlite) as conn:
+            conn.execute("CREATE TABLE audited_change (identifier TEXT NOT NULL)")
+        schema_after.write_text(command(True, "auditor:context", "--connection", "audit-sqlite").stdout)
+        changes = json.loads(command(True, "auditor:compare", str(schema_before), str(schema_after), "--section", "schema").stdout)
+        assert changes == {"status": "compared", "added": [
+            ["column", "audit-sqlite", "sqlite", None, "audited_change", "identifier"],
+            ["table", "audit-sqlite", "sqlite", None, "audited_change"],
+        ], "removed": [], "modified": [], "order_changed": False}
         if os.environ.get("AUDITOR_TEST_POSTGRES"):
             assert_catalog(command, "audit-postgres", "pgsql")
         if os.environ.get("AUDITOR_TEST_MYSQL"):
@@ -287,9 +305,18 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         assert set(versions) == {"1.0.0", "2.0.0"}
         assert versions["1.0.0"]["features"] == ["fixture-feature"]
         assert any(record["workspace"] and record["direct"] for record in deps["records"])
+        invalid_root = command(True, "auditor:context", "--source-root", str(temp / "canary-missing-source"))
+        assert json.loads(invalid_root.stdout)["sections"]["authorization"]["status"] == "failed"
+        assert "canary-missing-source" not in invalid_root.stdout + invalid_root.stderr
         target = command(True, "auditor:context", "--manifest-path", str(manifest), "--target", "x86_64-pc-windows-msvc")
         records = json.loads(target.stdout)["sections"]["dependencies"]["records"]
         assert all(record["version"] != "2.0.0" for record in records)
+        lock = manifest.with_name("Cargo.lock")
+        lock.unlink()
+        missing_lock = command(True, "auditor:context", "--manifest-path", str(manifest))
+        assert json.loads(missing_lock.stdout)["sections"]["dependencies"]["status"] == "failed"
+        assert not lock.exists()
+        assert "canary-cargo-path-secret" not in missing_lock.stdout + missing_lock.stderr
         risk = command(True, "auditor:migration-risk", "--source-root", str(app))
         assert "canary-source-secret" not in risk.stdout + risk.stderr
         assert any(signal["kind"] == "sql_review_candidate" for signal in json.loads(risk.stdout)["signals"])
@@ -309,6 +336,11 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         existing.write_text("existing skill")
         command(True, "auditor:install", "--agent", "codex", "--root", str(temp), expected=1)
         assert existing.read_text() == "existing skill"
+        external = temp / "external"
+        external.mkdir()
+        (app / ".claude").symlink_to(external, target_is_directory=True)
+        command(True, "auditor:install", "--agent", "claude-code", "--root", str(app), expected=1)
+        assert not list(external.iterdir())
 
         before = temp / "before.json"
         after = temp / "after.json"

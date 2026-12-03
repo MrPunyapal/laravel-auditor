@@ -1,7 +1,7 @@
-use std::fs;
 use std::io::{self, Read};
 use std::path::Path;
 
+use cap_std::{ambient_authority, fs::Dir};
 use serde_json::{Value, json};
 use syn::{
     Attribute, Expr, ExprCall, ExprMethodCall, ImplItem, ItemImpl, Meta, Token,
@@ -120,11 +120,12 @@ fn scan(
     visit: impl Fn(&syn::File, &str, &mut Evidence),
 ) -> io::Result<Evidence> {
     let mut evidence = Evidence::default();
-    let mut current = root.to_path_buf();
+    let mut current = Dir::open_ambient_dir(root, ambient_authority())?;
     for component in directory.split('/') {
-        current.push(component);
-        match fs::symlink_metadata(&current) {
-            Ok(metadata) if metadata.file_type().is_dir() => {}
+        match current.symlink_metadata(component) {
+            Ok(metadata) if metadata.file_type().is_dir() => {
+                current = current.open_dir(component)?
+            }
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(evidence),
             _ => {
                 evidence.incomplete = true;
@@ -134,7 +135,7 @@ fn scan(
     }
     let mut directories = vec![(current, directory.to_owned())];
     while let Some((directory, prefix)) = directories.pop() {
-        for entry in fs::read_dir(directory)? {
+        for entry in directory.entries()? {
             let entry = entry?;
             let kind = entry.file_type()?;
             if kind.is_symlink() {
@@ -147,7 +148,7 @@ fn scan(
                 continue;
             };
             if kind.is_dir() && safe_identifier(name) {
-                directories.push((entry.path(), format!("{prefix}/{name}")));
+                directories.push((entry.open_dir()?, format!("{prefix}/{name}")));
             } else if kind.is_dir() {
                 evidence.incomplete = true;
             } else if kind.is_file()
@@ -159,9 +160,7 @@ fn scan(
                 }
                 const MAX_FILE: u64 = 1024 * 1024;
                 let mut input = String::new();
-                let result = fs::File::open(entry.path())?
-                    .take(MAX_FILE + 1)
-                    .read_to_string(&mut input);
+                let result = entry.open()?.take(MAX_FILE + 1).read_to_string(&mut input);
                 if result.is_ok_and(|size| size as u64 <= MAX_FILE)
                     && let Ok(file) = syn::parse_file(&input)
                 {
