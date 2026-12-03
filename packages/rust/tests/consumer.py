@@ -239,10 +239,14 @@ def assert_catalog(command, alias, driver):
     assert not any(record.get("name") == "redacted_partial" for record in records)
     index = next(record for record in records if record.get("name") == "composite")
     assert index["columns"] == ["z", "a"]
-    key = next(record for record in records if record["kind"] == "foreign_key")
-    assert key["columns"] == ["a", "z"] and key["target_columns"] == ["second", "first"]
-    assert key["on_delete"] == "cascade"
-    print(f"{driver}: read-only catalog, composite keys, generated state and privacy verified.")
+    keys = [record for record in records if record["kind"] == "foreign_key"]
+    # MariaDB can conceal part or all of its FK metadata from SELECT accounts.
+    if driver != "mariadb":
+        assert len(keys) == 1
+    for key in keys:
+        assert key["columns"] == ["a", "z"] and key["target_columns"] == ["second", "first"]
+        assert key["on_delete"] in ({"cascade", None} if driver == "mariadb" else {"cascade"})
+    print(f"{driver}: read-only catalog, composite indexes, generated state and privacy verified ({len(keys)} visible foreign keys).")
     return sections["migrations"]
 
 

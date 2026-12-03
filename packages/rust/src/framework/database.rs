@@ -347,7 +347,7 @@ async fn foreign_keys(
             where fk.contype = 'f' and c.relname = $1 and n.nspname = $2 order by fk.conname, keys.pos",
         Driver::MySql | Driver::MariaDb => "select k.constraint_name as name, k.column_name as column_name, k.referenced_column_name as target_column,
             k.referenced_table_schema as target_schema, k.referenced_table_name as target_table, r.update_rule as on_update, r.delete_rule as on_delete
-            from information_schema.key_column_usage k join information_schema.referential_constraints r
+            from information_schema.key_column_usage k left join information_schema.referential_constraints r
             on r.constraint_schema = k.constraint_schema and r.constraint_name = k.constraint_name and r.table_name = k.table_name
             where k.table_name = ? and k.table_schema = ? and k.referenced_table_name is not null order by k.constraint_name, k.ordinal_position",
     };
@@ -363,10 +363,16 @@ async fn foreign_keys(
     let mut keys = BTreeMap::<String, Key>::new();
     for row in table_query(connection, table, sql).await? {
         let name: String = row.try_get("name")?;
-        let schema: String = row.try_get("target_schema")?;
+        let schema: Option<String> = row.try_get("target_schema")?;
+        let Some(schema) = schema else {
+            catalog.incomplete();
+            continue;
+        };
         let target: String = row.try_get("target_table")?;
-        let update = action(&row.try_get::<String>("on_update")?);
-        let delete = action(&row.try_get::<String>("on_delete")?);
+        let update = row.try_get::<Option<String>>("on_update")?;
+        let delete = row.try_get::<Option<String>>("on_delete")?;
+        let update = update.as_deref().and_then(action);
+        let delete = delete.as_deref().and_then(action);
         let key = keys.entry(name).or_insert(Key {
             schema,
             table: target,
