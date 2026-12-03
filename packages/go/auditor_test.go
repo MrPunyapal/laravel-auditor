@@ -30,11 +30,16 @@ func boot(t *testing.T, enabled bool) *laravel.App {
 				route.Get("/auditor-fixture/{id}", func(*web.Request) *web.Response {
 					return web.Text("fixture")
 				}).Name("fixture.show")
+				route.Post("/synthetic-sensitive-token", func(*web.Request) *web.Response {
+					return web.Text("fixture")
+				})
 			},
 		},
 	}
 	if enabled {
-		options.Packages = []laravel.Package{auditor.New()}
+		pkg := auditor.New()
+		pkg.RouteDisclosure = func(r web.Route) bool { return r.Name == "fixture.show" }
+		options.Packages = []laravel.Package{pkg}
 	}
 	app, err := laravel.New(options)
 	if err != nil {
@@ -140,5 +145,53 @@ func TestWithoutPackage(t *testing.T) {
 	app := boot(t, false)
 	if _, err := call(t, app, "auditor:compare", "--help"); err == nil {
 		t.Fatal("auditor command registered without package")
+	}
+}
+
+func TestNativeSnapshot(t *testing.T) {
+	app := boot(t, true)
+	out, err := call(t, app, "auditor:snapshot")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains([]byte(out), []byte("synthetic-sensitive-token")) {
+		t.Fatal("unapproved route leaked")
+	}
+	var doc struct {
+		Sections map[string]struct {
+			Status  string
+			Reason  string
+			Records []map[string]any
+		}
+	}
+	if err := json.Unmarshal([]byte(out), &doc); err != nil {
+		t.Fatal(err)
+	}
+	routes := doc.Sections["routes"]
+	order := doc.Sections["route_order"]
+	if routes.Status != "partial" || order.Status != "partial" ||
+		routes.Reason != "redacted" || order.Reason != "redacted" ||
+		len(routes.Records) != 1 || len(order.Records) != 1 ||
+		routes.Records[0]["uri"] != "/auditor-fixture/{id}" ||
+		routes.Records[0]["method_semantics"] != "unknown" ||
+		routes.Records[0]["fallback"] != nil ||
+		routes.Records[0]["constraint_parameters"] != nil ||
+		doc.Sections["schema"].Status != "not_requested" {
+		t.Fatalf("unexpected snapshot: %s", out)
+	}
+	path := filepath.Join(t.TempDir(), "snapshot.json")
+	if err := os.WriteFile(path, []byte(out), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	compared, err := call(t, app, "auditor:compare", path, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sections map[string]struct{ Status string }
+	if err := json.Unmarshal([]byte(compared), &sections); err != nil {
+		t.Fatal(err)
+	}
+	if sections["routes"].Status != "incomplete" || sections["route_order"].Status != "incomplete" {
+		t.Fatal("partial snapshot was treated as comparable")
 	}
 }
