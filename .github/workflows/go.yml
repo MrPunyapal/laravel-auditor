@@ -26,21 +26,16 @@ jobs:
           cache: false
       - name: Toolchain
         run: go version
-      - name: Resolve module metadata (draft bootstrap)
+      - name: Verify committed module metadata
         run: |
-          go mod tidy
-          echo AUDITOR_GO_MOD_BEGIN
-          cat go.mod
-          echo AUDITOR_GO_MOD_END
-          echo AUDITOR_GO_SUM_BEGIN
-          cat go.sum
-          echo AUDITOR_GO_SUM_END
+          go mod tidy -diff
+          go mod verify
       - name: Native package integration
         run: go test -v .
       - name: Portable contract tests
         run: go test -v ./internal/observation
       - name: Portable vet
-        run: go vet ./internal/observation
+        run: go vet ./...
       - name: Portable race tests
         run: go test -race ./internal/observation
       - name: Development-only exclusion in external consumer
@@ -81,5 +76,6 @@ jobs:
           files="$(gofmt -l .)"
           if [ -n "$files" ]; then
             printf '%s\n' "$files"
+            gofmt -d .
             exit 1
           fi
