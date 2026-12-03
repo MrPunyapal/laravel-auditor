@@ -8,8 +8,8 @@ From your application module, install the published version:
 
 ```sh
 go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
-go mod verify
 go mod tidy
+go mod verify
 ```
 
 For development from the monorepo source, use a local replacement instead of the registry version:
