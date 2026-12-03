@@ -63,16 +63,19 @@ version = "0.1.0"
 edition = "2024"
 [workspace]
 members = ["member"]
-exclude = ["old", "new"]
+exclude = ["old", "new", "dormant"]
+[features]
+default = ["dep:old"]
 [dependencies]
 member = { path = "member" }
-old = { package = "example", path = "old", features = ["fixture-feature"] }
+old = { package = "example", path = "old", features = ["fixture-feature"], optional = true }
+dormant = { path = "dormant", optional = true }
 [target.'cfg(unix)'.dependencies]
 new = { package = "example", path = "new" }
 ''')
     (directory / "src").mkdir()
     (directory / "src/lib.rs").write_text("")
-    for name, package, version in [("old", "example", "1.0.0"), ("new", "example", "2.0.0"), ("member", "member", "0.1.0")]:
+    for name, package, version in [("old", "example", "1.0.0"), ("new", "example", "2.0.0"), ("member", "member", "0.1.0"), ("dormant", "dormant", "0.1.0")]:
         crate = directory / name
         (crate / "src").mkdir(parents=True)
         (crate / "src/lib.rs").write_text("")
@@ -82,6 +85,65 @@ new = { package = "example", path = "new" }
         )
     run(CARGO + ["generate-lockfile", "--offline"], directory)
     return manifest
+
+
+def assert_cargo_config(binary, temp):
+    root = temp / "config-workspace"
+    root.mkdir()
+    manifest = root / "Cargo.toml"
+    manifest.write_text('[workspace]\nresolver = "3"\nmembers = ["member"]\nexclude = ["root-copy", "member-copy"]\n')
+    for name, package in (("member", "config-member"), ("root-copy", "auditor-config-fixture"), ("member-copy", "auditor-config-fixture")):
+        directory = root / name
+        (directory / "src").mkdir(parents=True)
+        (directory / "src/lib.rs").write_text("")
+        (directory / "Cargo.toml").write_text(f'[package]\nname = "{package}"\nversion = "1.0.0"\nedition = "2024"\n')
+    member = root / "member"
+    with (member / "Cargo.toml").open("a") as file:
+        file.write('[dependencies]\nauditor-config-fixture = "1"\n')
+    for directory, path in ((root, "root-copy"), (member, "../member-copy")):
+        config = directory / ".cargo"
+        config.mkdir()
+        (config / "config.toml").write_text(f'[patch.crates-io]\nauditor-config-fixture = {{ path = "{path}" }}\n')
+    run(CARGO + ["generate-lockfile", "--offline"], root)
+
+    # The compiled app runs from a tree with its own unrelated Cargo config.
+    # Cargo must discover config for the selected manifest instead.
+    caller = temp / "caller"
+    (caller / ".cargo").mkdir(parents=True)
+    (caller / ".cargo/config.toml").write_text("canary-caller-config-secret invalid toml")
+
+    def capture(manifest):
+        result = run([str(binary), "auditor:context", "--manifest-path", str(manifest)], caller)
+        assert "canary-caller-config-secret" not in result.stdout + result.stderr
+        assert str(root) not in result.stdout + result.stderr
+        return json.loads(result.stdout)["sections"]["dependencies"]
+
+    first = capture(Path(os.path.relpath(manifest, caller)))
+    second = capture(member / "Cargo.toml")
+    aliases = []
+    for section in (first, second):
+        assert section["status"] == "partial" and section["reason"] == "incomplete_metadata", section
+        record = next(item for item in section["records"] if item["package"] == "auditor-config-fixture")
+        assert record["source"]["kind"] == "local" and record["replacement"] is None
+        aliases.append(record["source"]["alias"])
+    assert aliases[0] != aliases[1]
+
+    # Use a real cached registry dependency, then force Cargo to use a vendor directory.
+    vendor = temp / "vendored-app"
+    (vendor / "src").mkdir(parents=True)
+    (vendor / "src/lib.rs").write_text("")
+    (vendor / "Cargo.toml").write_text('[package]\nname = "vendored-app"\nversion = "1.0.0"\nedition = "2024"\n[dependencies]\nitoa = "1"\n')
+    run(CARGO + ["generate-lockfile", "--offline"], vendor)
+    config = run(CARGO + ["vendor", "--frozen", "vendor"], vendor).stdout
+    (vendor / ".cargo").mkdir()
+    (vendor / ".cargo/config.toml").write_text(config)
+    lock = (vendor / "Cargo.lock").read_bytes()
+    vendored = capture(vendor / "Cargo.toml")
+    assert vendored["status"] == "partial" and vendored["reason"] == "incomplete_metadata", vendored
+    record = next(item for item in vendored["records"] if item["package"] == "itoa")
+    assert record["source"] == {"kind": "registry", "alias": None} and record["replacement"] is None
+    assert (vendor / "Cargo.lock").read_bytes() == lock
+    print("Cargo: manifest-directory config, workspace patch resolution and frozen vendor replacement verified.")
 
 
 def configure_catalogs(app):
@@ -116,34 +178,60 @@ def configure_catalogs(app):
             GRANT SELECT ON ALL TABLES IN SCHEMA audit_fixture TO audit_reader;
             ALTER ROLE audit_reader IN DATABASE auditdb SET search_path TO audit_fixture;
             ALTER ROLE audit_reader SET default_transaction_read_only TO on;
+            CREATE TABLE audit_fixture.migrations (migration text);
+            INSERT INTO audit_fixture.migrations VALUES ('applied_visible');
+            GRANT SELECT ON audit_fixture.migrations TO audit_reader;
+            CREATE ROLE audit_restricted LOGIN PASSWORD 'canary-db-secret';
+            CREATE SCHEMA audit_private;
+            CREATE TABLE audit_private.migrations (migration text);
+            INSERT INTO audit_private.migrations VALUES ('canary-ledger-secret');
+            ALTER ROLE audit_restricted IN DATABASE auditdb SET search_path TO audit_private;
         '''], app)
         additions += '''    database.add_connection("audit-postgres", ConnectionConfig::new("postgres://audit_reader:canary-db-secret@127.0.0.1:5432/auditdb"));
+    database.add_connection("audit-postgres-restricted", ConnectionConfig::new("postgres://audit_restricted:canary-db-secret@127.0.0.1:5432/auditdb"));
 '''
-    mysql = os.environ.get("AUDITOR_TEST_MYSQL")
-    if mysql:
-        run(["docker", "exec", mysql, "mysql", "-uroot", "-pfixture-root", "auditdb", "-e", '''
+    for driver, port in (("mysql", 3306), ("mariadb", 3307)):
+        service = os.environ.get(f"AUDITOR_TEST_{driver.upper()}")
+        if not service:
+            continue
+        run(["docker", "exec", service, driver, "-uroot", "-pfixture-root", "auditdb", "-e", '''
             CREATE TABLE parent (first INT, second INT, PRIMARY KEY(second, first));
             CREATE TABLE child (a INT, z INT, marker VARCHAR(100) DEFAULT 'canary-default-secret' COMMENT 'canary-comment-secret',
                 computed INT GENERATED ALWAYS AS (CHAR_LENGTH(marker)) STORED,
                 CONSTRAINT pair_fk FOREIGN KEY(a, z) REFERENCES parent(second, first) ON DELETE CASCADE);
             CREATE INDEX composite ON child(z, a);
             INSERT INTO child(marker) VALUES ('canary-row-secret');
+            CREATE TABLE visible_columns (shown INT, concealed TEXT);
+            CREATE TABLE invisible_table (id INT);
+            CREATE TABLE migrations (migration VARCHAR(100));
+            INSERT INTO migrations VALUES ('applied_visible'), ('applied_duplicate'), ('applied_duplicate');
+            CREATE DATABASE audit_empty;
             CREATE USER 'audit_reader'@'%' IDENTIFIED BY 'canary-db-secret';
             GRANT SELECT ON auditdb.* TO 'audit_reader'@'%';
+            GRANT SELECT ON audit_empty.* TO 'audit_reader'@'%';
+            CREATE USER 'audit_restricted'@'%' IDENTIFIED BY 'canary-db-secret';
+            GRANT SELECT ON auditdb.parent TO 'audit_restricted'@'%';
+            GRANT SELECT (shown) ON auditdb.visible_columns TO 'audit_restricted'@'%';
         '''], app)
-        additions += '''    database.add_connection("audit-mysql", ConnectionConfig::new("mysql://audit_reader:canary-db-secret@127.0.0.1:3306/auditdb"));
-'''
+        for suffix, account, database in (("", "audit_reader", "auditdb"),
+                                           ("-restricted", "audit_restricted", "auditdb"),
+                                           ("-missing", "audit_reader", "audit_empty")):
+            additions += f'    database.add_connection("audit-{driver}{suffix}", ConnectionConfig::new("{driver}://{account}:canary-db-secret@127.0.0.1:{port}/{database}"));\n'
     insert(app / "src/config/database.rs", "    database\n}", additions + "    database\n}")
     return sqlite
 
 
-def assert_catalog(command, alias, driver):
+def database_context(command, alias):
     result = command(True, "auditor:context", "--connection", alias)
-    for secret in ("canary-path-secret", "canary-default-secret", "canary-row-secret", "canary-db-secret", "canary-comment-secret", "canary-predicate-secret", "auditdb"):
+    for secret in ("canary-path-secret", "canary-default-secret", "canary-row-secret", "canary-db-secret", "canary-comment-secret", "canary-predicate-secret", "canary-ledger-secret", "auditdb", "audit_empty"):
         assert secret not in result.stdout and secret not in result.stderr, alias
-    sections = json.loads(result.stdout)["sections"]
+    return json.loads(result.stdout)["sections"]
+
+
+def assert_catalog(command, alias, driver):
+    sections = database_context(command, alias)
     schema = sections["schema"]
-    assert schema["status"] == ("partial" if driver == "sqlite" else "observed"), schema
+    assert schema["status"] == ("observed" if driver == "pgsql" else "partial"), schema
     assert schema["scope"] == f"schema.{driver}.{alias}.base-tables"
     records = schema["records"]
     assert all(record["schema"] == ("audit_fixture" if driver == "pgsql" else None) for record in records)
@@ -154,9 +242,69 @@ def assert_catalog(command, alias, driver):
     key = next(record for record in records if record["kind"] == "foreign_key")
     assert key["columns"] == ["a", "z"] and key["target_columns"] == ["second", "first"]
     assert key["on_delete"] == "cascade"
-    assert sections["migrations"]["status"] == "observed"
     print(f"{driver}: read-only catalog, composite keys, generated state and privacy verified.")
-    return sections["migrations"]["records"]
+    return sections["migrations"]
+
+
+def assert_sql_visibility(command, driver):
+    ledger = assert_catalog(command, f"audit-{driver}", driver)
+    assert ledger["status"] == "partial" and ledger["reason"] == "ambiguous_identity", ledger
+    assert [record["reference"] for record in ledger["records"] if record["kind"] == "applied"] == ["applied_visible"]
+    restricted = database_context(command, f"audit-{driver}-restricted")
+    schema = restricted["schema"]
+    assert schema["status"] == "partial" and schema["reason"] == "incomplete_metadata", schema
+    assert {record["table"] for record in schema["records"] if record["kind"] == "table"} == {"parent", "visible_columns"}
+    assert {record["name"] for record in schema["records"] if record["table"] == "visible_columns" and record["kind"] == "column"} == {"shown"}
+    assert restricted["migrations"]["status"] == "partial", restricted["migrations"]
+    assert all(record["kind"] != "applied" for record in restricted["migrations"]["records"])
+    absent = database_context(command, f"audit-{driver}-missing")
+    assert absent["schema"]["status"] == "partial" and absent["schema"]["records"] == []
+    assert absent["migrations"]["status"] == "observed", absent["migrations"]
+    assert all(record["kind"] != "applied" for record in absent["migrations"]["records"])
+    print(f"{driver}: restricted catalog and absent, inaccessible, and duplicate ledger evidence verified.")
+
+
+def assert_source_visibility(command, temp):
+    root = temp / "canary-deployed-source-secret"
+    (root / "src").mkdir(parents=True)
+
+    def capture():
+        actual = command(True, "auditor:context", "--source-root", str(root))
+        assert root.name not in actual.stdout + actual.stderr
+        return json.loads(actual.stdout)["sections"]
+
+    wrong_root = capture()
+    assert wrong_root["authorization"]["status"] == "failed"
+    (root / "Cargo.toml").write_text('[package]\nname = "source-fixture"\nversion = "0.1.0"\n')
+    missing = capture()
+    assert missing["authorization"]["status"] == "failed" and missing["migrations"]["status"] == "partial"
+    command(True, "auditor:migration-risk", "--source-root", str(root), expected=1)
+
+    (root / "src/lib.rs").write_text("pub fn healthy() {}\n")
+    empty = capture()
+    assert empty["authorization"]["status"] == "observed" and empty["authorization"]["records"] == []
+    assert empty["migrations"]["status"] == "observed"
+    assert all(record["kind"] == "registered" for record in empty["migrations"]["records"])
+
+    (root / "src/lib.rs").write_text('''use laravel::auth::policy as renamed_policy;
+#[renamed_policy]
+impl Alias { pub fn execute() {} }
+include!("canary-deployed-source-secret");
+fn inspect() { subject.authorize(Policy::view, data); }
+''')
+    (root / "src/broken.rs").write_text("fn { canary-deployed-source-secret")
+    migrations = root / "database/migrations"
+    migrations.mkdir(parents=True)
+    (migrations / "direct.rs").write_text("laravel::cache::tables!();")
+    (migrations / "opaque.rs").write_text("external::tables!();")
+    partial = capture()
+    assert partial["authorization"]["status"] == "partial"
+    assert [record["kind"] for record in partial["authorization"]["records"]] == ["call_site"]
+    assert partial["migrations"]["status"] == "partial"
+    assert [record["reference"] for record in partial["migrations"]["records"] if record["kind"] == "source_declaration"] == ["database/migrations/direct.rs"]
+    risk = json.loads(command(True, "auditor:migration-risk", "--source-root", str(root)).stdout)
+    assert risk["status"] == "partial" and risk["signals"] == []
+    print("Source: unavailable trees, valid empty evidence, aliases, malformed syntax and opaque macros verified.")
 
 
 def main():
@@ -270,7 +418,8 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         print(f"Enabled consumer: native commands, route order and redaction verified ({len(native)} routes).")
 
         ledger = assert_catalog(command, "audit-sqlite", "sqlite")
-        assert {"kind": "applied", "reference": "2000_01_01_000001_applied_fixture"} in ledger
+        assert ledger["status"] == "observed"
+        assert {"kind": "applied", "reference": "2000_01_01_000001_applied_fixture"} in ledger["records"]
         assert sqlite.read_bytes() == sqlite_before
         schema_before = temp / "schema-before.json"
         schema_after = temp / "schema-after.json"
@@ -285,10 +434,28 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
             ["column", "audit-sqlite", "sqlite", None, "audited_change", "identifier"],
             ["table", "audit-sqlite", "sqlite", None, "audited_change"],
         ], "removed": [], "modified": [], "order_changed": False}
+        with sqlite3.connect(sqlite) as conn:
+            conn.executescript('CREATE TABLE pk_collision (id INTEGER PRIMARY KEY, x TEXT); DROP TABLE migrations;')
+        before_collision = database_context(command, "audit-sqlite")
+        assert before_collision["schema"]["status"] == "observed"
+        assert any(record["table"] == "pk_collision" and record.get("name") == "primary" and record.get("columns") == ["id"]
+                   for record in before_collision["schema"]["records"])
+        assert before_collision["migrations"]["status"] == "observed"
+        assert all(record["kind"] == "registered" for record in before_collision["migrations"]["records"])
+        with sqlite3.connect(sqlite) as conn:
+            conn.execute('CREATE INDEX "primary" ON pk_collision(x)')
+        collision = database_context(command, "audit-sqlite")["schema"]
+        assert collision["status"] == "partial" and collision["reason"] == "ambiguous_identity", collision
+        assert all(record["table"] != "pk_collision" or record["kind"] != "index" for record in collision["records"])
+        print("SQLite: same-name synthetic and native indexes omitted and marked ambiguous.")
         if os.environ.get("AUDITOR_TEST_POSTGRES"):
-            assert_catalog(command, "audit-postgres", "pgsql")
-        if os.environ.get("AUDITOR_TEST_MYSQL"):
-            assert_catalog(command, "audit-mysql", "mysql")
+            pg = assert_catalog(command, "audit-postgres", "pgsql")
+            assert pg["status"] == "observed" and {"kind": "applied", "reference": "applied_visible"} in pg["records"], pg
+            inaccessible = database_context(command, "audit-postgres-restricted")["migrations"]
+            assert inaccessible["status"] == "partial" and all(record["kind"] != "applied" for record in inaccessible["records"])
+        for driver in ("mysql", "mariadb"):
+            if os.environ.get(f"AUDITOR_TEST_{driver.upper()}"):
+                assert_sql_visibility(command, driver)
         failed = command(True, "auditor:context", "--connection", "missing-fixture")
         assert json.loads(failed.stdout)["sections"]["schema"]["status"] == "failed"
         assert "missing-fixture" not in failed.stderr
@@ -304,6 +471,9 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         versions = {record["version"]: record for record in deps["records"] if record["package"] == "example"}
         assert set(versions) == {"1.0.0", "2.0.0"}
         assert versions["1.0.0"]["features"] == ["fixture-feature"]
+        assert versions["1.0.0"]["scopes"] == ["optional", "runtime"]
+        assert versions["2.0.0"]["scopes"] == ["runtime"]
+        assert all(record["package"] != "dormant" for record in deps["records"])
         assert any(record["workspace"] and record["direct"] for record in deps["records"])
         invalid_root = command(True, "auditor:context", "--source-root", str(temp / "canary-missing-source"))
         assert json.loads(invalid_root.stdout)["sections"]["authorization"]["status"] == "failed"
@@ -320,6 +490,8 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         risk = command(True, "auditor:migration-risk", "--source-root", str(app))
         assert "canary-source-secret" not in risk.stdout + risk.stderr
         assert any(signal["kind"] == "sql_review_candidate" for signal in json.loads(risk.stdout)["signals"])
+        assert_source_visibility(command, temp)
+        assert_cargo_config(binary, temp)
 
         findings = ROOT / "resources/auditor/examples/findings.json"
         baseline = temp / "baseline.json"

@@ -36,17 +36,39 @@ pub(super) async fn registered(app: &Application) -> Vec<String> {
 
 async fn applied(connection: &AnyConnection, alias: &str) -> Value {
     let scope = format!("migrations.ledger.{alias}");
-    match connection.schema().has_table("migrations").await {
-        Ok(false) => return observed(&scope, None, Vec::new()),
-        Err(_) => return failed(&scope),
-        Ok(true) => {}
+    let driver = connection.driver();
+    let existence = match driver {
+        Driver::Sqlite => Some(
+            "SELECT count(*) FROM main.sqlite_schema WHERE name = 'migrations' COLLATE NOCASE AND type IN ('table', 'view')",
+        ),
+        // pg_class is independent of information_schema privilege filtering.
+        // An out-of-path relation makes absence inconclusive if lookup fails.
+        Driver::Postgres => {
+            Some("SELECT count(*) FROM pg_catalog.pg_class WHERE relname = 'migrations'")
+        }
+        Driver::MySql | Driver::MariaDb => None,
+    };
+    if let Some(sql) = existence {
+        match connection.query(sql).scalar::<i64>().await {
+            Ok(Some(0)) => return observed(&scope, None, Vec::new()),
+            Ok(Some(_)) => {}
+            _ => return failed(&scope),
+        }
     }
-    let Ok(rows) = connection
-        .query("SELECT migration FROM migrations ORDER BY migration")
-        .select()
-        .await
-    else {
-        return failed(&scope);
+    let sql = if driver == Driver::Sqlite {
+        "SELECT migration FROM main.migrations ORDER BY migration"
+    } else {
+        "SELECT migration FROM migrations ORDER BY migration"
+    };
+    let rows = match connection.query(sql).select().await {
+        Ok(rows) => rows,
+        #[cfg(feature = "database-mysql")]
+        Err(error)
+            if matches!(driver, Driver::MySql | Driver::MariaDb) && mysql_missing_table(&error) =>
+        {
+            return observed(&scope, None, Vec::new());
+        }
+        Err(_) => return failed(&scope),
     };
     let mut reason = None;
     let mut seen = BTreeSet::new();
@@ -73,6 +95,17 @@ async fn applied(connection: &AnyConnection, alias: &str) -> Value {
     )
 }
 
+#[cfg(feature = "database-mysql")]
+fn mysql_missing_table(error: &laravel::Error) -> bool {
+    use laravel::db::sqlx::{self, mysql::MySqlDatabaseError};
+
+    error
+        .downcast_ref::<sqlx::Error>()
+        .and_then(sqlx::Error::as_database_error)
+        .and_then(|error| error.try_downcast_ref::<MySqlDatabaseError>())
+        .is_some_and(|error| error.number() == 1146)
+}
+
 fn driver_name(driver: Driver) -> &'static str {
     match driver {
         Driver::Sqlite => "sqlite",
@@ -93,8 +126,14 @@ impl Catalog {
         if safe_identifier(name) {
             return true;
         }
-        self.reason = Some("redacted");
+        self.redacted();
         false
+    }
+
+    fn redacted(&mut self) {
+        if self.reason != Some("ambiguous_identity") {
+            self.reason = Some("redacted");
+        }
     }
 
     fn incomplete(&mut self) {
@@ -128,6 +167,11 @@ async fn collect(
     driver: &str,
 ) -> laravel::Result<Catalog> {
     let mut catalog = Catalog::default();
+    if matches!(connection.driver(), Driver::MySql | Driver::MariaDb) {
+        // INFORMATION_SCHEMA exposes an account-dependent subset. A successful
+        // query cannot establish whether another table or column was hidden.
+        catalog.incomplete();
+    }
     for table in connection.schema().tables().await? {
         if !catalog.safe(&table.name) || (driver == "pgsql" && !catalog.safe(&table.schema)) {
             continue;
@@ -165,7 +209,7 @@ async fn collect(
                 continue;
             }
             if !catalog.safe(&name) || !safe_type(&data_type) {
-                catalog.reason = Some("redacted");
+                catalog.redacted();
                 continue;
             }
             catalog.records.push(table.record(
@@ -223,10 +267,10 @@ async fn indexes(
 ) -> laravel::Result<()> {
     let sql = match connection.driver() {
         Driver::Sqlite => r#"select l.name, i.name as column_name, l."unique" as is_unique, (l.origin = 'pk') as is_primary,
-            (l.partial <> 0 or i.cid < 0 or i.desc <> 0 or i.coll collate nocase <> 'BINARY') as omitted, i.seqno as position
+            (l.partial <> 0 or i.cid < 0 or i.desc <> 0 or i.coll collate nocase <> 'BINARY') as omitted, i.seqno as position, 0 as synthetic
             from pragma_index_list(?1, ?2) l join pragma_index_xinfo(l.name, ?2) i where i.key = 1
-            union all select 'primary', name, 1, 1, 0, pk from pragma_table_xinfo(?1, ?2) where pk > 0 and not exists
-                (select 1 from pragma_index_list(?1, ?2) where origin = 'pk') order by 1, 6"#,
+            union all select 'primary', name, 1, 1, 0, pk, 1 from pragma_table_xinfo(?1, ?2) where pk > 0 and not exists
+                (select 1 from pragma_index_list(?1, ?2) where origin = 'pk') order by 1, 7, 6"#,
         Driver::Postgres => "select ix.relname as name, a.attname as column_name, i.indisunique::int as is_unique,
             i.indisprimary::int as is_primary, (i.indpred is not null or i.indexprs is not null or
             i.indnatts <> i.indnkeyatts or not i.indisvalid or not i.indisready)::int as omitted
@@ -246,9 +290,12 @@ async fn indexes(
         primary: bool,
         omitted: bool,
     }
-    let mut indexes = BTreeMap::<String, Index>::new();
+    let mut indexes = BTreeMap::<(String, bool), Index>::new();
     for row in table_query(connection, table, sql).await? {
-        let index = indexes.entry(row.try_get("name")?).or_default();
+        let synthetic = table.driver == "sqlite" && flag(&row, "synthetic")?;
+        let index = indexes
+            .entry((row.try_get("name")?, synthetic))
+            .or_default();
         index.unique = flag(&row, "is_unique")?;
         index.primary = flag(&row, "is_primary")?;
         index.omitted |= flag(&row, "omitted")?;
@@ -259,7 +306,15 @@ async fn indexes(
             index.omitted = true;
         }
     }
-    for (name, index) in indexes {
+    let primary = "primary".to_owned();
+    if indexes.contains_key(&(primary.clone(), true))
+        && indexes.contains_key(&(primary.clone(), false))
+    {
+        indexes.remove(&(primary.clone(), true));
+        indexes.remove(&(primary, false));
+        catalog.reason = Some("ambiguous_identity");
+    }
+    for ((name, _), index) in indexes {
         if !catalog.safe(&name) || index.omitted || index.columns.is_empty() {
             catalog.incomplete();
         } else {

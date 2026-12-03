@@ -61,6 +61,14 @@ jobs:
         ports:
           - 3306:3306
         options: --health-cmd "mysqladmin ping --silent" --health-interval 5s --health-timeout 5s --health-retries 15
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: fixture-root
+          MARIADB_DATABASE: auditdb
+        ports:
+          - 3307:3306
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-timeout 5s --health-retries 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,3 +81,4 @@ jobs:
         env:
           AUDITOR_TEST_POSTGRES: ${{ job.services.postgres.id }}
           AUDITOR_TEST_MYSQL: ${{ job.services.mysql.id }}
+          AUDITOR_TEST_MARIADB: ${{ job.services.mariadb.id }}

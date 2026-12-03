@@ -4,7 +4,7 @@ use std::path::Path;
 use cap_std::{ambient_authority, fs::Dir};
 use serde_json::{Value, json};
 use syn::{
-    Attribute, Expr, ExprCall, ExprMethodCall, ImplItem, ItemImpl, Meta, Token,
+    Attribute, Expr, ExprCall, ExprMethodCall, ImplItem, ItemImpl, Macro, Meta, Token, UseRename,
     punctuated::Punctuated, visit::Visit,
 };
 
@@ -17,26 +17,31 @@ pub(super) const MIGRATIONS_SCOPE: &str = "rust.syntax.database.migrations";
 pub(super) struct Evidence {
     pub records: Vec<Value>,
     pub incomplete: bool,
+    parsed_file: bool,
 }
 
 pub(super) fn authorization(root: &Path) -> io::Result<Evidence> {
-    scan(root, "src", |file, path, evidence| {
+    let (_, src) = source_root(root)?;
+    let evidence = scan_directory(src, "src", |file, path, evidence| {
         let mut visitor = Authorization {
             path,
             sequence: 0,
             evidence,
         };
         visitor.visit_file(file);
-    })
+    })?;
+    require_scanned_source(&evidence)?;
+    Ok(evidence)
 }
 
 pub(super) fn migrations(root: &Path) -> io::Result<Evidence> {
-    scan(root, "database/migrations", |file, path, evidence| {
+    scan_migrations(root, |file, path, evidence| {
         if file.items.iter().any(is_migration) {
             evidence
                 .records
                 .push(json!({"kind": "source_declaration", "reference": path}));
         }
+        evidence.incomplete |= has_opaque_migration_macro(file);
     })
 }
 
@@ -64,8 +69,12 @@ fn is_migration(item: &syn::Item) -> bool {
     }
 }
 
+fn has_opaque_migration_macro(file: &syn::File) -> bool {
+    file.items.iter().any(|item| matches!(item, syn::Item::Macro(item_macro) if item_macro.ident.is_none() && !is_migration(item)))
+}
+
 pub(super) fn migration_risk(root: &Path) -> io::Result<Value> {
-    let mut evidence = scan(root, "database/migrations", |file, path, evidence| {
+    let mut evidence = scan_migrations(root, |file, path, evidence| {
         let mut visitor = MigrationRisk {
             path,
             sequence: 0,
@@ -78,6 +87,11 @@ pub(super) fn migration_risk(root: &Path) -> io::Result<Value> {
                 visitor.visit_block(&function.block);
             }
         }
+        evidence.incomplete |= has_opaque_migration_macro(file)
+            || file
+                .items
+                .iter()
+                .any(|item| matches!(item, syn::Item::Macro(_) if is_migration(item)));
     })?;
     evidence
         .records
@@ -95,6 +109,10 @@ struct MigrationRisk<'a> {
 }
 
 impl<'ast> Visit<'ast> for MigrationRisk<'_> {
+    fn visit_macro(&mut self, _mac: &'ast Macro) {
+        self.evidence.incomplete = true;
+    }
+
     fn visit_expr_method_call(&mut self, call: &'ast ExprMethodCall) {
         let signal = match call.method.to_string().as_str() {
             "drop" | "drop_if_exists" | "drop_column" | "drop_columns" | "truncate" => {
@@ -114,25 +132,61 @@ impl<'ast> Visit<'ast> for MigrationRisk<'_> {
     }
 }
 
-fn scan(
+fn source_root(root: &Path) -> io::Result<(Dir, Dir)> {
+    let root = Dir::open_ambient_dir(root, ambient_authority())?;
+    if !root.symlink_metadata("Cargo.toml")?.is_file() || !root.symlink_metadata("src")?.is_dir() {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let src = root.open_dir("src")?;
+    Ok((root, src))
+}
+
+fn require_scanned_source(evidence: &Evidence) -> io::Result<()> {
+    if !evidence.parsed_file && !evidence.incomplete {
+        return Err(io::ErrorKind::NotFound.into());
+    }
+    Ok(())
+}
+
+fn scan_migrations(
     root: &Path,
+    visit: impl Fn(&syn::File, &str, &mut Evidence),
+) -> io::Result<Evidence> {
+    let (root, src) = source_root(root)?;
+    let mut evidence = scan(&root, "database/migrations", visit)?;
+    if !evidence.parsed_file && !evidence.incomplete {
+        let source = scan_directory(src, "src", |_, _, _| {})?;
+        require_scanned_source(&source)?;
+        evidence.incomplete = !source.parsed_file;
+    }
+    Ok(evidence)
+}
+
+fn scan(
+    root: &Dir,
     directory: &str,
     visit: impl Fn(&syn::File, &str, &mut Evidence),
 ) -> io::Result<Evidence> {
-    let mut evidence = Evidence::default();
-    let mut current = Dir::open_ambient_dir(root, ambient_authority())?;
+    let mut current = root.try_clone()?;
     for component in directory.split('/') {
         match current.symlink_metadata(component) {
             Ok(metadata) if metadata.file_type().is_dir() => {
                 current = current.open_dir(component)?
             }
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(evidence),
-            _ => {
-                evidence.incomplete = true;
-                return Ok(evidence);
-            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Evidence::default()),
+            Err(error) => return Err(error),
+            _ => return Err(io::ErrorKind::InvalidInput.into()),
         }
     }
+    scan_directory(current, directory, visit)
+}
+
+fn scan_directory(
+    current: Dir,
+    directory: &str,
+    visit: impl Fn(&syn::File, &str, &mut Evidence),
+) -> io::Result<Evidence> {
+    let mut evidence = Evidence::default();
     let mut directories = vec![(current, directory.to_owned())];
     while let Some((directory, prefix)) = directories.pop() {
         for entry in directory.entries()? {
@@ -164,6 +218,7 @@ fn scan(
                 if result.is_ok_and(|size| size as u64 <= MAX_FILE)
                     && let Ok(file) = syn::parse_file(&input)
                 {
+                    evidence.parsed_file = true;
                     visit(&file, &format!("{prefix}/{name}"), &mut evidence);
                 } else {
                     evidence.incomplete = true;
@@ -190,18 +245,43 @@ impl Authorization<'_> {
 }
 
 impl<'ast> Visit<'ast> for Authorization<'_> {
+    fn visit_use_rename(&mut self, alias: &'ast UseRename) {
+        if matches!(
+            alias.ident.to_string().as_str(),
+            "policy" | "Ability" | "authorize" | "validate" | "can" | "cannot"
+        ) {
+            self.evidence.incomplete = true;
+        }
+    }
+
+    fn visit_macro(&mut self, mac: &'ast Macro) {
+        if mac
+            .path
+            .segments
+            .last()
+            .is_some_and(|segment| segment.ident == "include")
+        {
+            self.evidence.incomplete = true;
+        }
+    }
+
     fn visit_attribute(&mut self, attribute: &'ast Attribute) {
         if attribute
             .path()
             .segments
             .last()
             .is_some_and(|segment| segment.ident == "validate")
-            && let Ok(parts) =
-                attribute.parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated)
         {
-            for part in parts {
-                if part.path().is_ident("authorize") {
-                    self.record("call_site");
+            match attribute.parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated) {
+                Ok(parts) => {
+                    for part in parts {
+                        if part.path().is_ident("authorize") {
+                            self.record("call_site");
+                        }
+                    }
+                }
+                Err(_) => {
+                    self.evidence.incomplete = true;
                 }
             }
         }

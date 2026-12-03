@@ -9,7 +9,7 @@ use url::Url;
 
 use super::{failed, observed, safe_identifier};
 
-pub(super) const SCOPE: &str = "cargo.locked.workspace.default";
+pub(super) const SCOPE: &str = "cargo.locked.workspace.manifest-dir.default";
 
 #[derive(Deserialize)]
 struct Metadata {
@@ -26,6 +26,24 @@ struct Package {
     version: String,
     source: Option<String>,
     manifest_path: PathBuf,
+    dependencies: Vec<Declaration>,
+    targets: Vec<Target>,
+}
+
+#[derive(Deserialize)]
+struct Declaration {
+    name: String,
+    rename: Option<String>,
+    kind: Option<String>,
+    target: Option<String>,
+    source: Option<String>,
+    optional: bool,
+}
+
+#[derive(Deserialize)]
+struct Target {
+    name: String,
+    kind: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -42,6 +60,7 @@ struct Node {
 
 #[derive(Deserialize)]
 struct Edge {
+    name: String,
     pkg: String,
     dep_kinds: Vec<DepKind>,
 }
@@ -49,6 +68,7 @@ struct Edge {
 #[derive(Deserialize)]
 struct DepKind {
     kind: Option<String>,
+    target: Option<String>,
 }
 
 fn digest(value: &str) -> String {
@@ -105,7 +125,14 @@ pub(super) fn capture(manifest: &Path, target: Option<&str>) -> Value {
         Some(target) => format!("{SCOPE}.target.{target}"),
         None => format!("{SCOPE}.all-targets"),
     };
+    let Ok(manifest) = manifest.canonicalize() else {
+        return failed(&scope);
+    };
+    let Some(directory) = manifest.parent() else {
+        return failed(&scope);
+    };
     let mut cargo = Command::new("cargo");
+    cargo.current_dir(directory);
     cargo
         .args([
             "metadata",
@@ -127,6 +154,11 @@ pub(super) fn capture(manifest: &Path, target: Option<&str>) -> Value {
 }
 
 fn project(scope: &str, metadata: Metadata) -> Value {
+    let packages: BTreeMap<_, _> = metadata
+        .packages
+        .iter()
+        .map(|package| (package.id.as_str(), package))
+        .collect();
     let mut incoming = BTreeMap::<&str, (bool, BTreeSet<&str>)>::new();
     let nodes: BTreeMap<_, _> = metadata
         .resolve
@@ -134,9 +166,18 @@ fn project(scope: &str, metadata: Metadata) -> Value {
         .iter()
         .map(|node| (node.id.as_str(), node))
         .collect();
+    let mut incomplete = false;
     for node in nodes.values() {
+        let Some(parent) = packages.get(node.id.as_str()) else {
+            incomplete = true;
+            continue;
+        };
         let workspace = metadata.workspace_members.contains(&node.id);
         for edge in &node.deps {
+            let Some(child) = packages.get(edge.pkg.as_str()) else {
+                incomplete = true;
+                continue;
+            };
             let entry = incoming.entry(&edge.pkg).or_default();
             entry.0 |= workspace;
             for kind in &edge.dep_kinds {
@@ -146,10 +187,27 @@ fn project(scope: &str, metadata: Metadata) -> Value {
                     Some("build") => "build",
                     _ => "unknown",
                 });
+                let mut declarations = parent.dependencies.iter().filter(|decl| {
+                    decl.name == child.name
+                        && decl.kind == kind.kind
+                        && decl.target == kind.target
+                        && matches_edge_name(decl, child, &edge.name)
+                });
+                match declarations.next() {
+                    Some(decl) if declarations.next().is_none() => {
+                        if decl.optional {
+                            entry.1.insert("optional");
+                        }
+                        // Metadata preserves logical registry/Git IDs even when
+                        // Cargo obtains the package from a configured substitute.
+                        incomplete |= decl.source.is_some() || child.source.is_some();
+                    }
+                    _ => incomplete = true,
+                }
             }
         }
     }
-    let mut reason = None;
+    let mut reason = incomplete.then_some("incomplete_metadata");
     let mut records = BTreeMap::new();
     let mut duplicates = BTreeSet::new();
     for package in &metadata.packages {
@@ -160,7 +218,7 @@ fn project(scope: &str, metadata: Metadata) -> Value {
             continue;
         };
         let (kind, alias) = source(package, &metadata.workspace_root).unwrap_or_else(|| {
-            reason = Some("incomplete_metadata");
+            reason.get_or_insert("incomplete_metadata");
             ("unknown", None)
         });
         if !safe_identifier(&package.name) || !safe_version(&package.version) {
@@ -168,7 +226,7 @@ fn project(scope: &str, metadata: Metadata) -> Value {
             continue;
         }
         if scopes.is_empty() || scopes.contains("unknown") {
-            reason = Some("incomplete_metadata");
+            reason.get_or_insert("incomplete_metadata");
         }
         let features = node
             .features
@@ -197,6 +255,19 @@ fn project(scope: &str, metadata: Metadata) -> Value {
     observed(scope, reason, records.into_values().collect())
 }
 
+fn matches_edge_name(decl: &Declaration, child: &Package, edge_name: &str) -> bool {
+    if let Some(rename) = &decl.rename {
+        return rename.replace('-', "_") == edge_name;
+    }
+    child.targets.iter().any(|target| {
+        target
+            .kind
+            .iter()
+            .any(|kind| matches!(kind.as_str(), "lib" | "rlib" | "dylib" | "proc-macro"))
+            && target.name.replace('-', "_") == edge_name
+    })
+}
+
 fn safe_version(version: &str) -> bool {
     !version.is_empty()
         && version.len() <= 128
@@ -218,6 +289,8 @@ mod tests {
                 version: "1.0.0".into(),
                 source: Some(source_uri.into()),
                 manifest_path: PathBuf::new(),
+                dependencies: Vec::new(),
+                targets: Vec::new(),
             };
             source(&package, Path::new("."))
         };
