@@ -24,7 +24,7 @@ PHP package requirements: **PHP 8.3+**, **Laravel 12 or 13**. Documented command
 
 | Package | Compatibility | Setup |
 | --- | --- | --- |
-| PHP | Laravel 12/13, supported PHP 8.3–8.6 combinations | [Composer](https://packagist.org/packages/mrpunyapal/laravel-auditor) · [PHP setup](#installation) |
+| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13 | [Composer](https://packagist.org/packages/mrpunyapal/laravel-auditor) · [PHP setup](#installation) |
 | Rust | Official Laravel Rust 0.1.5, Rust 1.99+ | [Rust package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
 | Go | Official Laravel Go 0.1.1, Go 1.27 | [Go package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
 

@@ -13,9 +13,11 @@ PHP v0.7.0 is released. The shared foundation and native Go and Rust packages ar
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
-| PHP | Laravel 12/13; supported PHP 8.3–8.6 combinations | [PHP installation](installation.md) |
+| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](installation.md) |
 | Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [Rust package](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
 | Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [Go package](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+
+Laravel's published Laravel 13 support range currently ends at PHP 8.5; the PHP 8.6 job checks package compatibility beyond that range.
 
 Native integrations target the official [Laravel Rust](https://github.com/laravel/rust-framework) and [Laravel Go](https://github.com/laravel/go-framework) projects, not unrelated Laravel-inspired frameworks.
 
