@@ -153,8 +153,8 @@ async fn collect(
                 join pg_catalog.pg_namespace n on n.oid = c.relnamespace
                 where c.relname = $1 and n.nspname = $2 and a.attnum > 0 and not a.attisdropped order by a.attnum",
             Driver::MySql | Driver::MariaDb => "select column_name as name, column_type as native_type,
-                (is_nullable = 'YES') as nullable, (extra like '%GENERATED%' and extra not like '%DEFAULT_GENERATED%') as generated,
-                (extra like '%INVISIBLE%') as hidden from information_schema.columns
+                (is_nullable = 'YES') as nullable, (coalesce(generation_expression, '') <> '') as `generated`,
+                (extra like '%INVISIBLE%') as `hidden` from information_schema.columns
                 where table_name = ? and table_schema = ? order by ordinal_position",
         };
         for row in table_query(connection, &table, sql).await? {
@@ -235,7 +235,7 @@ async fn indexes(
             join lateral unnest(i.indkey::int2[]) with ordinality as keys(num, pos) on true
             left join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attnum = keys.num
             where c.relname = $1 and n.nspname = $2 order by ix.relname, keys.pos",
-        Driver::MySql | Driver::MariaDb => "select index_name as name, column_name, (non_unique = 0) as is_unique,
+        Driver::MySql | Driver::MariaDb => "select index_name as name, column_name as column_name, (non_unique = 0) as is_unique,
             (index_name = 'PRIMARY') as is_primary, (sub_part is not null or column_name is null or coalesce(collation = 'D', 0)) as omitted
             from information_schema.statistics where table_name = ? and table_schema = ? order by index_name, seq_in_index",
     };
@@ -290,7 +290,7 @@ async fn foreign_keys(
             join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attnum = keys.num
             join pg_catalog.pg_attribute ta on ta.attrelid = tc.oid and ta.attnum = fk.confkey[keys.pos]
             where fk.contype = 'f' and c.relname = $1 and n.nspname = $2 order by fk.conname, keys.pos",
-        Driver::MySql | Driver::MariaDb => "select k.constraint_name as name, k.column_name, k.referenced_column_name as target_column,
+        Driver::MySql | Driver::MariaDb => "select k.constraint_name as name, k.column_name as column_name, k.referenced_column_name as target_column,
             k.referenced_table_schema as target_schema, k.referenced_table_name as target_table, r.update_rule as on_update, r.delete_rule as on_delete
             from information_schema.key_column_usage k join information_schema.referential_constraints r
             on r.constraint_schema = k.constraint_schema and r.constraint_name = k.constraint_name and r.table_name = k.table_name
