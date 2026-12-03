@@ -33,5 +33,19 @@
     "why": "Readers must reject non-scalar Unicode so UTF-8 identity ordering is consistent.",
     "input": "{\"value\":\"\\uD800\"}",
     "expected": "invalid"
+  },
+  {
+    "id": "decimal-number-token",
+    "origin": "synthetic",
+    "why": "The portable format allows integer tokens only, avoiding native decoder differences for mathematically integral decimals.",
+    "input": "{\"version\":1.0}",
+    "expected": "invalid"
+  },
+  {
+    "id": "exponent-number-token",
+    "origin": "synthetic",
+    "why": "Exponent tokens are not portable integer tokens, even when mathematically integral.",
+    "input": "{\"version\":1e0}",
+    "expected": "invalid"
   }
 ]

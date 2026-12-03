@@ -18,6 +18,10 @@ def reject_constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
 
+def reject_float(value):
+    raise ValueError(f"non-integer JSON number token: {value}")
+
+
 def reject_unpaired_surrogates(value):
     if isinstance(value, str):
         if any(0xD800 <= ord(character) <= 0xDFFF for character in value):
@@ -34,7 +38,8 @@ def reject_unpaired_surrogates(value):
 
 def parse_json(text):
     return reject_unpaired_surrogates(json.loads(
-        text, object_pairs_hook=reject_duplicate_keys, parse_constant=reject_constant
+        text, object_pairs_hook=reject_duplicate_keys, parse_constant=reject_constant,
+        parse_float=reject_float
     ))
 
 
