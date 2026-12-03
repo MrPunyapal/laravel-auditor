@@ -206,3 +206,14 @@ jobs:
           AUDITOR_TEST_POSTGRES: postgres://auditor:fixture@127.0.0.1:5432/auditor_fixture?sslmode=disable
           AUDITOR_TEST_MYSQL: mysql://auditor:fixture@127.0.0.1:3306/auditor_fixture
           AUDITOR_TEST_MARIADB: mariadb://auditor:fixture@127.0.0.1:3307/auditor_fixture
+
+      - name: Prepare column-restricted catalog fixtures
+        run: |
+          sql="CREATE TABLE auditor_fixture.auditor_privilege_probe (visible_id int, hidden_id int); CREATE USER 'auditor_restricted'@'%' IDENTIFIED BY 'fixture'; GRANT SELECT (visible_id) ON auditor_fixture.auditor_privilege_probe TO 'auditor_restricted'@'%';"
+          docker exec "${{ job.services.mysql.id }}" mysql -uroot -pfixture-root -e "$sql"
+          docker exec "${{ job.services.mariadb.id }}" mariadb -uroot -pfixture-root -e "$sql"
+      - name: Verify restricted catalog coverage
+        run: go test -run '^TestRestrictedCatalog$' -count=1 -v .
+        env:
+          AUDITOR_TEST_MYSQL_RESTRICTED: mysql://auditor_restricted:fixture@127.0.0.1:3306/auditor_fixture
+          AUDITOR_TEST_MARIADB_RESTRICTED: mariadb://auditor_restricted:fixture@127.0.0.1:3307/auditor_fixture
