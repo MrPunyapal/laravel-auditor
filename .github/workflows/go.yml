@@ -43,6 +43,39 @@ jobs:
         run: go vet ./internal/observation
       - name: Portable race tests
         run: go test -race ./internal/observation
+      - name: Development-only exclusion in external consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          module="$PWD"
+          consumer="$(mktemp -d)"
+          cp examples/consumer/*.go "$consumer/"
+          cd "$consumer"
+          go mod init example.com/auditor-consumer
+          go mod edit -require=github.com/MrPunyapal/laravel-auditor/packages/go@v0.0.0
+          go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go="$module"
+          go mod tidy
+          go build -tags auditor -o enabled .
+          go build -o default .
+          ./enabled auditor:compare --help
+          if ./default auditor:compare --help; then
+            echo "Auditor command present in default binary"
+            exit 1
+          fi
+          go version -m enabled > enabled.modules
+          go version -m default > default.modules
+          grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go' enabled.modules
+          if grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go' default.modules; then
+            echo "Auditor module linked in default binary"
+            exit 1
+          fi
+          go tool nm enabled > enabled.symbols
+          go tool nm default > default.symbols
+          grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go.' enabled.symbols
+          if grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go' default.symbols; then
+            echo "Auditor symbols linked in default binary"
+            exit 1
+          fi
       - name: Formatting
         run: |
           files="$(gofmt -l .)"
