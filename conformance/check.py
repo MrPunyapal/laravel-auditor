@@ -4,6 +4,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+
 def reject_duplicate_keys(pairs):
     result = {}
     for key, value in pairs:
