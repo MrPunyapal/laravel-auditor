@@ -2,8 +2,8 @@
 
 **Unreleased and incomplete.** The official Laravel Go integration candidate is
 `go.laravel.com v0.1.1` with Go 1.27. This branch currently provides portable
-observation validation and comparison and a native package registration. It
-does not yet capture application observations or implement the PHP feature set.
+observation validation and comparison, native package registration and an
+initial opt-in router-table snapshot. It does not yet implement the PHP feature set.
 
 ## Development registration
 
@@ -34,6 +34,44 @@ may contain sensitive metadata; the comparator is not a privacy sanitizer.
 Application boot can have side effects from application code independently of
 Auditor.
 
+## Initial native route snapshot
+
+Route capture is deliberately opt-in while privacy and coverage are reviewed.
+Configure the package before boot:
+
+```go
+pkg := auditor.New()
+pkg.RouteDisclosure = func(route web.Route) bool {
+    // Approve ALL eligible fields of explicitly known non-sensitive routes.
+    return route.Domain == "" && route.Name == "users.index"
+}
+options.Packages = append(options.Packages, pkg)
+```
+
+Import `go.laravel.com/web` for the policy. A nil policy yields
+`not_requested` for routes and route_order.
+
+```sh
+go run -tags auditor . auditor:snapshot > before.json
+go run -tags auditor . auditor:compare before.json after.json
+```
+
+The native router's answered methods are preserved (empty native method set
+becomes wildcard `*`). GET/HEAD declarations cannot be distinguished through
+this API; method semantics are unknown when GET appears. Fallback and regex
+constraint metadata are not exposed by the table; route evidence is partial
+when rows exist. Route order is registration order followed by fallbacks, not
+dispatch precedence; it excludes health endpoints outside the router. The
+route_order section is observed only when all identities in this boundary
+are represented uniquely. Redacted or ambiguous identities yield partial.
+No global middleware completeness is claimed. Unknown external symbol names
+are omitted, and unapproved route identities never enter the output. The
+application policy must approve only safe route metadata; structural string
+checks are not a comprehensive secret scanner.
+
+Database, module graph, authorization and migration capture are not requested
+by this initial snapshot command.
+
 ## Development tests
 
 From the repository checkout:
@@ -52,8 +90,8 @@ only, not arbitrary JSON Schemas.
 
 ## Remaining work
 
-Native collectors (routes/order, database schema, dependencies, authorization,
-migrations), context/snapshot commands, migration risk, findings/report/baseline
+Full route metadata coverage, database schema, dependencies, authorization,
+migration collectors, context commands, migration risk, findings/report/baseline
 workflows, agent resources and installation, full privacy and driver tests,
 clean-room module packaging, documentation and release validation are not yet
 implemented. The package is not ready to merge or publish.
