@@ -16,7 +16,9 @@ cargo test --manifest-path packages/rust/Cargo.toml
 cargo clippy --manifest-path packages/rust/Cargo.toml --all-targets -- -D warnings
 ```
 
-Repository tests read the shared fixtures directly. The package contains
+Repository integration tests read the shared fixtures directly; they are not
+included in the package archive, so packaged library unit tests do not require
+a parent repository. The package contains
 byte-preserving copies of canonical resources. No runtime Python or network
 retrieval is intended. Tests and compilation require a real Rust toolchain and
 are not yet verified. Framework integration, collection, commands, database

@@ -36,7 +36,7 @@ impl<'de> Deserialize<'de> for Object {
     }
 }
 
-pub(crate) fn parse(input: &str) -> Result<Value, Error> {
+pub fn parse(input: &str) -> Result<Value, Error> {
     let raw: Box<RawValue> = serde_json::from_str(input).map_err(|_| Error::Json)?;
     convert(&raw, 0)
 }
@@ -73,7 +73,7 @@ fn convert(raw: &RawValue, depth: usize) -> Result<Value, Error> {
 #[cfg(test)]
 mod tests {
     use super::parse;
-    use serde_json::{Value, json};
+    use serde_json::json;
 
     #[test]
     fn raw_boundaries() {
@@ -91,18 +91,4 @@ mod tests {
         assert_eq!(parse(r#"{"value":"1.0e3"}"#).unwrap(), json!({"value":"1.0e3"}));
     }
 
-    #[test]
-    fn shared_raw_cases() {
-        // Repository-only test; package verification builds the library without tests.
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../conformance/invalid-json.json");
-        let cases: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-        let cases = cases.as_array().unwrap();
-        assert!(!cases.is_empty());
-        for case in cases {
-            let input = case["input"].as_str().unwrap();
-            let actual = if parse(input).is_err() { "invalid" } else { "valid" };
-            assert_eq!(case["expected"], actual, "{}", case["id"]);
-        }
-    }
 }
