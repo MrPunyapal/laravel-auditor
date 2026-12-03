@@ -98,6 +98,7 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 			var doc struct {
 				Sections map[string]struct {
 					Status  string
+					Reason  string
 					Records []map[string]any
 				}
 			}
@@ -120,6 +121,29 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 			ledger := doc.Sections["migrations"]
 			if ledger.Status != "observed" || len(ledger.Records) != 3 {
 				t.Fatalf("unexpected migration ledger: %s", out)
+			}
+			for _, stmt := range []string{
+				"insert into migrations (id, migration, batch) values (2, '001_fixture', 2)",
+				"insert into migrations (id, migration, batch) values (3, '003_fixture', 0)",
+				"insert into migrations (id, migration, batch) values (4, '004_fixture', 2)",
+				"insert into migrations (id, migration, batch) values (5, '005_fixture', null)",
+			} {
+				if _, err := conn.Exec(ctx, stmt); err != nil {
+					t.Fatal("insert malformed ledger fixture:", err)
+				}
+			}
+			out, err = call(t, app, "auditor:snapshot")
+			if err != nil || json.Unmarshal([]byte(out), &doc) != nil {
+				t.Fatal("cannot read snapshot of ambiguous ledger:", err)
+			}
+			ledger = doc.Sections["migrations"]
+			if ledger.Status != "partial" || ledger.Reason != "ambiguous_identity" || len(ledger.Records) != 3 {
+				t.Fatalf("unexpected ambiguous ledger: %s", out)
+			}
+			for _, row := range ledger.Records {
+				if row["kind"] == "applied" && row["reference"] != "004_fixture" {
+					t.Fatal("ambiguous or invalid applied identity emitted")
+				}
 			}
 		})
 	}
