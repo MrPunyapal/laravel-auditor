@@ -7,8 +7,8 @@ description = "Evidence-first structural auditing for Laravel Rust"
 license = "MIT"
 repository = "https://github.com/MrPunyapal/laravel-auditor"
 readme = "README.md"
-publish = false
-include = ["Cargo.toml", "README.md", "LICENSE.md", "src/**", "resources/**"]
+publish = ["crates-io"]
+include = ["Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md", "src/**", "resources/**"]
 
 [features]
 default = ["framework"]

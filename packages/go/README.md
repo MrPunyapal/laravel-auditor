@@ -12,6 +12,14 @@ go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=/path/to/
 go mod tidy
 ```
 
+After the initial module tag is actually published, install the versioned module instead of a local replacement:
+
+```sh
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
+```
+
+Remove a local replacement first when migrating from development installation. This is a proposed registry installation, not a claim that the tag exists today.
+
 Register `auditor.New()` through `laravel.Options.Packages` in a file guarded by `//go:build auditor`. See [examples/consumer](examples/consumer) for the corresponding default build. The default binary excludes the Auditor module, code and commands. Go may retain the requirement and checksums in the source checkout.
 
 ```sh
@@ -101,4 +109,4 @@ go test -race ./...
 
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
-Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. A future release tag would use the prefix `packages/go/`. Major versions v2 and above also require the major version in the module path.
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The proposed first tag is `packages/go/v0.1.0`. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/releasing.md). Major versions v2 and above also require the major version in the module path.

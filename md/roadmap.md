@@ -7,7 +7,7 @@ slug: roadmap
 
 # Development roadmap
 
-Last reviewed: 2026-11-25. Starting point: [v0.6.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.6.0).
+Last reviewed: 2026-12-03. Latest published PHP release: [v0.7.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.7.0).
 
 Our goal is to help developers answer: **What changed in my Laravel application, what could break, and what evidence supports that conclusion?**
 
@@ -24,7 +24,7 @@ Current commands and limitations are documented in [Change review](change-review
 
 ## v0.7.0 — Practical pull request change review
 
-The following features are on the default branch and are listed under Unreleased in the changelog.
+These features were released in PHP v0.7.0.
 
 - [x] **Regression-aware baselines.** Version 2 records lifecycle status. Opt in to CI checks for increases in severity and reopened findings, in addition to new findings. Existing baselines and the default policy remain supported.
 - [x] **Human-readable reports.** Change review supports Markdown and terminal text alongside its versioned JSON report.
@@ -35,7 +35,16 @@ The following features are on the default branch and are listed under Unreleased
 
 See the [change review guide](change-review.md) for how to capture evidence, review differences, and configure the CI gate.
 
-## Proposed v0.8.0 — Deeper Laravel-specific verification
+## Multi-language milestone — implemented, publication pending
+
+- [x] Shared portable observation v1, methodology and 72 conformance fixtures.
+- [x] Native Go and Rust integrations, development-only registration and production exclusion.
+- [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
+- [ ] Final release readiness and separately authorized package publications.
+
+PHP v0.8.0 is proposed for the repository and distribution transition, not completion of the deeper PHP verification features below. Native initial versions are proposed at 0.1.0. See [architecture](multi-language.md) and [release preparation](releasing.md).
+
+## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
 
 Extend the existing review contract incrementally rather than introduce unrelated scanners.
 
@@ -47,7 +56,7 @@ Extend the existing review contract incrementally rather than introduce unrelate
 
 Exit criteria: new sections are optional, deterministic, versioned where necessary, and distinguish unavailable or unsupported data from unchanged data.
 
-## Proposed v0.9.0 — Optional security intelligence
+## Subsequent milestone — Optional security intelligence (version to be decided)
 
 Build on existing Composer auditing instead of duplicating Composer or npm scanners.
 

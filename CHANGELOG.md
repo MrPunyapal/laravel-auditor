@@ -4,7 +4,13 @@
 
 ### Added
 
+- Introduce a shared portable observation contract and independently distributed native Rust and Go implementations in the repository. The existing PHP commands and artifact contracts are unchanged.
+- Verify PHP distribution archive isolation and shared conformance in CI; add framework-specific documentation and independent release preparation.
+
 ### Fixed
+
+- Exclude native implementation and repository-only contract fixtures from PHP distribution archives; keep existing PHP resources included.
+- Ignore namespaced native release tags in PHP changelog automation.
 
 ## [v0.7.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.6.0...v0.7.0) - 2026-11-25
 
