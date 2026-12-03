@@ -51,20 +51,6 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Verify Composer archive
-        if: runner.os == 'Linux' && matrix.php == '8.4' && matrix.laravel == '13.*' && matrix.stability == 'prefer-stable'
-        shell: bash
-        run: |
-          composer archive --format=tar --dir="$RUNNER_TEMP" --file=auditor-php --no-interaction
-          tar -tf "$RUNNER_TEMP/auditor-php.tar" | sed 's#^\./##' > "$RUNNER_TEMP/auditor-composer-archive.txt"
-          grep -Fxq composer.json "$RUNNER_TEMP/auditor-composer-archive.txt"
-          git ls-files src config resources/auditor resources/boost | while IFS= read -r path; do
-            grep -Fxq "$path" "$RUNNER_TEMP/auditor-composer-archive.txt" || { echo "Missing from archive: $path"; exit 1; }
-          done
-          if grep -E '^(contracts|conformance|packages)(/|$)' "$RUNNER_TEMP/auditor-composer-archive.txt"; then
-            exit 1
-          fi
-
       - name: Use Pest 4 for Laravel 12
         if: matrix.laravel == '12.*'
         run: composer require --dev "pestphp/pest:~4.6" "pestphp/pest-plugin-laravel:~4.1" "pestphp/pest-plugin-type-coverage:4.0.6 - 4" --no-interaction --no-update
@@ -100,6 +86,21 @@ jobs:
       - name: Test Suite (Windows)
         if: runner.os == 'Windows'
         run: vendor/bin/pest
+
+      - name: Verify Composer archive
+        if: runner.os == 'Linux' && matrix.php == '8.4' && matrix.laravel == '13.*' && matrix.stability == 'prefer-stable'
+        shell: bash
+        run: |
+          composer archive --format=tar --dir="$RUNNER_TEMP" --file=auditor-php --no-interaction
+          tar -tf "$RUNNER_TEMP/auditor-php.tar" | sed 's#^\./##' > "$RUNNER_TEMP/auditor-composer-archive.txt"
+          grep -Fxq composer.json "$RUNNER_TEMP/auditor-composer-archive.txt"
+          git ls-files src config resources/auditor resources/boost | while IFS= read -r path; do
+            grep -Fxq "$path" "$RUNNER_TEMP/auditor-composer-archive.txt" || { echo "Missing from archive: $path"; exit 1; }
+          done
+          if grep -E '^(\.git|\.env[^/]*|\.github|\.agents|\.claude|vendor|build|tests|workbench|\.phpunit\.cache|\.phpunit\.result\.cache|composer\.lock|coverage|contracts|conformance|packages)(/|$)' "$RUNNER_TEMP/auditor-composer-archive.txt"; then
+            echo "Unexpected development or non-PHP files in Composer archive."
+            exit 1
+          fi
 
       - name: Validate documentation build
         if: runner.os == 'Linux' && matrix.php == '8.4' && matrix.laravel == '13.*' && matrix.stability == 'prefer-stable'
