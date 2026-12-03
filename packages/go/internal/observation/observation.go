@@ -14,15 +14,15 @@ var sectionNames = []string{"routes", "route_order", "schema", "dependencies", "
 // Document is a validated, normalized portable observation. Its contents are
 // private so callers cannot mutate a validated document.
 type Document struct {
-	data map[string]any
+	data     map[string]any
 	sections map[string]section
 }
 
 type section struct {
-	status string
-	scope string
+	status  string
+	scope   string
 	records map[string]map[string]any
-	order []string
+	order   []string
 }
 
 func Parse(raw []byte) (*Document, error) {
@@ -38,8 +38,8 @@ func Parse(raw []byte) (*Document, error) {
 	for _, name := range sectionNames {
 		payload := payloads[name].(map[string]any)
 		s := section{
-			status: payload["status"].(string),
-			scope: payload["scope"].(string),
+			status:  payload["status"].(string),
+			scope:   payload["scope"].(string),
 			records: map[string]map[string]any{},
 		}
 		for _, item := range payload["records"].([]any) {
@@ -173,10 +173,10 @@ func validMetadata(name, status string, r map[string]any) bool {
 // Result contains structural changes only. Non-compared sections contain only
 // status. A compared section always includes arrays and order_changed.
 type Result struct {
-	Status string
-	Added []json.RawMessage
-	Removed []json.RawMessage
-	Modified []json.RawMessage
+	Status       string
+	Added        []json.RawMessage
+	Removed      []json.RawMessage
+	Modified     []json.RawMessage
 	OrderChanged bool
 }
 
@@ -211,9 +211,9 @@ func Compare(before, after *Document, name string) (Result, error) {
 		return Result{Status: "incomparable"}, nil
 	}
 	result := Result{
-		Status: "compared",
-		Added: []json.RawMessage{},
-		Removed: []json.RawMessage{},
+		Status:   "compared",
+		Added:    []json.RawMessage{},
+		Removed:  []json.RawMessage{},
 		Modified: []json.RawMessage{},
 	}
 	for key, record := range a.records {
