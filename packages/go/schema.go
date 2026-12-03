@@ -10,12 +10,14 @@ import (
 	"go.laravel.com/db"
 )
 
-// SchemaScope inspects base tables visible on the default connection's writer.
+// SchemaScope inspects base tables visible on a configured connection's writer.
 // Alias labels the connection and Scope labels the namespace and approval policy.
 // AllowTable approves a table and its structural identifiers for publication.
 type SchemaScope struct {
-	Alias      string
-	Scope      string
+	Alias string
+	Scope string
+	// Connection selects a configured Laravel connection. Empty means default.
+	Connection string
 	AllowTable func(schema, table string) bool
 }
 
@@ -26,7 +28,7 @@ func (s SchemaScope) collect(ctx context.Context) evidenceSection {
 	if !safeLabel(s.Alias) || !safeLabel(s.Scope) || s.AllowTable == nil {
 		return unavailable("go-writer-catalog", "failed", "collection_failed")
 	}
-	conn := db.From(ctx)
+	conn := auditConnection(ctx, s.Connection)
 	if conn == nil || conn.Pool() == nil {
 		return unavailable("go-writer-catalog:"+s.Alias+":"+s.Scope, "failed", "collection_failed")
 	}
@@ -34,11 +36,11 @@ func (s SchemaScope) collect(ctx context.Context) evidenceSection {
 }
 
 type catalogColumn struct {
-	Name       string
-	NativeType string
-	Nullable   bool
-	Generated  bool
-	Hidden     bool
+	Name        string
+	NativeType  string
+	Nullable    bool
+	IsGenerated bool
+	IsHidden    bool
 }
 
 type catalogIndex struct {
@@ -49,19 +51,25 @@ type catalogIndex struct {
 	Unrepresentable bool
 }
 
+type catalogForeignKey struct {
+	Name, LocalColumn, TargetTable, OnUpdate, OnDelete string
+	TargetColumn, TargetSchema                         *string
+	CrossDatabase                                      bool
+}
+
 const sqliteColumns = `select c.name, c.type as native_type,
 	not ("notnull" or (pk > 0 and (t.wr or t.strict or
 		(pk = 1 and lower(c.type) = 'integer' and not exists
 		(select 1 from pragma_index_list(?, 'main') where origin = 'pk'))))) as nullable,
-	hidden in (2, 3) as generated, hidden = 1 as hidden
+	c.hidden in (2, 3) as is_generated, c.hidden = 1 as is_hidden
 	from pragma_table_xinfo(?, 'main') c join pragma_table_list t on t.schema = 'main' and t.name = ? order by cid`
 const postgresColumns = `select a.attname as name, format_type(a.atttypid, a.atttypmod) as native_type,
-	not (a.attnotnull or ty.typnotnull) as nullable, a.attgenerated <> '' as generated, false as hidden
+	not (a.attnotnull or ty.typnotnull) as nullable, a.attgenerated <> '' as is_generated, false as is_hidden
 	from pg_attribute a join pg_type ty on ty.oid = a.atttypid
 	join pg_class t on t.oid = a.attrelid join pg_namespace n on n.oid = t.relnamespace
 	where n.nspname = ? and t.relname = ? and a.attnum > 0 and not a.attisdropped order by a.attnum`
 const mysqlColumns = `select column_name as name, column_type as native_type, is_nullable = 'YES' as nullable,
-	coalesce(generation_expression, '') <> '' as generated, lower(extra) like '%invisible%' as hidden
+	coalesce(generation_expression, '') <> '' as is_generated, lower(extra) like '%invisible%' as is_hidden
 	from information_schema.columns where table_schema = database() and table_name = ? order by ordinal_position`
 
 const sqliteIndexes = `select l.name, c.name as "column", l."unique" as is_unique,
@@ -77,6 +85,27 @@ const postgresIndexes = `select ix.relname as name, a.attname as "column", i.ind
 const mysqlIndexes = "select index_name as name, column_name as `column`, non_unique = 0 as is_unique, " +
 	"index_name = 'PRIMARY' as is_primary, sub_part is not null as unrepresentable " +
 	"from information_schema.statistics where table_schema = database() and table_name = ? order by index_name, seq_in_index"
+
+const postgresForeignKeys = `select c.conname as name, la.attname as local_column,
+	fn.nspname as target_schema, ft.relname as target_table, fa.attname as target_column,
+	case c.confupdtype when 'r' then 'restrict' when 'c' then 'cascade' when 'n' then 'set null' when 'd' then 'set default' else 'no action' end as on_update,
+	case c.confdeltype when 'r' then 'restrict' when 'c' then 'cascade' when 'n' then 'set null' when 'd' then 'set default' else 'no action' end as on_delete,
+	false as cross_database
+	from pg_constraint c join pg_class t on t.oid = c.conrelid join pg_namespace n on n.oid = t.relnamespace
+	join pg_class ft on ft.oid = c.confrelid join pg_namespace fn on fn.oid = ft.relnamespace
+	cross join lateral unnest(c.conkey, c.confkey) with ordinality as k(local_num, target_num, ord)
+	join pg_attribute la on la.attrelid = t.oid and la.attnum = k.local_num
+	join pg_attribute fa on fa.attrelid = ft.oid and fa.attnum = k.target_num
+	where c.contype = 'f' and n.nspname = ? and t.relname = ? order by c.conname, k.ord`
+
+const mysqlForeignKeys = `select k.constraint_name as name, k.column_name as local_column,
+	null as target_schema, k.referenced_table_name as target_table, k.referenced_column_name as target_column,
+	lower(r.update_rule) as on_update, lower(r.delete_rule) as on_delete,
+	k.referenced_table_schema <> database() as cross_database
+	from information_schema.key_column_usage k join information_schema.referential_constraints r
+	on r.constraint_schema = k.constraint_schema and r.constraint_name = k.constraint_name and r.table_name = k.table_name
+	where k.table_schema = database() and k.table_name = ? and k.referenced_table_name is not null
+	order by k.constraint_name, k.ordinal_position`
 
 func (s SchemaScope) inspect(ctx context.Context, conn *db.DB) evidenceSection {
 	dialect := conn.Dialect()
@@ -108,7 +137,7 @@ func (s SchemaScope) inspect(ctx context.Context, conn *db.DB) evidenceSection {
 		}
 		base := record{"connection": s.Alias, "driver": driver, "schema": nullableString(schema), "table": table.Name}
 		section.Records = append(section.Records, schemaRecord(base, "table", nil))
-		if !s.inspectTable(ctx, builder, &section, base, table, dialect) {
+		if !s.inspectTable(ctx, &section, base, table, dialect) {
 			return failed
 		}
 	}
@@ -126,9 +155,8 @@ func (s SchemaScope) approved(schema, table string) bool {
 	return catalogName.MatchString(table) && (schema == "" || catalogName.MatchString(schema)) && s.AllowTable(schema, table)
 }
 
-func (s SchemaScope) inspectTable(ctx context.Context, builder *db.SchemaBuilder, section *evidenceSection, base record, table db.TableInfo, dialect db.Dialect) bool {
+func (s SchemaScope) inspectTable(ctx context.Context, section *evidenceSection, base record, table db.TableInfo, dialect db.Dialect) bool {
 	name := table.Name
-	lookup := name
 	var columns []catalogColumn
 	var indexes []catalogIndex
 	var err error
@@ -136,7 +164,6 @@ func (s SchemaScope) inspectTable(ctx context.Context, builder *db.SchemaBuilder
 	case db.SQLite:
 		columns, err = db.Select[catalogColumn](ctx, sqliteColumns, name, name, name)
 	case db.Postgres:
-		lookup = table.Schema + "." + name
 		columns, err = db.Select[catalogColumn](ctx, postgresColumns, table.Schema, name)
 	default:
 		columns, err = db.Select[catalogColumn](ctx, mysqlColumns, name)
@@ -153,7 +180,7 @@ func (s SchemaScope) inspectTable(ctx context.Context, builder *db.SchemaBuilder
 		known[column.Name] = true
 		section.Records = append(section.Records, schemaRecord(base, "column", record{
 			"name": column.Name, "native_type": column.NativeType, "nullable": column.Nullable,
-			"generated": column.Generated, "hidden": column.Hidden,
+			"generated": column.IsGenerated, "hidden": column.IsHidden,
 		}))
 	}
 	switch dialect {
@@ -199,51 +226,57 @@ func (s SchemaScope) inspectTable(ctx context.Context, builder *db.SchemaBuilder
 			"name": index.Name, "columns": columns, "unique": index.IsUnique, "primary": index.IsPrimary,
 		}))
 	}
-	keys, err := builder.ForeignKeys(ctx, lookup)
+	return s.inspectForeignKeys(ctx, section, base, table, dialect, known)
+}
+
+func (s SchemaScope) inspectForeignKeys(ctx context.Context, section *evidenceSection, base record, table db.TableInfo, dialect db.Dialect, known map[string]bool) bool {
+	var keys []catalogForeignKey
+	var err error
+	switch dialect {
+	case db.SQLite:
+		// SQLite does not expose declared constraint names. The pragma's
+		// numeric IDs depend on definition order and cannot be stable IDs.
+		present, err := db.Select[bool](ctx, "select exists(select 1 from pragma_foreign_key_list(?, 'main'))", table.Name)
+		if err == nil && len(present) == 1 && present[0] {
+			section.markPartial("incomplete_metadata")
+		}
+		return err == nil && len(present) == 1
+	case db.Postgres:
+		keys, err = db.Select[catalogForeignKey](ctx, postgresForeignKeys, table.Schema, table.Name)
+	default:
+		keys, err = db.Select[catalogForeignKey](ctx, mysqlForeignKeys, table.Name)
+	}
 	if err != nil {
 		return false
 	}
-	for _, key := range keys {
+	for i := 0; i < len(keys); {
+		key := keys[i]
 		targetSchema := ""
-		if dialect == db.Postgres {
-			targetSchema = key.ForeignSchema
+		if key.TargetSchema != nil {
+			targetSchema = *key.TargetSchema
 		}
-		if !catalogName.MatchString(key.Name) || !s.approved(targetSchema, key.ForeignTable) ||
-			(dialect != db.Postgres && key.ForeignSchema != table.Schema) ||
-			len(key.Columns) == 0 || len(key.Columns) != len(key.ForeignColumns) ||
-			!slicesAll(key.Columns, func(name string) bool { return known[name] }) ||
-			!slicesAll(key.ForeignColumns, catalogName.MatchString) {
-			section.markPartial("incomplete_metadata")
-			continue
+		local, target := []string{}, []string{}
+		valid := !key.CrossDatabase && catalogName.MatchString(key.Name) && s.approved(targetSchema, key.TargetTable) &&
+			(dialect != db.Postgres || targetSchema != "") && key.OnUpdate != "" && key.OnDelete != ""
+		for i < len(keys) && keys[i].Name == key.Name {
+			row := keys[i]
+			if !known[row.LocalColumn] || row.TargetColumn == nil || !catalogName.MatchString(*row.TargetColumn) {
+				valid = false
+			} else {
+				local = append(local, row.LocalColumn)
+				target = append(target, *row.TargetColumn)
+			}
+			i++
 		}
-		// The native API returns comma-delimited FK columns. Verify each
-		// referenced identifier exists and omit tuples with ambiguous parsing.
-		if !s.targetColumns(ctx, dialect, key, targetSchema) {
+		if !valid {
 			section.markPartial("incomplete_metadata")
 			continue
 		}
 		section.Records = append(section.Records, schemaRecord(base, "foreign_key", record{
-			"name": key.Name, "columns": key.Columns, "target_schema": nullableString(targetSchema),
-			"target_table": key.ForeignTable, "target_columns": key.ForeignColumns,
+			"name": key.Name, "columns": local, "target_schema": nullableString(targetSchema),
+			"target_table": key.TargetTable, "target_columns": target,
 			"on_update": strings.ToLower(key.OnUpdate), "on_delete": strings.ToLower(key.OnDelete),
 		}))
 	}
 	return true
-}
-
-func (s SchemaScope) targetColumns(ctx context.Context, dialect db.Dialect, key db.ForeignKeyInfo, schema string) bool {
-	var names []string
-	var err error
-	if dialect == db.Postgres {
-		names, err = db.Select[string](ctx, `select a.attname from pg_attribute a join pg_class t on t.oid = a.attrelid
-			join pg_namespace n on n.oid = t.relnamespace where n.nspname = ? and t.relname = ? and a.attnum > 0 and not a.attisdropped`, schema, key.ForeignTable)
-	} else {
-		names, err = db.Select[string](ctx, "select column_name from information_schema.columns where table_schema = database() and table_name = ?", key.ForeignTable)
-	}
-	return err == nil && !slices.ContainsFunc(names, func(n string) bool { return strings.Contains(n, ",") }) &&
-		slicesAll(key.ForeignColumns, func(n string) bool { return slices.Contains(names, n) })
-}
-
-func slicesAll(values []string, f func(string) bool) bool {
-	return !slices.ContainsFunc(values, func(value string) bool { return !f(value) })
 }

@@ -5,6 +5,7 @@ import (
 	"embed"
 	"encoding/json"
 	"errors"
+	"flag"
 	"os"
 	"path/filepath"
 	"slices"
@@ -25,7 +26,7 @@ const baselineFormat = "laravel-auditor.findings-baseline"
 
 var artifactSchemas = func() map[string][]byte {
 	result := map[string][]byte{}
-	for _, name := range []string{"finding", "findings-baseline", "report"} {
+	for _, name := range []string{"finding", "findings-baseline", "report", "go-migration-risk", "go-change-review"} {
 		file := name + ".schema.json"
 		raw, err := resources.ReadFile("resources/schema/" + file)
 		if err != nil {
@@ -67,15 +68,11 @@ func (c jsonCommand) Run(ctx context.Context, con *console.Console) error {
 func workflowCommands(source *SourceScope) []laravel.Command {
 	findings := laravel.Argument{Name: "findings", Description: "Complete findings array or report JSON file", Required: true}
 	baseline := laravel.Argument{Name: "baseline", Description: "Findings baseline JSON file", Required: true}
-	before := laravel.Argument{Name: "before", Description: "Previous observation JSON file", Required: true}
-	after := laravel.Argument{Name: "after", Description: "Current observation JSON file", Required: true}
-	optionalFindings, optionalBaseline := findings, baseline
-	optionalFindings.Required, optionalBaseline.Required = false, false
 	return []laravel.Command{
 		jsonCommand{"auditor:report", "Summarize explicitly supplied findings", []laravel.Argument{findings}, findingsReport},
 		jsonCommand{"auditor:baseline", "Generate a deterministic findings baseline", []laravel.Argument{findings}, baselineSnapshot},
 		jsonCommand{"auditor:baseline:compare", "Review finding changes against a baseline", []laravel.Argument{baseline, findings}, baselineComparison},
-		jsonCommand{"auditor:review", "Review two saved observations and optional finding artifacts", []laravel.Argument{before, after, optionalFindings, optionalBaseline}, changeReview},
+		&reviewCommand{},
 		jsonCommand{"auditor:migration-risk", "Inspect selected Go migration source for structural review indicators",
 			[]laravel.Argument{{Name: "driver", Description: "Optional engine guidance: sqlite, pgsql, mysql, mariadb"}}, migrationRisk(source)},
 		&installSkillCommand{},
@@ -230,7 +227,28 @@ func compareFindings(previous map[string]record, current []record) record {
 	return record{"new": added, "persistent": persistent, "absent": absent, "regressions": regressions}
 }
 
-func changeReview(ctx context.Context, args []string) (any, error) {
+type reviewCommand struct{ migrationRiskFile string }
+
+func (*reviewCommand) Name() string { return "auditor:review" }
+func (*reviewCommand) Description() string {
+	return "Review saved observations and optional findings, baseline and migration risk artifacts"
+}
+func (*reviewCommand) Arguments() []laravel.Argument {
+	return []laravel.Argument{
+		{Name: "before", Description: "Previous observation JSON file", Required: true},
+		{Name: "after", Description: "Current observation JSON file", Required: true},
+		{Name: "findings", Description: "Complete findings array or report JSON file"},
+		{Name: "baseline", Description: "Findings baseline JSON file"},
+	}
+}
+func (c *reviewCommand) Flags(flags *flag.FlagSet) {
+	flags.StringVar(&c.migrationRiskFile, "migration-risk", "", "Saved Go migration risk JSON file")
+}
+func (c *reviewCommand) Run(ctx context.Context, con *console.Console) error {
+	return (jsonCommand{run: c.review}).Run(ctx, con)
+}
+
+func (c *reviewCommand) review(ctx context.Context, args []string) (any, error) {
 	before, err := readObservation(ctx, args[0])
 	if err != nil {
 		return nil, errors.New("cannot read or validate before observation")
@@ -242,6 +260,13 @@ func changeReview(ctx context.Context, args []string) (any, error) {
 	comparison, err := observation.CompareAll(before, after)
 	if err != nil {
 		return nil, err
+	}
+	var risk any
+	if c.migrationRiskFile != "" {
+		risk, err = readArtifact(ctx, c.migrationRiskFile)
+		if err != nil || !validArtifact(risk, "go-migration-risk") {
+			return nil, errors.New("invalid Go migration risk artifact")
+		}
 	}
 	var report, findingCount, baseline any
 	if len(args) >= 3 {
@@ -261,6 +286,7 @@ func changeReview(ctx context.Context, args []string) (any, error) {
 	}
 	return record{"format": "laravel-auditor-go-change-review", "version": 1, "scope": "explicit_saved_observations",
 		"comparison": comparison, "findings_count": findingCount, "findings": report, "baseline": baseline,
+		"migration_risk": risk,
 		"limitations": []string{"Compare observations from the same application and intended scope.",
 			"Structural changes require human verification. An absent baseline finding is not proof of remediation."}}, nil
 }

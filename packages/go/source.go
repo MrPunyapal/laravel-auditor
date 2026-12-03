@@ -27,6 +27,7 @@ type SourceScope struct {
 // Registered is the registration list supplied by the host, if available.
 type MigrationScope struct {
 	Scope      string
+	Connection string
 	Registered []db.Migration
 	AllowName  func(string) bool
 }
@@ -39,8 +40,7 @@ func (s SourceScope) collect(ctx context.Context) (evidenceSection, evidenceSect
 		authScope, migrationScope = "go-source", "go-source"
 	}
 	auth, migrations := observed(authScope), observed(migrationScope)
-	indicators, ok := s.scan(ctx, &auth, &migrations)
-	_ = indicators
+	_, ok := s.scan(ctx, &auth, &migrations)
 	if !ok {
 		return unavailable(authScope, "failed", "collection_failed"), unavailable(migrationScope, "failed", "collection_failed")
 	}
@@ -59,12 +59,18 @@ func (s SourceScope) scan(ctx context.Context, auth, migrations *evidenceSection
 	files := slices.Clone(s.Files)
 	slices.Sort(files)
 	var indicators []migrationIndicator
+	const maxSourceBytes = 32 << 20
+	total := 0
 	for _, name := range slices.Compact(files) {
 		if ctx.Err() != nil || !fs.ValidPath(name) || !sourcePath.MatchString(name) {
 			return nil, false
 		}
 		raw, err := readRegular(root.FS(), name, 1<<20)
 		if err != nil {
+			return nil, false
+		}
+		total += len(raw)
+		if total > maxSourceBytes {
 			return nil, false
 		}
 		fset := token.NewFileSet()
@@ -86,7 +92,7 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 	for _, spec := range f.Imports {
 		path, _ := strconv.Unquote(spec.Path.Value)
 		switch path {
-		case "go.laravel.com/auth", "go.laravel.com/db", "go.laravel.com/schema":
+		case "go.laravel.com/auth", "go.laravel.com/db", "go.laravel.com/schema", "go.laravel.com/web":
 			alias := path[strings.LastIndex(path, "/")+1:]
 			if spec.Name != nil {
 				alias = spec.Name.Name
@@ -101,8 +107,7 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 		return name + ":" + strconv.Itoa(p.Line) + ":" + strconv.Itoa(p.Column)
 	}
 	var indicators []migrationIndicator
-	var inspectRun func(ast.Node)
-	inspectRun = func(node ast.Node) {
+	inspectRun := func(node ast.Node) {
 		ast.Inspect(node, func(n ast.Node) bool {
 			call, ok := n.(*ast.CallExpr)
 			if !ok {
@@ -111,6 +116,9 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 			pkg, method := importedSelector(call.Fun, imports)
 			if pkg == "go.laravel.com/schema" && slices.Contains([]string{"Drop", "DropIfExists", "Rename", "DropAllTables", "Alter"}, method) {
 				indicators = append(indicators, migrationIndicator{Operation: method, Reference: reference(call.Pos())})
+				if method == "Alter" && len(call.Args) == 3 {
+					indicators = append(indicators, inspectBlueprint(call.Args[2], imports, reference)...)
+				}
 			}
 			return true
 		})
@@ -149,10 +157,13 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 		switch n := node.(type) {
 		case *ast.CallExpr:
 			pkg, selector := importedSelector(n.Fun, imports)
-			if pkg == "go.laravel.com/auth" && slices.Contains([]string{"Can", "Allows", "Authorize", "AuthorizeFor"}, selector) {
+			if pkg == "go.laravel.com/auth" && slices.Contains([]string{"Can", "Allows", "Authorize", "AuthorizeFor", "Authenticated"}, selector) {
 				auth.Records = append(auth.Records, record{"kind": "call_site", "reference": reference(n.Pos())})
 			}
 		case *ast.FuncDecl:
+			if isRequestAuthorization(n, imports) {
+				auth.Records = append(auth.Records, record{"kind": "policy_declaration", "reference": reference(n.Pos())})
+			}
 			if n.Type.Results != nil {
 				for _, result := range n.Type.Results.List {
 					pkg, selector := importedSelector(result.Type, imports)
@@ -177,6 +188,52 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 					}
 				}
 			}
+		}
+		return true
+	})
+	return indicators
+}
+
+func isRequestAuthorization(decl *ast.FuncDecl, imports map[string]string) bool {
+	if decl.Recv == nil || decl.Name.Name != "Authorize" || decl.Type.Params.NumFields() != 1 || decl.Type.Results.NumFields() != 1 {
+		return false
+	}
+	request, ok := decl.Type.Params.List[0].Type.(*ast.StarExpr)
+	if !ok {
+		return false
+	}
+	pkg, name := importedSelector(request.X, imports)
+	result, ok := decl.Type.Results.List[0].Type.(*ast.Ident)
+	return pkg == "go.laravel.com/web" && name == "Request" && ok && result.Name == "error" && result.Obj == nil
+}
+
+func inspectBlueprint(expr ast.Expr, imports map[string]string, reference func(token.Pos) string) []migrationIndicator {
+	fn, ok := expr.(*ast.FuncLit)
+	if !ok || fn.Type.Params.NumFields() != 1 || len(fn.Type.Params.List[0].Names) != 1 {
+		return nil
+	}
+	param := fn.Type.Params.List[0]
+	blu, ok := param.Type.(*ast.StarExpr)
+	if !ok {
+		return nil
+	}
+	pkg, name := importedSelector(blu.X, imports)
+	if (pkg != "go.laravel.com/schema" && pkg != "go.laravel.com/db") || name != "Blueprint" {
+		return nil
+	}
+	var indicators []migrationIndicator
+	ast.Inspect(fn.Body, func(node ast.Node) bool {
+		call, ok := node.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok {
+			return true
+		}
+		receiver, ok := sel.X.(*ast.Ident)
+		if ok && receiver.Obj == param.Names[0].Obj && slices.Contains([]string{"DropColumn", "RenameColumn", "DropIndex", "DropForeign"}, sel.Sel.Name) {
+			indicators = append(indicators, migrationIndicator{Operation: sel.Sel.Name, Reference: reference(call.Pos())})
 		}
 		return true
 	})
@@ -214,7 +271,7 @@ func (m MigrationScope) collect(ctx context.Context, source evidenceSection) evi
 	if source.Status != "not_requested" && source.Status != "observed" || m.Registered == nil {
 		runtime.markPartial("incomplete_metadata")
 	}
-	conn := db.From(ctx)
+	conn := auditConnection(ctx, m.Connection)
 	if conn == nil || conn.Pool() == nil {
 		return migrationLedgerFailed(runtime)
 	}

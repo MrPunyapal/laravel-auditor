@@ -45,6 +45,10 @@ func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
 	}
 	ctx, cancel := context.WithTimeout(ctx, evidenceTimeout)
 	defer cancel()
+	goTool, err := exec.LookPath("go")
+	if err != nil || !filepath.IsAbs(goTool) {
+		return failed
+	}
 	scratch, err := os.MkdirTemp("", "laravel-auditor-modules-")
 	if err != nil {
 		return failed
@@ -57,7 +61,7 @@ func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
 	}
 	env := append(os.Environ(), "GOFLAGS=", "GOPROXY=off", "GONOPROXY=none",
 		"GOSUMDB=off", "GOTOOLCHAIN=local", "GOVCS=*:off", "TEST_TELEMETRY_DIR="+scratch)
-	findWorkspace := exec.CommandContext(ctx, "go", "env", "GOWORK")
+	findWorkspace := exec.CommandContext(ctx, goTool, "env", "GOWORK")
 	findWorkspace.Dir, findWorkspace.Env = g.Directory, env
 	workPath, err := findWorkspace.Output()
 	if err != nil {
@@ -74,7 +78,7 @@ func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
 	}
 	// Resolve the app's selected module/workspace without updating manifests or
 	// accessing a proxy, VCS server, checksum service or toolchain downloader.
-	cmd := exec.CommandContext(ctx, "go", "list", "-m", "-json", "-mod=readonly", "all")
+	cmd := exec.CommandContext(ctx, goTool, "list", "-m", "-json", "-mod=readonly", "all")
 	cmd.Dir = g.Directory
 	cmd.Env = append(env, "GOWORK="+workspace)
 	out, err := cmd.StdoutPipe()

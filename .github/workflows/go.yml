@@ -182,6 +182,16 @@ jobs:
         ports:
           - 3306:3306
         options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 5s --health-retries 20
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_DATABASE: auditor_fixture
+          MARIADB_USER: auditor
+          MARIADB_PASSWORD: fixture
+          MARIADB_ROOT_PASSWORD: fixture-root
+        ports:
+          - 3307:3306
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
     defaults:
       run:
         working-directory: packages/go
@@ -195,3 +205,4 @@ jobs:
         env:
           AUDITOR_TEST_POSTGRES: postgres://auditor:fixture@127.0.0.1:5432/auditor_fixture?sslmode=disable
           AUDITOR_TEST_MYSQL: mysql://auditor:fixture@127.0.0.1:3306/auditor_fixture
+          AUDITOR_TEST_MARIADB: mariadb://auditor:fixture@127.0.0.1:3307/auditor_fixture

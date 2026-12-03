@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mrpunyapal/laravel-auditor/schema/go-migration-risk.schema.json",
+  "type": "object",
+  "required": ["format", "version", "coverage", "driver_guidance", "indicators", "limitations"],
+  "properties": {
+    "format": { "const": "laravel-auditor-go-migration-risk" },
+    "version": { "const": 1 },
+    "coverage": { "enum": ["not_requested", "partial"] },
+    "driver_guidance": { "type": ["string", "null"] },
+    "indicators": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["operation", "reference"],
+        "properties": {
+          "operation": { "enum": ["Drop", "DropIfExists", "Rename", "DropAllTables", "Alter", "NoTransaction", "DropColumn", "RenameColumn", "DropIndex", "DropForeign"] },
+          "reference": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.go:[1-9][0-9]*:[1-9][0-9]*$" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  },
+  "if": { "properties": { "coverage": { "const": "not_requested" } } },
+  "then": { "properties": { "indicators": { "maxItems": 0 } } },
+  "additionalProperties": false
+}

@@ -43,6 +43,15 @@ func TestFindingWorkflowsAndSkillInstallation(t *testing.T) {
 	if err != nil || !strings.Contains(out, `"findings_count":1`) || !strings.Contains(out, `"reopened":true`) {
 		t.Fatalf("combined review %q: %v", out, err)
 	}
+	out, err = call(t, app, "auditor:migration-risk", "pgsql")
+	if err != nil || !strings.Contains(out, `"coverage":"not_requested"`) {
+		t.Fatalf("migration risk %q: %v", out, err)
+	}
+	risk := write("risk.json", out)
+	out, err = call(t, app, "auditor:review", "--migration-risk", risk, observation, observation)
+	if err != nil || !strings.Contains(out, `"migration_risk":{"coverage":"not_requested"`) {
+		t.Fatalf("migration risk review %q: %v", out, err)
+	}
 	invalid := write("invalid.json", `[{"id":"synthetic_private","id":"duplicate"}]`)
 	out, err = call(t, app, "auditor:report", invalid)
 	if err == nil || out != "" || strings.Contains(err.Error(), "synthetic_private") {

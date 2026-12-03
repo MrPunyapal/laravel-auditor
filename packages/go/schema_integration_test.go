@@ -25,6 +25,7 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 		{"sqlite", "sqlite::memory:", sqlite.Driver},
 		{"pgsql", os.Getenv("AUDITOR_TEST_POSTGRES"), postgres.Driver},
 		{"mysql", os.Getenv("AUDITOR_TEST_MYSQL"), mysql.Driver},
+		{"mariadb", os.Getenv("AUDITOR_TEST_MARIADB"), mysql.Driver},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -46,8 +47,15 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 			}
 			pkg.Migrations = &auditor.MigrationScope{Scope: "fixture-ledger", Registered: registered,
 				AllowName: func(name string) bool { return strings.HasSuffix(name, "_fixture") || name == "002_pending" }}
+			var auditQueries []string
+			recordQueries := false
 			app, err := laravel.New(laravel.Options{Config: cfg, Env: config.NewEnv(nil),
-				Drivers: []db.Driver{tc.driver}, Packages: []laravel.Package{pkg}, Migrations: registered})
+				Drivers: []db.Driver{tc.driver}, Packages: []laravel.Package{pkg}, Migrations: registered,
+				QueryListener: func(_ context.Context, query db.ExecutedQuery) {
+					if recordQueries {
+						auditQueries = append(auditQueries, strings.ToLower(strings.TrimSpace(query.SQL)))
+					}
+				}})
 			if err != nil {
 				t.Fatal("boot test application:", err)
 			}
@@ -68,11 +76,21 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 					t.Fatal("create catalog fixture:", err)
 				}
 			}
+			recordQueries = true
 			out, err := call(t, app, "auditor:snapshot")
+			recordQueries = false
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, secret := range []string{"synthetic_private_default", "synthetic_private_row", "private_fixture"} {
+			if len(auditQueries) == 0 {
+				t.Fatal("no database evidence queries executed")
+			}
+			for _, query := range auditQueries {
+				if !strings.HasPrefix(query, "select ") || strings.Contains(query, "column_default") || strings.Contains(query, "dflt_value") {
+					t.Fatalf("unexpected snapshot query: %s", query)
+				}
+			}
+			for _, secret := range []string{"synthetic_private_default", "synthetic_private_row", "private_fixture", "auditor_fixture"} {
 				if strings.Contains(out, secret) {
 					t.Fatal("snapshot disclosed private fixture metadata")
 				}

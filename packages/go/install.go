@@ -45,7 +45,8 @@ func (*installSkillCommand) Run(ctx context.Context, c *console.Console) error {
 func installSkill(ctx context.Context, root *os.Root, dir string) error {
 	sources := []string{"resources/skills/laravel-auditor-go/SKILL.md", "resources/methodology.md",
 		"resources/schema/finding.schema.json", "resources/schema/report.schema.json",
-		"resources/schema/findings-baseline.schema.json"}
+		"resources/schema/findings-baseline.schema.json", "resources/schema/go-migration-risk.schema.json",
+		"resources/schema/go-change-review.schema.json"}
 	base := ""
 	for _, part := range strings.Split(dir, "/") {
 		base = path.Join(base, part)

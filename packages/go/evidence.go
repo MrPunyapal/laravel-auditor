@@ -1,8 +1,12 @@
 package auditor
 
 import (
+	"context"
 	"regexp"
 	"time"
+
+	"go.laravel.com/config"
+	"go.laravel.com/db"
 )
 
 const evidenceTimeout = 15 * time.Second
@@ -20,4 +24,15 @@ func (s *evidenceSection) markPartial(reason string) {
 
 func observed(scope string) evidenceSection {
 	return evidenceSection{Status: "observed", Scope: scope, Records: []record{}}
+}
+
+func auditConnection(ctx context.Context, name string) *db.DB {
+	cfg := config.From(ctx).Database
+	if name == "" || name == cfg.Default {
+		return db.From(ctx)
+	}
+	if _, exists := cfg.Connections[name]; !exists {
+		return nil
+	}
+	return db.From(db.Connection(ctx, name))
 }

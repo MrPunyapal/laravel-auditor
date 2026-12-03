@@ -163,7 +163,7 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 		}
 		methods := slices.Clone(route.Methods)
 		semantics := "explicit"
-		if len(methods) == 0 {
+		if len(methods) == 0 || (len(methods) == 1 && methods[0] == "*") {
 			methods = []string{"*"}
 			semantics = "wildcard"
 		} else if slices.Contains(methods, "GET") {
@@ -176,7 +176,7 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 			!strings.Contains(route.URI, "..") && !strings.Contains(route.URI, "//") &&
 			(route.Domain == "" || (len(route.Domain) <= 253 && domainPattern.MatchString(route.Domain)))
 		for i, method := range methods {
-			if (method != "*" && !methodPattern.MatchString(method)) ||
+			if (method == "*" && len(methods) != 1) || (method != "*" && !methodPattern.MatchString(method)) ||
 				(i > 0 && methods[i-1] == method) {
 				valid = false
 			}

@@ -2,8 +2,10 @@ package auditor
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -50,6 +52,9 @@ func TestResolvedModuleGraph(t *testing.T) {
 	if section.Status != "partial" || len(section.Records) != 2 || section.Records[0]["direct"] != nil {
 		t.Fatalf("unexpected workspace graph: %#v", section)
 	}
+	if _, err := os.Stat(work + ".sum"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("collecting the graph changed the application workspace")
+	}
 
 	graph.AllowModule = func(string) bool { return false }
 	section = graph.collect(t.Context())
@@ -66,6 +71,7 @@ import (
 	gate "go.laravel.com/auth"
 	"go.laravel.com/db"
 	s "go.laravel.com/schema"
+	"go.laravel.com/web"
 )
 
 //line /synthetic-private-source/file.go:999
@@ -73,15 +79,21 @@ func Check() gate.Ability[int] { return nil }
 
 func authorize() { _ = gate.Authorize[int](nil, Check()) }
 func shadow(gate struct{ Authorize func() }) { gate.Authorize() }
+type Form struct{}
+func (Form) Authorize(*web.Request) error { return nil }
 
 var All = []db.Migration{
 	{Name: "synthetic-private-name", Run: change, NoTransaction: true},
 }
-func change() error { return s.Drop(nil, "synthetic-private-table") }
+func change() error {
+	return s.Alter(nil, "synthetic-private-table", func(t *s.Blueprint) {
+		t.DropColumn("synthetic-private-column")
+	})
+}
 `)
 	source := SourceScope{Root: root, Scope: "fixture", Files: []string{"migrations/fixture.go"}}
 	auth, migrations := source.collect(t.Context())
-	if auth.Status != "partial" || len(auth.Records) != 2 || migrations.Status != "partial" || len(migrations.Records) != 1 {
+	if auth.Status != "partial" || len(auth.Records) != 3 || migrations.Status != "partial" || len(migrations.Records) != 1 {
 		t.Fatalf("unexpected source evidence: %#v %#v", auth, migrations)
 	}
 	result, err := migrationRisk(&source)(t.Context(), []string{"pgsql"})
@@ -89,7 +101,7 @@ func change() error { return s.Drop(nil, "synthetic-private-table") }
 		t.Fatal(err)
 	}
 	indicators := result.(record)["indicators"].([]migrationIndicator)
-	if len(indicators) != 2 {
+	if len(indicators) != 3 || !slices.ContainsFunc(indicators, func(i migrationIndicator) bool { return i.Operation == "DropColumn" }) {
 		t.Fatalf("unexpected migration indicators: %#v", indicators)
 	}
 	raw, err := json.Marshal([]any{auth, migrations, result})
