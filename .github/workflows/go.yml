@@ -1,0 +1,41 @@
+name: Go
+
+on:
+  push:
+    branches:
+      - main
+      - '*.x'
+      - feat/laravel-auditor-go
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: packages/go/go.mod
+          cache: false
+      - name: Toolchain
+        run: go version
+      - name: Portable contract tests
+        run: go test -v ./internal/observation
+      - name: Portable vet
+        run: go vet ./internal/observation
+      - name: Portable race tests
+        run: go test -race ./internal/observation
+      - name: Formatting
+        run: |
+          files="$(gofmt -l internal/observation)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            exit 1
+          fi
