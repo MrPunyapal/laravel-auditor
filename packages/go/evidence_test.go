@@ -67,8 +67,8 @@ func TestResolvedModuleGraph(t *testing.T) {
 func TestVersionedModuleReplacement(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("GOWORK", "off")
-	writeFixture(t, root, "go.mod", "module example.com/fixture\n\ngo 1.27\n\nrequire example.com/mapped v1.2.0\n"+
-		"replace example.com/mapped => github.com/google/uuid v1.6.0\n")
+	writeFixture(t, root, "go.mod", "module example.com/fixture\n\ngo 1.27\n\nrequire example.com v1.2.0\n"+
+		"replace example.com => github.com/google/uuid v1.6.0\n")
 	sums, err := os.ReadFile("go.sum")
 	if err != nil {
 		t.Fatal(err)
@@ -80,7 +80,7 @@ func TestVersionedModuleReplacement(t *testing.T) {
 		t.Fatalf("expected versioned build list: %#v", section)
 	}
 	for _, module := range section.Records {
-		if module["package"] == "example.com/mapped" {
+		if module["package"] == "example.com" {
 			replacement, ok := module["replacement"].(record)
 			if !ok || module["version"] != "v1.2.0" || replacement["package"] != "github.com/google/uuid" || replacement["version"] != "v1.6.0" {
 				t.Fatalf("unexpected replacement: %#v", module)

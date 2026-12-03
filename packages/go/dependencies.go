@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"golang.org/x/mod/modfile"
+	"golang.org/x/mod/module"
 )
 
 // DependencyGraph describes an explicitly scoped, cached Go build list. Scope
@@ -36,7 +37,6 @@ type listedModule struct {
 	Error    *struct{}
 }
 
-var modulePath = regexp.MustCompile(`^[A-Za-z0-9_.~-]+(/[A-Za-z0-9_.~-]+)+$`)
 var moduleVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+[-+A-Za-z0-9.]*$`)
 
 func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
@@ -264,7 +264,7 @@ func workspaceRequirements(modules []listedModule) map[string]bool {
 }
 
 func (g DependencyGraph) approved(path string) bool {
-	return len(path) <= 512 && !strings.Contains(path, "..") && modulePath.MatchString(path) && g.AllowModule(path)
+	return len(path) <= 512 && module.CheckPath(path) == nil && g.AllowModule(path)
 }
 
 func registryModuleSource() record {
