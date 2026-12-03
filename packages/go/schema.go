@@ -126,6 +126,13 @@ func (s SchemaScope) inspect(ctx context.Context, conn *db.DB) evidenceSection {
 		return failed
 	}
 	section := observed(scope)
+	// MySQL-family information_schema is privilege-filtered, including
+	// column metadata. MySQL can also suppress generated invisible primary
+	// keys via a session setting. A successful query does not prove that
+	// the current database's structural metadata is complete.
+	if dialect == db.MySQL || dialect == db.MariaDB {
+		section.markPartial("incomplete_metadata")
+	}
 	for _, table := range tables {
 		schema := ""
 		if dialect == db.Postgres {
