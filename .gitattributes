@@ -14,3 +14,7 @@
 /CLAUDE.md          export-ignore
 /AGENTS.md          export-ignore
 /AGENTS_PACKAGE.md  export-ignore
+
+/contracts          export-ignore
+/conformance        export-ignore
+/packages           export-ignore

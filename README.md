@@ -20,6 +20,8 @@ This is an **early 0.x development tool**. Install it as a development dependenc
 
 Requirements: **PHP 8.3+**, **Laravel 12 or 13**. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
 
+**Planned native support:** Rust and Go are not yet available. See the [multi-language architecture](md/multi-language.md) for the shared foundation and native implementation requirements.
+
 ## Why it exists
 
 AI agents can already read a Laravel codebase. They still tend to:

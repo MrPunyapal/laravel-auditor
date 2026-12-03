@@ -60,3 +60,7 @@ npx playwright install chromium
 
 Set `DOCS_CAPTURE_OG=0` to skip Open Graph image capture (for example, in
 environments without Node.js).
+
+## Multi-language foundation
+
+See [architecture and native handoff](../md/multi-language.md), [portable contract](../contracts/README.md) and [conformance](../conformance/README.md). Run the repository-only conformance check for shared changes. PHP is the only released package.
