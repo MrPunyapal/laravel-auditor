@@ -1,0 +1,30 @@
+[
+  {
+    "id": "malformed-json",
+    "origin": "synthetic",
+    "why": "Invalid JSON must fail parsing rather than become an empty observation.",
+    "input": "{\"format\":",
+    "expected": "invalid"
+  },
+  {
+    "id": "duplicate-json-key",
+    "origin": "synthetic",
+    "why": "Duplicate object member names must not silently overwrite evidence.",
+    "input": "{\"version\":1,\"version\":2}",
+    "expected": "invalid"
+  },
+  {
+    "id": "nested-duplicate-json-key",
+    "origin": "synthetic",
+    "why": "Duplicate member names are invalid at every depth.",
+    "input": "{\"sections\":{\"routes\":{\"status\":\"observed\",\"status\":\"failed\"}}}",
+    "expected": "invalid"
+  },
+  {
+    "id": "nonfinite-json",
+    "origin": "synthetic",
+    "why": "Non-JSON numeric constants must not be accepted by permissive parsers.",
+    "input": "{\"value\":NaN}",
+    "expected": "invalid"
+  }
+]

@@ -4,8 +4,25 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+def reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON member")
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ValueError(f"invalid JSON constant: {value}")
+
+
+def parse_json(text):
+    return json.loads(text, object_pairs_hook=reject_duplicate_keys, parse_constant=reject_constant)
+
+
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = json.loads((ROOT / "contracts/observation-v1.schema.json").read_text())
+SCHEMA = parse_json((ROOT / "contracts/observation-v1.schema.json").read_text(encoding="utf-8"))
 Draft202012Validator.check_schema(SCHEMA)
 VALIDATOR = Draft202012Validator(SCHEMA)
 
@@ -41,6 +58,12 @@ def records(section, payload):
     return result
 
 
+def known_source(source):
+    return source["kind"] != "unknown" and (
+        source["kind"] == "registry" or source["alias"] is not None
+    )
+
+
 def validate(document):
     if not VALIDATOR.is_valid(document):
         raise ValueError("invalid observation schema")
@@ -67,8 +90,8 @@ def validate(document):
                 raise ValueError("unknown schema metadata")
             if section == "dependencies" and (
                 record["scopes"] is None or "unknown" in record["scopes"]
-                or record["direct"] is None or record["source"]["kind"] == "unknown"
-                or (record["replacement"] is not None and record["replacement"]["source"]["kind"] == "unknown")
+                or record["direct"] is None or not known_source(record["source"])
+                or (record["replacement"] is not None and not known_source(record["replacement"]["source"]))
             ):
                 raise ValueError("unknown dependency metadata")
     routes, order = (document["sections"][k] for k in ("routes", "route_order"))
@@ -103,7 +126,7 @@ def compare(before, after, section):
 
 
 def main():
-    cases = json.loads((ROOT / "conformance/cases.json").read_text())
+    cases = parse_json((ROOT / "conformance/cases.json").read_text(encoding="utf-8"))
     ids = set()
     for case in cases:
         assert case["id"] not in ids, case["id"]
@@ -116,7 +139,18 @@ def main():
         assert actual == case["expected"], (case["id"], actual, case["expected"])
         if actual["status"] != "invalid":
             assert encoded(actual) == encoded(compare(case["before"], case["after"], case["section"]))
-    print(f"Validated schema and {len(cases)} synthetic conformance cases.")
+    raw_cases = parse_json((ROOT / "conformance/invalid-json.json").read_text(encoding="utf-8"))
+    for case in raw_cases:
+        assert case["id"] not in ids and case["origin"] == "synthetic" and case["why"]
+        ids.add(case["id"])
+        try:
+            parse_json(case["input"])
+        except ValueError:
+            actual = "invalid"
+        else:
+            actual = "valid"
+        assert actual == case["expected"], case["id"]
+    print(f"Validated schema and {len(cases)} comparison cases plus {len(raw_cases)} invalid JSON cases.")
 
 
 if __name__ == "__main__":

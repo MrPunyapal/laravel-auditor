@@ -14,7 +14,8 @@
       "const": "laravel-auditor-observation"
     },
     "version": {
-      "const": 1
+      "const": 1,
+      "type": "integer"
     },
     "producer": {
       "type": "object",
@@ -123,7 +124,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^[A-Z][A-Z0-9_-]*$"
+            "pattern": "^(?:[A-Z][A-Z0-9_-]*|\\*)$"
           },
           "minItems": 1,
           "uniqueItems": true
@@ -186,7 +187,30 @@
           ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "methods": {
+                "contains": {
+                  "const": "*"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "method_semantics": {
+                "enum": [
+                  "wildcard",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "route_order": {
       "type": "object",
@@ -211,7 +235,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^[A-Z][A-Z0-9_-]*$"
+            "pattern": "^(?:[A-Z][A-Z0-9_-]*|\\*)$"
           },
           "minItems": 1,
           "uniqueItems": true
@@ -695,137 +719,15 @@
       "additionalProperties": false
     },
     "routes_section": {
-      "type": "object",
-      "required": [
-        "status",
-        "scope",
-        "reason",
-        "records"
-      ],
-      "properties": {
-        "status": {
-          "enum": [
-            "observed",
-            "partial",
-            "unsupported",
-            "not_requested",
-            "failed"
-          ]
-        },
-        "scope": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9._:-]*$"
-        },
-        "reason": {
-          "enum": [
-            null,
-            "incomplete_metadata",
-            "unsupported_capability",
-            "ambiguous_identity",
-            "redacted",
-            "not_requested",
-            "collection_failed"
-          ]
-        },
-        "records": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/route"
-          }
-        }
-      },
-      "additionalProperties": false,
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "observed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": null
-              }
-            }
-          }
+          "$ref": "#/$defs/section"
         },
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "partial"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "enum": [
-                  "incomplete_metadata",
-                  "unsupported_capability",
-                  "ambiguous_identity",
-                  "redacted"
-                ]
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "unsupported"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "unsupported_capability"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "not_requested"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "not_requested"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "failed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "collection_failed"
-              },
-              "records": {
-                "maxItems": 0
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/route"
               }
             }
           }
@@ -833,137 +735,15 @@
       ]
     },
     "route_order_section": {
-      "type": "object",
-      "required": [
-        "status",
-        "scope",
-        "reason",
-        "records"
-      ],
-      "properties": {
-        "status": {
-          "enum": [
-            "observed",
-            "partial",
-            "unsupported",
-            "not_requested",
-            "failed"
-          ]
-        },
-        "scope": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9._:-]*$"
-        },
-        "reason": {
-          "enum": [
-            null,
-            "incomplete_metadata",
-            "unsupported_capability",
-            "ambiguous_identity",
-            "redacted",
-            "not_requested",
-            "collection_failed"
-          ]
-        },
-        "records": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/route_order"
-          }
-        }
-      },
-      "additionalProperties": false,
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "observed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": null
-              }
-            }
-          }
+          "$ref": "#/$defs/section"
         },
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "partial"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "enum": [
-                  "incomplete_metadata",
-                  "unsupported_capability",
-                  "ambiguous_identity",
-                  "redacted"
-                ]
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "unsupported"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "unsupported_capability"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "not_requested"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "not_requested"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "failed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "collection_failed"
-              },
-              "records": {
-                "maxItems": 0
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/route_order"
               }
             }
           }
@@ -971,137 +751,15 @@
       ]
     },
     "schema_section": {
-      "type": "object",
-      "required": [
-        "status",
-        "scope",
-        "reason",
-        "records"
-      ],
-      "properties": {
-        "status": {
-          "enum": [
-            "observed",
-            "partial",
-            "unsupported",
-            "not_requested",
-            "failed"
-          ]
-        },
-        "scope": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9._:-]*$"
-        },
-        "reason": {
-          "enum": [
-            null,
-            "incomplete_metadata",
-            "unsupported_capability",
-            "ambiguous_identity",
-            "redacted",
-            "not_requested",
-            "collection_failed"
-          ]
-        },
-        "records": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/schema_record"
-          }
-        }
-      },
-      "additionalProperties": false,
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "observed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": null
-              }
-            }
-          }
+          "$ref": "#/$defs/section"
         },
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "partial"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "enum": [
-                  "incomplete_metadata",
-                  "unsupported_capability",
-                  "ambiguous_identity",
-                  "redacted"
-                ]
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "unsupported"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "unsupported_capability"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "not_requested"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "not_requested"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "failed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "collection_failed"
-              },
-              "records": {
-                "maxItems": 0
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/schema_record"
               }
             }
           }
@@ -1109,137 +767,15 @@
       ]
     },
     "dependencies_section": {
-      "type": "object",
-      "required": [
-        "status",
-        "scope",
-        "reason",
-        "records"
-      ],
-      "properties": {
-        "status": {
-          "enum": [
-            "observed",
-            "partial",
-            "unsupported",
-            "not_requested",
-            "failed"
-          ]
-        },
-        "scope": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9._:-]*$"
-        },
-        "reason": {
-          "enum": [
-            null,
-            "incomplete_metadata",
-            "unsupported_capability",
-            "ambiguous_identity",
-            "redacted",
-            "not_requested",
-            "collection_failed"
-          ]
-        },
-        "records": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/dependency"
-          }
-        }
-      },
-      "additionalProperties": false,
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "observed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": null
-              }
-            }
-          }
+          "$ref": "#/$defs/section"
         },
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "partial"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "enum": [
-                  "incomplete_metadata",
-                  "unsupported_capability",
-                  "ambiguous_identity",
-                  "redacted"
-                ]
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "unsupported"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "unsupported_capability"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "not_requested"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "not_requested"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "failed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "collection_failed"
-              },
-              "records": {
-                "maxItems": 0
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/dependency"
               }
             }
           }
@@ -1247,137 +783,15 @@
       ]
     },
     "authorization_section": {
-      "type": "object",
-      "required": [
-        "status",
-        "scope",
-        "reason",
-        "records"
-      ],
-      "properties": {
-        "status": {
-          "enum": [
-            "observed",
-            "partial",
-            "unsupported",
-            "not_requested",
-            "failed"
-          ]
-        },
-        "scope": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9._:-]*$"
-        },
-        "reason": {
-          "enum": [
-            null,
-            "incomplete_metadata",
-            "unsupported_capability",
-            "ambiguous_identity",
-            "redacted",
-            "not_requested",
-            "collection_failed"
-          ]
-        },
-        "records": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/authorization"
-          }
-        }
-      },
-      "additionalProperties": false,
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "observed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": null
-              }
-            }
-          }
+          "$ref": "#/$defs/section"
         },
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "partial"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "enum": [
-                  "incomplete_metadata",
-                  "unsupported_capability",
-                  "ambiguous_identity",
-                  "redacted"
-                ]
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "unsupported"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "unsupported_capability"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "not_requested"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "not_requested"
-              },
-              "records": {
-                "maxItems": 0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "failed"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "reason": {
-                "const": "collection_failed"
-              },
-              "records": {
-                "maxItems": 0
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/authorization"
               }
             }
           }
@@ -1385,6 +799,22 @@
       ]
     },
     "migrations_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        },
+        {
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/migration"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "section": {
       "type": "object",
       "required": [
         "status",
@@ -1419,9 +849,7 @@
         },
         "records": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/migration"
-          }
+          "items": {}
         }
       },
       "additionalProperties": false,

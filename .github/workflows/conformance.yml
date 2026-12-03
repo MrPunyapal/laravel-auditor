@@ -26,9 +26,9 @@ jobs:
         run: |
           git archive HEAD | tar -tf - > /tmp/auditor-archive.txt
           grep -Fx composer.json /tmp/auditor-archive.txt
-          grep -Fx src/LaravelAuditorServiceProvider.php /tmp/auditor-archive.txt
-          grep -Fx resources/auditor/schema/finding.schema.json /tmp/auditor-archive.txt
-          grep -Fx resources/boost/guidelines/core.blade.php /tmp/auditor-archive.txt
+          git ls-files src config resources/auditor resources/boost | while IFS= read -r path; do
+            grep -Fxq "$path" /tmp/auditor-archive.txt || { echo "Missing from archive: $path"; exit 1; }
+          done
           if grep -E '^(contracts|conformance|packages)/' /tmp/auditor-archive.txt; then
             exit 1
           fi
