@@ -14,6 +14,14 @@ laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, 
 auditor = ["dep:laravel-auditor"]
 ```
 
+After the proposed 0.1.0 release is actually available on crates.io, replace the local path entry with:
+
+```toml
+laravel-auditor = { version = "0.1", optional = true, features = ["database-sqlite"] }
+```
+
+Keep the application feature shown above. Registry availability and ownership must be confirmed before publication.
+
 In the official application's `src/app.rs`, register the provider on its existing builder.
 
 ```rust
@@ -90,4 +98,4 @@ cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
 python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
 ```
 
-Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The crate manifest keeps publishing disabled.
+Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The crate manifest permits crates.io publication only; packaging and verification do not publish. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/releasing.md).

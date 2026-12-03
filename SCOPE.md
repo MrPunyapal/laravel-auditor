@@ -6,7 +6,11 @@ This document describes Laravel Auditor on the default branch, including changes
 
 Laravel Auditor provides an AI coding agent with a repeatable, evidence-based audit methodology for Laravel applications. It supplies deterministic project context, structured findings, a rule catalog, and an orchestration skill. The agent remains the reasoning engine; the package supplies the workflow.
 
-## Current scope
+## Multi-language scope
+
+The default branch contains native Rust and Go packages implementing portable observation v1, opt-in route/middleware, catalog, dependency, authorization and migration evidence, structural comparisons, migration indicators, findings/baseline workflows and native agent resources. Initial native publications are pending. Partial observations cannot establish effective authorization, complete catalog visibility or deployment safety. No shared executable or cross-language runtime is required. See [architecture](md/multi-language.md), [Rust](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) and [Go](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) for scope and differences.
+
+## Current PHP scope
 
 ### Source
 

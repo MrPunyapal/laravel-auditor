@@ -7,6 +7,8 @@ order: 2
 slug: installation
 ---
 
+This guide covers PHP. For official Laravel Rust or Go, use the [Rust guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) or [Go guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go). Native packages are implemented on main but not yet published and use explicit development-only registration, not Composer or Boost. See [multi-language architecture](multi-language.md).
+
 Laravel Auditor is an **early 0.x** development dependency. It is an engineering tool used during auditing, not a runtime requirement and not a scanner that runs on its own.
 
 ```bash

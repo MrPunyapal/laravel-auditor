@@ -18,9 +18,19 @@ Laravel Auditor equips an existing AI coding agent with a specialized, evidence-
 
 This is an **early 0.x development tool**. Install it as a development dependency, wire it into Claude / Codex / Cursor / Boost (or another agent), and ask that agent to audit. It is **not** a one-click scanner or an autonomous product. Finding quality depends on the agent following the skill.
 
-Requirements: **PHP 8.3+**, **Laravel 12 or 13**. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
+PHP package requirements: **PHP 8.3+**, **Laravel 12 or 13**. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
 
-**Planned native support:** Rust and Go are not yet available. See the [multi-language architecture](md/multi-language.md) for the shared foundation and native implementation requirements.
+## Choose your Laravel implementation
+
+| Package | Compatibility | Setup |
+| --- | --- | --- |
+| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13 | [Composer](https://packagist.org/packages/mrpunyapal/laravel-auditor) · [PHP setup](#installation) |
+| Rust | Official Laravel Rust 0.1.5, Rust 1.99+ | [Rust package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
+| Go | Official Laravel Go 0.1.1, Go 1.27 | [Go package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+
+The native implementations are merged and tested; their initial publications are pending. Each package is independently distributed, with shared evidence-first methodology and portable observation v1 for the native packages. No shared executable or cross-language runtime is required. See [multi-language architecture](md/multi-language.md) for coverage, compatibility and release status.
+
+The remainder of this README describes the **PHP package** (including Boost, Artisan and MCP). Native commands and capabilities differ.
 
 ## Why it exists
 
@@ -119,7 +129,7 @@ php artisan vendor:publish --tag="laravel-auditor-resources"
 
 ## What it audits
 
-The current 0.1.x catalog focuses on six domains. The package does **not** execute these checks itself — the agent does:
+The PHP rule catalog focuses on six domains. The package does **not** execute these checks itself — the agent does:
 
 | Domain | Looks for |
 | --- | --- |
@@ -140,7 +150,7 @@ php artisan auditor:rules --domain=security
 php artisan auditor:rules --json
 ```
 
-0.1.x ships **85** evidence-first rules, including optional Livewire, Filament, Inertia, Sanctum, and Pest packs that only apply when those packages are installed. Queue and DSA rules always apply. The full catalog is in [`resources/auditor/rules/RULES.md`](resources/auditor/rules/RULES.md).
+The PHP package ships **85** evidence-first rules, including optional Livewire, Filament, Inertia, Sanctum, and Pest packs that only apply when those packages are installed. Queue and DSA rules always apply. The full catalog is in [`resources/auditor/rules/RULES.md`](resources/auditor/rules/RULES.md).
 
 
 Performance rules verify before they report: `AUD-PER-008` (materialized aggregates) and every other optimization rule requires the agent to confirm semantic equivalence - for example, `User::query()->get()->count()` is only flagged when the materialized collection has no other consumer; a collection that is also rendered must not be rewritten into a second query. See the `laravel-audit-performance` skill for the methodology.

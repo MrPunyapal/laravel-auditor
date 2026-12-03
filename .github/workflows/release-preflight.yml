@@ -1,0 +1,28 @@
+name: Release preflight
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'packages/rust/Cargo.toml'
+      - '.github/workflows/release-preflight.yml'
+      - '.github/scripts/release_preflight.py'
+      - '.github/scripts/test_release_preflight.py'
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test registry preflight
+        run: python3 -m unittest discover -s .github/scripts -p 'test_release_preflight.py' -v
+      - name: Inspect proposed crate identity (read only)
+        shell: bash
+        run: python3 .github/scripts/release_preflight.py
