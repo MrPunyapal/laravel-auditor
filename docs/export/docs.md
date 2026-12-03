@@ -1593,7 +1593,7 @@ Copy the [manual change-review workflow](https://github.com/mrpunyapal/laravel-a
 
 # Development roadmap
 
-Last reviewed: 2026-12-03. Latest published PHP release: [v0.7.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.7.0).
+Last reviewed: 2026-12-04. Latest published PHP release: [v0.8.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.8.0).
 
 Our goal is to help developers answer: **What changed in my Laravel application, what could break, and what evidence supports that conclusion?**
 
