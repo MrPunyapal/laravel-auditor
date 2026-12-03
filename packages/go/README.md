@@ -1,0 +1,104 @@
+# Laravel Auditor for Go
+
+Unreleased development package for Laravel Go v0.1.1 and Go 1.27. It provides read-only structural evidence and workflows for reviewing saved observations and agent-supplied findings.
+
+## Register in development
+
+During development, add the nested module with a local replacement in your application:
+
+```sh
+go mod edit -require=github.com/MrPunyapal/laravel-auditor/packages/go@v0.0.0
+go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=/path/to/laravel-auditor/packages/go
+go mod tidy
+```
+
+Register `auditor.New()` through `laravel.Options.Packages` in a file guarded by `//go:build auditor`. See [examples/consumer](examples/consumer) for the corresponding default build. The default binary excludes the Auditor module, code and commands. Go may retain the requirement and checksums in the source checkout.
+
+```sh
+go run -tags auditor . auditor:snapshot > before.json
+go run -tags auditor . auditor:snapshot > after.json
+go run -tags auditor . auditor:compare before.json after.json
+```
+
+Run snapshot commands from a trusted development checkout with an application configured for auditing. Laravel boots as usual, and application code can perform work during boot. The Auditor package itself registers console commands and a registration-only router callback when routes are requested.
+
+## Configure evidence
+
+Collectors are opt-in. Configure them before app boot. Choose stable non-sensitive scope labels for the selected environment, boundary and approval policy. Change the label when the boundary changes. The callbacks approve eligible identifiers for serialization, so use application-specific allowlists.
+
+```go
+pkg := auditor.New()
+pkg.RouteScope = "public-web"
+pkg.RouteDisclosure = func(route web.Route) bool {
+    return route.Domain == "" && route.Name == "users.index"
+}
+pkg.RouteSymbolPrefixes = []string{"example.com/myapp/"}
+
+pkg.Schema = &auditor.SchemaScope{
+    Alias: "app",
+    Scope: "app-catalog",
+    AllowTable: func(schema, table string) bool {
+        return (schema == "" || schema == "public") && table == "users"
+    },
+}
+pkg.DependencyGraph = &auditor.DependencyGraph{
+    Directory: ".",
+    Scope: "app-dependencies",
+    AllowModule: func(path string) bool {
+        return path == "go.laravel.com"
+    },
+}
+pkg.Source = &auditor.SourceScope{
+    Root: ".",
+    Scope: "auth-and-migrations",
+    Files: []string{"app/policies/users.go", "database/migrations/users.go"},
+}
+options.Packages = append(options.Packages, pkg)
+```
+
+Import `go.laravel.com/web` for the route policy. The example intentionally approves a small set of records, so expect partial coverage if other records exist.
+
+| Section | Evidence and scope |
+| --- | --- |
+| Routes | `router-table-answered-methods` plus the optional `RouteScope`. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial. |
+| Route order | The router's sequence of registered routes followed by fallbacks. This is an inventory sequence. Matching precedence can differ. Redacted or duplicate identities yield partial coverage. |
+| Database schema | `go-writer-catalog:<alias>:<scope>`. Reads catalogs on the configured connection's writer, using `Connection` to select a named Laravel connection and leaving it empty for the default. PostgreSQL uses visible schemas on the search path, SQLite uses `main`, and MySQL and MariaDB use their current database. Captures tables, columns, indexes and named foreign keys. SQLite's unnamed foreign keys and indexes whose expression or partial semantics cannot be preserved yield partial coverage. MySQL and MariaDB catalogs are conservatively partial: privileges can filter table and column metadata, and MySQL settings can hide generated invisible primary keys. Successful catalog queries alone do not establish completeness. Physical MySQL database names, data, defaults and SQL expressions stay out of the observation. |
+| Dependencies | `go-resolved-build-list:module:<scope>` or `go-resolved-build-list:workspace:<scope>`. Resolves versioned dependencies with the installed Go tool and local cache. In a workspace, direct means at least one active main module declares a non-indirect requirement for the selected path. Active main modules are outside the versioned dependency inventory. Registry identities represent module path and selected version. Source URLs, checksums and filesystem paths stay out of the artifact. A `LocalAlias` can identify an approved local replacement by an opaque revision-specific label. Without an alias that record is partial. Resolution needs cached dependencies. Workspace checksum updates and Go tool telemetry settings are confined to a disposable directory. |
+| Authorization | `go-source:<scope>`. Reads explicit repository-relative Go files and records recognizable Laravel ability declarations, request `Authorize` method declarations and call sites. Syntax evidence is partial across build variants, aliases and indirect calls. Laravel Go uses typed policies, so this collector has no application-wide policy registry to enumerate. |
+| Migrations | Source scope captures `db.Migration` declarations. Set `pkg.Migrations` to a `MigrationScope` with a safe `Scope` and an `AllowName` policy to read applied identifiers from the migration ledger. Pass the host's `Registered` list to also capture registration. It can come from the same options used for boot or from `laravel.Migrations(options)` when package registrations are needed. The framework helper reruns package registration. Leave `Registered` nil when it is unavailable. The ledger can use a named `Connection`. Source declarations, registrations and applied identifiers are distinct records. |
+
+Schema inspection uses individual catalog reads. Capture against steady schema state when a consistent baseline matters. The package never invokes migrations as part of collection or risk review. Duplicate migration names in the ledger are omitted from applied evidence and mark coverage partial; invalid batch values also prevent complete coverage. Registered evidence is kept separately.
+
+A comparison evaluates only observed sections with matching scope and producer language/framework. Compare artifacts from the same application and intended environment. Incomplete or redacted coverage cannot establish an absence of changes. The comparator validates portable JSON and shared contract semantics. Share only artifacts whose contents you have approved.
+
+## Review changes and install agent resources
+
+Commands print JSON to standard output except for the installer, which prints the installed relative directory.
+
+| Command | Purpose |
+| --- | --- |
+| `auditor:migration-risk [driver]` | Inspect configured Go migration source for direct schema and blueprint operations and explicit non-transactional migrations. Optional driver values are `sqlite`, `pgsql`, `mysql` and `mariadb`. Indicators need verification against the actual driver and deployment conditions. |
+| `auditor:report FINDINGS` | Validate a complete JSON findings array or report and summarize counts by severity and domain. |
+| `auditor:baseline FINDINGS` | Write a deterministic version 2 finding-identity baseline to standard output. |
+| `auditor:baseline:compare BASELINE FINDINGS` | Accept version 1 and 2 baselines and report new, persistent and absent identities, as well as severity increases and reopenings. An absent finding does not establish remediation. |
+| `auditor:review [--migration-risk FILE] BEFORE AFTER [FINDINGS [BASELINE]]` | Combine a portable comparison and explicitly supplied artifacts. Optional evidence remains null when omitted. The Go review envelope references the shared finding schema and has its own schema for portable comparisons. |
+| `auditor:install AGENT` | Install the Go skill, methodology and workflow schemas from the module into the current project. Supported agent names are `codex`, `claude_code` and `copilot`. Repeating the same install is safe. Conflicting files cause an error. |
+
+Review supported findings against [the embedded methodology](resources/methodology.md). The package reports structural facts and composes supplied evidence. Application-specific correctness, authorization outcomes and deployment safety require independent verification.
+
+## Verify and package
+
+From the repository root, run `python3 packages/sync-native-resources.py --package go --check` to check copies of the shared contract, schemas, license and methodology. Run the command without `--check` to refresh them. The script also supports the Rust resource mapping once its package is present.
+
+```sh
+cd packages/go
+go mod tidy -diff
+go mod verify
+go test ./...
+go vet ./...
+go test -race ./...
+```
+
+SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
+
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. A future release tag would use the prefix `packages/go/`. Major versions v2 and above also require the major version in the module path.

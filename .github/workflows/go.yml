@@ -1,0 +1,224 @@
+name: Go
+
+on:
+  push:
+    branches:
+      - main
+      - '*.x'
+      - feat/laravel-auditor-go
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: packages/go/go.mod
+          cache: false
+      - name: Toolchain
+        run: go version
+      - name: Check embedded resources
+        working-directory: .
+        run: python3 packages/sync-native-resources.py --check --package go
+      - name: Verify committed module metadata
+        run: |
+          go mod tidy -diff
+          go mod verify
+      - name: Native package integration
+        run: go test -v ./...
+      - name: Portable contract tests
+        run: go test -v ./internal/observation
+      - name: Portable vet
+        run: go vet ./...
+      - name: Portable race tests
+        run: go test -race ./...
+      - name: Development-only exclusion in external consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          module="$PWD"
+          consumer="$(mktemp -d)"
+          cp examples/consumer/*.go "$consumer/"
+          cd "$consumer"
+          go mod init example.com/auditor-consumer
+          go mod edit -require=github.com/MrPunyapal/laravel-auditor/packages/go@v0.0.0
+          go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go="$module"
+          go mod tidy
+          go build -tags auditor -o enabled .
+          go build -o default .
+          ./enabled auditor:compare --help
+          if ./default auditor:compare --help; then
+            echo "Auditor command present in default binary"
+            exit 1
+          fi
+          go version -m enabled > enabled.modules
+          go version -m default > default.modules
+          grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go' enabled.modules
+          if grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go' default.modules; then
+            echo "Auditor module linked in default binary"
+            exit 1
+          fi
+          go tool nm enabled > enabled.symbols
+          go tool nm default > default.symbols
+          grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go.' enabled.symbols
+          if grep -F 'github.com/MrPunyapal/laravel-auditor/packages/go' default.symbols; then
+            echo "Auditor symbols linked in default binary"
+            exit 1
+          fi
+      - name: Versioned nested module clean-room installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          module=github.com/MrPunyapal/laravel-auditor/packages/go
+          version=v0.0.0-auditorci
+          scratch="$(mktemp -d)"
+          git clone --no-hardlinks "$GITHUB_WORKSPACE" "$scratch/source"
+          git -C "$scratch/source" tag "packages/go/$version"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="url.file://$scratch/source.insteadOf"
+          export GIT_CONFIG_VALUE_0=https://github.com/MrPunyapal/laravel-auditor
+          export GONOPROXY="$module"
+          export GONOSUMDB="$module"
+          export GIT_ALLOW_PROTOCOL=file:https
+          mkdir "$scratch/consumer"
+          cp examples/consumer/*.go "$scratch/consumer/"
+          cd "$scratch/consumer"
+          go mod init example.com/versioned-auditor-consumer
+          go mod edit -require="$module@$version"
+          go mod download -json "$module@$version" > download.json
+          python3 - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+          data = json.loads(Path("download.json").read_text())
+          prefix = data["Path"] + "@" + data["Version"] + "/"
+          with zipfile.ZipFile(data["Zip"]) as archive:
+              names = set(archive.namelist())
+              for name in ("go.mod", "go.sum", "LICENSE.md", "README.md", "auditor.go",
+                           "snapshot.go", "internal/observation/observation-v1.schema.json",
+                           "resources/methodology.md", "resources/schema/finding.schema.json",
+                           "resources/skills/laravel-auditor-go/SKILL.md"):
+                  assert prefix + name in names, name
+              assert not any(name.startswith(prefix + "contracts/") for name in names)
+              assert not any(name.startswith(prefix + "conformance/") for name in names)
+          print("Verified actual versioned nested module archive")
+          PY
+          go mod tidy
+          go build -tags auditor -o enabled .
+          go version -m enabled | grep -F "$module"
+          ./enabled auditor:snapshot > snapshot.json
+          ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
+          ./enabled auditor:install codex
+          cmp "$GITHUB_WORKSPACE/packages/go/resources/skills/laravel-auditor-go/SKILL.md" .agents/skills/laravel-auditor-go/SKILL.md
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("comparison.json").read_text())
+          assert len(result) == 6
+          assert all(section == {"status": "not_requested"} for section in result.values())
+          PY
+      - name: Formatting
+        run: |
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then
+            printf '%s\n' "$files"
+            gofmt -d .
+            exit 1
+          fi
+
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            go: '1.27.0'
+          - os: windows-latest
+            go: '1.27.x'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - run: go test ./...
+      - run: go build -tags auditor ./examples/consumer
+      - run: go build ./examples/consumer
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: auditor_fixture
+          POSTGRES_USER: auditor
+          POSTGRES_PASSWORD: fixture
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U auditor -d auditor_fixture" --health-interval 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: auditor_fixture
+          MYSQL_USER: auditor
+          MYSQL_PASSWORD: fixture
+          MYSQL_ROOT_PASSWORD: fixture-root
+        ports:
+          - 3306:3306
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 5s --health-retries 20
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_DATABASE: auditor_fixture
+          MARIADB_USER: auditor
+          MARIADB_PASSWORD: fixture
+          MARIADB_ROOT_PASSWORD: fixture-root
+        ports:
+          - 3307:3306
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: packages/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: packages/go/go.mod
+          cache: false
+      - run: go test -run '^Test(CatalogAndMigrationLedger|PostgresSameNamedTables)$' -count=1 -v .
+        env:
+          AUDITOR_TEST_POSTGRES: postgres://auditor:fixture@127.0.0.1:5432/auditor_fixture?sslmode=disable
+          AUDITOR_TEST_MYSQL: mysql://auditor:fixture@127.0.0.1:3306/auditor_fixture
+          AUDITOR_TEST_MARIADB: mariadb://auditor:fixture@127.0.0.1:3307/auditor_fixture
+
+      - name: Prepare column-restricted catalog fixtures
+        run: |
+          sql="CREATE TABLE auditor_fixture.auditor_privilege_probe (visible_id int, hidden_id int); CREATE USER 'auditor_restricted'@'%' IDENTIFIED BY 'fixture'; GRANT SELECT (visible_id) ON auditor_fixture.auditor_privilege_probe TO 'auditor_restricted'@'%';"
+          docker exec "${{ job.services.mysql.id }}" mysql -uroot -pfixture-root -e "$sql"
+          docker exec "${{ job.services.mariadb.id }}" mariadb -uroot -pfixture-root -e "$sql"
+      - name: Prepare the MySQL generated invisible key fixture
+        run: |
+          docker exec "${{ job.services.mysql.id }}" mysql -uroot -pfixture-root -e \
+            'SET SESSION sql_generate_invisible_primary_key = ON; CREATE TABLE auditor_fixture.audit_generated_key (payload int) ENGINE=InnoDB;'
+      - name: Verify restricted catalog coverage
+        run: go test -run '^Test(RestrictedCatalog|MySQLGeneratedInvisiblePrimaryKey)$' -count=1 -v .
+        env:
+          AUDITOR_TEST_MYSQL_RESTRICTED: mysql://auditor_restricted:fixture@127.0.0.1:3306/auditor_fixture
+          AUDITOR_TEST_MARIADB_RESTRICTED: mariadb://auditor_restricted:fixture@127.0.0.1:3307/auditor_fixture
+          AUDITOR_TEST_MYSQL_GIPK: mysql://auditor:fixture@127.0.0.1:3306/auditor_fixture
