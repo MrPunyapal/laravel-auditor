@@ -26,5 +26,12 @@
     "why": "Non-JSON numeric constants must not be accepted by permissive parsers.",
     "input": "{\"value\":NaN}",
     "expected": "invalid"
+  },
+  {
+    "id": "unpaired-surrogate",
+    "origin": "synthetic",
+    "why": "Readers must reject non-scalar Unicode so UTF-8 identity ordering is consistent.",
+    "input": "{\"value\":\"\\uD800\"}",
+    "expected": "invalid"
   }
 ]

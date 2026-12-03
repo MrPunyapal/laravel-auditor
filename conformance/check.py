@@ -18,8 +18,24 @@ def reject_constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
 
+def reject_unpaired_surrogates(value):
+    if isinstance(value, str):
+        if any(0xD800 <= ord(character) <= 0xDFFF for character in value):
+            raise ValueError("unpaired Unicode surrogate")
+    elif isinstance(value, list):
+        for item in value:
+            reject_unpaired_surrogates(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            reject_unpaired_surrogates(key)
+            reject_unpaired_surrogates(item)
+    return value
+
+
 def parse_json(text):
-    return json.loads(text, object_pairs_hook=reject_duplicate_keys, parse_constant=reject_constant)
+    return reject_unpaired_surrogates(json.loads(
+        text, object_pairs_hook=reject_duplicate_keys, parse_constant=reject_constant
+    ))
 
 
 ROOT = Path(__file__).resolve().parents[1]
