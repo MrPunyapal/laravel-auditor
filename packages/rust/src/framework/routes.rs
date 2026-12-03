@@ -42,11 +42,15 @@ struct RouteRecord {
 }
 
 fn safe_type_path(value: &str) -> bool {
-    !value.is_empty() && value.len() <= 512 && value.split("::").all(|part| {
-        let mut chars = part.bytes();
-        chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == b'_')
-            && chars.all(|c| c.is_ascii_alphanumeric() || c == b'_')
-    })
+    !value.is_empty()
+        && value.len() <= 512
+        && value.split("::").all(|part| {
+            let mut chars = part.bytes();
+            chars
+                .next()
+                .is_some_and(|c| c.is_ascii_alphabetic() || c == b'_')
+                && chars.all(|c| c.is_ascii_alphanumeric() || c == b'_')
+        })
 }
 
 // Accept only a documented subset of native patterns, without query strings,
@@ -54,8 +58,11 @@ fn safe_type_path(value: &str) -> bool {
 // Literal path segments and domains are structural evidence, not guaranteed
 // secret-free: applications must not place credentials in route definitions.
 fn safe_pattern(value: &str, path: bool) -> bool {
-    if value.is_empty() || value.len() > 1024 || (path && !value.starts_with('/'))
-        || value.contains("//") || value.split('/').any(|part| part == "." || part == "..")
+    if value.is_empty()
+        || value.len() > 1024
+        || (path && !value.starts_with('/'))
+        || value.contains("//")
+        || value.split('/').any(|part| part == "." || part == "..")
     {
         return false;
     }
@@ -75,7 +82,8 @@ fn safe_pattern(value: &str, path: bool) -> bool {
                 }
                 parameter_len += 1;
             }
-            byte if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte)
+            byte if byte.is_ascii_alphanumeric()
+                || b"-._~".contains(&byte)
                 || (path && byte == b'/') => {}
             _ => return false,
         }
@@ -89,13 +97,18 @@ fn safe_method(value: &str) -> bool {
     }
     let mut bytes = value.bytes();
     bytes.next().is_some_and(|byte| byte.is_ascii_uppercase())
-        && bytes.all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || b"_-".contains(&byte))
+        && bytes
+            .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || b"_-".contains(&byte))
 }
 
 fn project_route(route: &RouteInfo) -> Option<RouteRecord> {
     if !safe_pattern(&route.uri, true)
-        || route.domain.as_deref().is_some_and(|domain| !safe_pattern(domain, false))
-        || route.methods.is_empty() || !route.methods.iter().all(|method| safe_method(method))
+        || route
+            .domain
+            .as_deref()
+            .is_some_and(|domain| !safe_pattern(domain, false))
+        || route.methods.is_empty()
+        || !route.methods.iter().all(|method| safe_method(method))
     {
         return None;
     }
@@ -106,12 +119,18 @@ fn project_route(route: &RouteInfo) -> Option<RouteRecord> {
     }
     // GET+HEAD can represent either implicit HEAD or explicit registration.
     // ANY collapses the framework's display method set; never expand it.
-    let method_semantics = if methods.iter().any(|method| matches!(method.as_str(), "GET" | "ANY" | "*")) {
+    let method_semantics = if methods
+        .iter()
+        .any(|method| matches!(method.as_str(), "GET" | "ANY" | "*"))
+    {
         MethodSemantics::Unknown
     } else {
         MethodSemantics::Explicit
     };
-    let middleware = route.middleware.iter().all(|name| safe_type_path(name))
+    let middleware = route
+        .middleware
+        .iter()
+        .all(|name| safe_type_path(name))
         .then(|| route.middleware.clone());
     // RouteInfo's target string can be a redirect URL or view description;
     // only a Rust identifier path is safe as a handler identity.
@@ -183,7 +202,13 @@ pub fn capture_route_context(app: &Application) -> Result<Observation, Error> {
             None
         }
     });
-    let status = |reason: Option<&str>| if reason.is_some() { "partial" } else { "observed" };
+    let status = |reason: Option<&str>| {
+        if reason.is_some() {
+            "partial"
+        } else {
+            "observed"
+        }
+    };
     let document = json!({
         "format": "laravel-auditor-observation",
         "version": 1,
@@ -236,7 +261,13 @@ mod tests {
         assert!(safe_pattern("/files/{*path}", true));
         assert!(safe_pattern("/{name?}", true));
         assert!(safe_pattern("{account}.example.org", false));
-        for value in ["/x?token=secret", "/x#secret", "/a/%73ecret", "/../secret", "https://example.org"] {
+        for value in [
+            "/x?token=secret",
+            "/x#secret",
+            "/a/%73ecret",
+            "/../secret",
+            "https://example.org",
+        ] {
             assert!(!safe_pattern(value, true));
         }
     }

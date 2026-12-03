@@ -59,21 +59,31 @@ impl Compare {
 fn read_observation(path: &Path, label: &str) -> Result<Observation, String> {
     let input = std::fs::read_to_string(path)
         .map_err(|_| format!("could not read the {label} observation as UTF-8 JSON"))?;
-    Observation::from_json(&input)
-        .map_err(|error| format!("invalid {label} observation: {error}"))
+    Observation::from_json(&input).map_err(|error| format!("invalid {label} observation: {error}"))
 }
 
 fn compare_files(before: &Path, after: &Path, section: Option<&str>) -> Result<String, String> {
     let before = read_observation(before, "before")?;
     let after = read_observation(after, "after")?;
     if let Some(name) = section {
-        let section = Section::ALL.into_iter().find(|section| section.as_str() == name)
+        let section = Section::ALL
+            .into_iter()
+            .find(|section| section.as_str() == name)
             .ok_or_else(|| "unknown comparison section".to_owned())?;
-        let result = before.compare(&after, section).map_err(|error| error.to_string())?;
-        return serde_json::to_string(&result).map_err(|_| "could not encode comparison".to_owned());
+        let result = before
+            .compare(&after, section)
+            .map_err(|error| error.to_string())?;
+        return serde_json::to_string(&result)
+            .map_err(|_| "could not encode comparison".to_owned());
     }
-    let results = Section::ALL.into_iter().map(|section| {
-        before.compare(&after, section).map(|result| (section.as_str(), result))
-    }).collect::<Result<BTreeMap<_, _>, _>>().map_err(|error| error.to_string())?;
+    let results = Section::ALL
+        .into_iter()
+        .map(|section| {
+            before
+                .compare(&after, section)
+                .map(|result| (section.as_str(), result))
+        })
+        .collect::<Result<BTreeMap<_, _>, _>>()
+        .map_err(|error| error.to_string())?;
     serde_json::to_string(&results).map_err(|_| "could not encode comparison".to_owned())
 }

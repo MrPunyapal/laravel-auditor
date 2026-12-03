@@ -101,7 +101,7 @@ def main():
 
         def command(feature, *arguments, expected=0):
             flags = ["--features", "auditor"] if feature else ["--no-default-features"]
-            return run(CARGO + ["run", *flags, "--", *arguments], app, expected=expected)
+            return run(CARGO + ["run", "--quiet", *flags, "--", *arguments], app, expected=expected)
 
         tree = run(CARGO + ["tree", "--no-default-features", "--edges", "normal,build"], app).stdout
         assert "laravel-auditor" not in tree
@@ -153,6 +153,7 @@ def main():
         before.write_text('{"version":1,"version":2}')
         invalid = command(True, "auditor:compare", str(before), str(after), expected=1)
         assert not invalid.stdout.strip()
+        assert "invalid before observation: invalid portable JSON" in invalid.stderr
         assert str(before) not in invalid.stderr
         print("Native compare: fixture result, invalid input exit code and path redaction verified.")
 
