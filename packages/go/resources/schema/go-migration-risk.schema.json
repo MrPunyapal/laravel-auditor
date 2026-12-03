@@ -16,7 +16,7 @@
         "required": ["operation", "reference"],
         "properties": {
           "operation": { "enum": ["Drop", "DropIfExists", "Rename", "DropAllTables", "Alter", "NoTransaction", "DropColumn", "RenameColumn", "DropIndex", "DropForeign"] },
-          "reference": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.go:[1-9][0-9]*:[1-9][0-9]*$" }
+          "reference": { "type": "string", "pattern": "^[A-Za-z0-9_.-][A-Za-z0-9_./-]*\\.go:[1-9][0-9]*:[1-9][0-9]*$", "not": { "pattern": "(^|/)(\\.|\\.\\.)(/|:)|//|/\\.go:|[^A-Za-z0-9_./:-]" } }
         },
         "additionalProperties": false
       }
