@@ -143,3 +143,13 @@ func change() error {
 		t.Fatal("escaped source file was accepted")
 	}
 }
+
+func TestRedactedVersionedReplacement(t *testing.T) {
+	graph := DependencyGraph{AllowModule: func(path string) bool { return path == "example.com" }}
+	section := graph.buildList("fixture", []listedModule{
+		{Path: "example.com", Version: "v1.2.0", Replace: &listedModule{Path: "private.example/module", Version: "v1.3.0"}},
+	}, false)
+	if section.Status != "partial" || section.Reason != "redacted" || len(section.Records) != 0 {
+		t.Fatal("redacted replacement was represented as absent")
+	}
+}
