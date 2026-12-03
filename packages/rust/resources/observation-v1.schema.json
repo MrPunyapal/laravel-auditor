@@ -1,0 +1,982 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mrpunyapal/laravel-auditor/contracts/observation-v1.schema.json",
+  "title": "Laravel Auditor portable structural observation, version 1",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "producer",
+    "sections"
+  ],
+  "properties": {
+    "format": {
+      "const": "laravel-auditor-observation"
+    },
+    "version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "producer": {
+      "type": "object",
+      "required": [
+        "language",
+        "framework",
+        "framework_version",
+        "version"
+      ],
+      "properties": {
+        "language": {
+          "enum": [
+            "php",
+            "rust",
+            "go"
+          ]
+        },
+        "framework": {
+          "const": "laravel"
+        },
+        "framework_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "sections": {
+      "type": "object",
+      "required": [
+        "routes",
+        "route_order",
+        "schema",
+        "dependencies",
+        "authorization",
+        "migrations"
+      ],
+      "properties": {
+        "routes": {
+          "$ref": "#/$defs/routes_section"
+        },
+        "route_order": {
+          "$ref": "#/$defs/route_order_section"
+        },
+        "schema": {
+          "$ref": "#/$defs/schema_section"
+        },
+        "dependencies": {
+          "$ref": "#/$defs/dependencies_section"
+        },
+        "authorization": {
+          "$ref": "#/$defs/authorization_section"
+        },
+        "migrations": {
+          "$ref": "#/$defs/migrations_section"
+        }
+      },
+      "additionalProperties": false
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^x-[a-z0-9][a-z0-9.-]*$",
+        "not": {
+          "pattern": "[^a-z0-9.-]"
+        }
+      },
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "integer",
+          "null"
+        ],
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "route": {
+      "type": "object",
+      "required": [
+        "domain",
+        "uri",
+        "methods",
+        "name",
+        "handler",
+        "middleware",
+        "fallback",
+        "method_semantics",
+        "constraint_parameters"
+      ],
+      "properties": {
+        "domain": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "pattern": "^[A-Z][A-Z0-9_-]*$",
+                "not": {
+                  "pattern": "[^A-Z0-9_-]"
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "handler": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "middleware": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fallback": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "method_semantics": {
+          "enum": [
+            "explicit",
+            "implicit_head",
+            "wildcard",
+            "unknown"
+          ]
+        },
+        "constraint_parameters": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "methods": {
+                "contains": {
+                  "const": "*"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "method_semantics": {
+                "enum": [
+                  "wildcard",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "route_order": {
+      "type": "object",
+      "required": [
+        "domain",
+        "uri",
+        "methods"
+      ],
+      "properties": {
+        "domain": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "pattern": "^[A-Z][A-Z0-9_-]*$",
+                "not": {
+                  "pattern": "[^A-Z0-9_-]"
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "object",
+      "required": [
+        "kind",
+        "connection",
+        "driver",
+        "schema",
+        "table"
+      ],
+      "properties": {
+        "kind": {
+          "const": "table"
+        },
+        "connection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver": {
+          "enum": [
+            "sqlite",
+            "mysql",
+            "mariadb",
+            "pgsql",
+            "sqlsrv",
+            "other"
+          ]
+        },
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "table": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "column": {
+      "type": "object",
+      "required": [
+        "kind",
+        "connection",
+        "driver",
+        "schema",
+        "table",
+        "name",
+        "native_type",
+        "nullable",
+        "generated",
+        "hidden"
+      ],
+      "properties": {
+        "kind": {
+          "const": "column"
+        },
+        "connection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver": {
+          "enum": [
+            "sqlite",
+            "mysql",
+            "mariadb",
+            "pgsql",
+            "sqlsrv",
+            "other"
+          ]
+        },
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "table": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nullable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "generated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hidden": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "index": {
+      "type": "object",
+      "required": [
+        "kind",
+        "connection",
+        "driver",
+        "schema",
+        "table",
+        "name",
+        "columns",
+        "unique",
+        "primary"
+      ],
+      "properties": {
+        "kind": {
+          "const": "index"
+        },
+        "connection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver": {
+          "enum": [
+            "sqlite",
+            "mysql",
+            "mariadb",
+            "pgsql",
+            "sqlsrv",
+            "other"
+          ]
+        },
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "table": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "unique": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "primary": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "foreign_key": {
+      "type": "object",
+      "required": [
+        "kind",
+        "connection",
+        "driver",
+        "schema",
+        "table",
+        "name",
+        "columns",
+        "target_schema",
+        "target_table",
+        "target_columns",
+        "on_update",
+        "on_delete"
+      ],
+      "properties": {
+        "kind": {
+          "const": "foreign_key"
+        },
+        "connection": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver": {
+          "enum": [
+            "sqlite",
+            "mysql",
+            "mariadb",
+            "pgsql",
+            "sqlsrv",
+            "other"
+          ]
+        },
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "table": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "target_schema": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "target_table": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "on_update": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "on_delete": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "schema_record": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/table"
+        },
+        {
+          "$ref": "#/$defs/column"
+        },
+        {
+          "$ref": "#/$defs/index"
+        },
+        {
+          "$ref": "#/$defs/foreign_key"
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "alias"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "registry",
+            "git",
+            "local",
+            "unknown"
+          ]
+        },
+        "alias": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "dependency": {
+      "type": "object",
+      "required": [
+        "ecosystem",
+        "package",
+        "version",
+        "source",
+        "scopes",
+        "direct",
+        "features",
+        "workspace",
+        "replacement"
+      ],
+      "properties": {
+        "ecosystem": {
+          "enum": [
+            "composer",
+            "cargo",
+            "go"
+          ]
+        },
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "scopes": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "runtime",
+                  "development",
+                  "build",
+                  "test",
+                  "optional",
+                  "unknown"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "direct": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "features": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workspace": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "replacement": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "package",
+                "version",
+                "source"
+              ],
+              "properties": {
+                "package": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                },
+                "source": {
+                  "$ref": "#/$defs/source"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "authorization": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ability_declaration",
+            "policy_declaration",
+            "call_site",
+            "runtime_registration"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "migration": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "source_declaration",
+            "registered",
+            "applied"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "routes_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        },
+        {
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/route"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "route_order_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        },
+        {
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/route_order"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "schema_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        },
+        {
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/schema_record"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "dependencies_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        },
+        {
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/dependency"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "authorization_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        },
+        {
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/authorization"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "migrations_section": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/section"
+        },
+        {
+          "properties": {
+            "records": {
+              "items": {
+                "$ref": "#/$defs/migration"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "section": {
+      "type": "object",
+      "required": [
+        "status",
+        "scope",
+        "reason",
+        "records"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "observed",
+            "partial",
+            "unsupported",
+            "not_requested",
+            "failed"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]*$",
+          "not": {
+            "pattern": "[^a-z0-9._:-]"
+          }
+        },
+        "reason": {
+          "enum": [
+            null,
+            "incomplete_metadata",
+            "unsupported_capability",
+            "ambiguous_identity",
+            "redacted",
+            "not_requested",
+            "collection_failed"
+          ]
+        },
+        "records": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "partial"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "enum": [
+                  "incomplete_metadata",
+                  "unsupported_capability",
+                  "ambiguous_identity",
+                  "redacted"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unsupported"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "unsupported_capability"
+              },
+              "records": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not_requested"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "not_requested"
+              },
+              "records": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "collection_failed"
+              },
+              "records": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

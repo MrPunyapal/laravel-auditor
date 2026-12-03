@@ -1,0 +1,13 @@
+---
+name: laravel-rust-audit
+description: Review a Laravel Rust application using booted structural context and verified source evidence.
+---
+
+# Audit a Laravel Rust application
+
+- Establish the application, framework version, environment and requested domains. Use the application's optional `auditor` feature in a development environment.
+- Request only the necessary evidence from `auditor:context`. Use `--routes` when route patterns are needed and `--source-root .` for authorization declaration and call-site candidates. Compare only observations with matching scope and project context.
+- Trace routes through registration, route and global middleware, request validation, policy calls and data access. A named middleware type or syntactic policy call alone does not establish how a request is handled. Verify framework behavior and use focused native tests where consequences depend on runtime behavior.
+- Treat partial, failed and unsupported sections as gaps. A missing route or declaration in those sections is not negative evidence.
+- Keep one stable finding ID per verified concern. Record severity and confidence independently, cite compact repository-relative references, and explain the impact, recommendation and verification. Keep credentials, payloads and personal data out of evidence.
+- Use `auditor:report` for the shared JSON format and `auditor:baseline` for same-scope comparisons. Create a version 2 baseline with `--with-status` when lifecycle history matters.
