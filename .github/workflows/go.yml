@@ -26,6 +26,17 @@ jobs:
           cache: false
       - name: Toolchain
         run: go version
+      - name: Resolve module metadata (draft bootstrap)
+        run: |
+          go mod tidy
+          echo AUDITOR_GO_MOD_BEGIN
+          cat go.mod
+          echo AUDITOR_GO_MOD_END
+          echo AUDITOR_GO_SUM_BEGIN
+          cat go.sum
+          echo AUDITOR_GO_SUM_END
+      - name: Native package integration
+        run: go test -v .
       - name: Portable contract tests
         run: go test -v ./internal/observation
       - name: Portable vet
@@ -34,7 +45,7 @@ jobs:
         run: go test -race ./internal/observation
       - name: Formatting
         run: |
-          files="$(gofmt -l internal/observation)"
+          files="$(gofmt -l .)"
           if [ -n "$files" ]; then
             printf '%s\n' "$files"
             exit 1
