@@ -171,7 +171,7 @@ jobs:
           POSTGRES_PASSWORD: fixture
         ports:
           - 5432:5432
-        options: --health-cmd 'pg_isready -U auditor -d auditor_fixture' --health-interval 5s --health-retries 20
+        options: --health-cmd "pg_isready -U auditor -d auditor_fixture" --health-interval 5s --health-retries 20
       mysql:
         image: mysql:8.4
         env:
@@ -181,7 +181,7 @@ jobs:
           MYSQL_ROOT_PASSWORD: fixture-root
         ports:
           - 3306:3306
-        options: --health-cmd 'mysqladmin ping -h 127.0.0.1' --health-interval 5s --health-retries 20
+        options: --health-cmd "mysqladmin ping -h 127.0.0.1" --health-interval 5s --health-retries 20
     defaults:
       run:
         working-directory: packages/go

@@ -6,8 +6,11 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
+
+	"golang.org/x/mod/modfile"
 )
 
 // DependencyGraph describes an explicitly scoped, cached Go build list. Scope
@@ -42,12 +45,38 @@ func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
 	}
 	ctx, cancel := context.WithTimeout(ctx, evidenceTimeout)
 	defer cancel()
+	scratch, err := os.MkdirTemp("", "laravel-auditor-modules-")
+	if err != nil {
+		return failed
+	}
+	defer os.RemoveAll(scratch)
+	// Go 1.27 reads its telemetry mode from disk. Use a private directory
+	// instead of modifying the user's Go telemetry settings.
+	if err := os.WriteFile(filepath.Join(scratch, "mode"), []byte("off"), 0o600); err != nil {
+		return failed
+	}
+	env := append(os.Environ(), "GOFLAGS=", "GOPROXY=off", "GONOPROXY=none",
+		"GOSUMDB=off", "GOTOOLCHAIN=local", "GOVCS=*:off", "TEST_TELEMETRY_DIR="+scratch)
+	findWorkspace := exec.CommandContext(ctx, "go", "env", "GOWORK")
+	findWorkspace.Dir, findWorkspace.Env = g.Directory, env
+	workPath, err := findWorkspace.Output()
+	if err != nil {
+		return failed
+	}
+	workspace := strings.TrimSpace(string(workPath))
+	if workspace != "" && workspace != "off" {
+		workspace, err = copyWorkspace(workspace, scratch)
+		if err != nil {
+			return failed
+		}
+	} else {
+		workspace = "off"
+	}
 	// Resolve the app's selected module/workspace without updating manifests or
 	// accessing a proxy, VCS server, checksum service or toolchain downloader.
 	cmd := exec.CommandContext(ctx, "go", "list", "-m", "-json", "-mod=readonly", "all")
 	cmd.Dir = g.Directory
-	cmd.Env = append(os.Environ(), "GOFLAGS=", "GOPROXY=off", "GONOPROXY=none",
-		"GOSUMDB=off", "GOTOOLCHAIN=local", "GOTELEMETRY=off", "GOVCS=*:off")
+	cmd.Env = append(env, "GOWORK="+workspace)
 	out, err := cmd.StdoutPipe()
 	if err != nil || cmd.Start() != nil {
 		return failed
@@ -74,9 +103,61 @@ func (g DependencyGraph) collect(ctx context.Context) evidenceSection {
 	return g.buildList(scope, modules)
 }
 
+// In workspace mode the Go tool can update go.work.sum even with
+// -mod=readonly. Resolve relative workspace paths before using a private copy.
+func copyWorkspace(original, scratch string) (string, error) {
+	name := filepath.Base(original)
+	dir := filepath.Dir(original)
+	root := os.DirFS(dir)
+	raw, err := readRegular(root, name, maxObservationBytes)
+	if err != nil {
+		return "", err
+	}
+	work, err := modfile.ParseWork(name, raw, nil)
+	if err != nil {
+		return "", err
+	}
+	for _, use := range work.Use {
+		if !filepath.IsAbs(use.Path) {
+			absolute := filepath.ToSlash(filepath.Join(dir, use.Path))
+			module := use.ModulePath
+			if err := work.DropUse(use.Path); err != nil {
+				return "", err
+			}
+			if err := work.AddUse(absolute, module); err != nil {
+				return "", err
+			}
+		}
+	}
+	for _, replacement := range work.Replace {
+		if replacement.New.Version == "" && !filepath.IsAbs(replacement.New.Path) {
+			if err := work.AddReplace(replacement.Old.Path, replacement.Old.Version,
+				filepath.ToSlash(filepath.Join(dir, replacement.New.Path)), ""); err != nil {
+				return "", err
+			}
+		}
+	}
+	work.Cleanup()
+	copyPath := filepath.Join(scratch, "go.work")
+	if err := os.WriteFile(copyPath, modfile.Format(work.Syntax), 0o600); err != nil {
+		return "", err
+	}
+	if _, err := os.Stat(original + ".sum"); err == nil {
+		sum, err := readRegular(root, name+".sum", maxObservationBytes)
+		if err != nil {
+			return "", err
+		}
+		if err := os.WriteFile(copyPath+".sum", sum, 0o600); err != nil {
+			return "", err
+		}
+	} else if !os.IsNotExist(err) {
+		return "", err
+	}
+	return copyPath, nil
+}
+
 func (g DependencyGraph) buildList(scope string, modules []listedModule) evidenceSection {
-	section := unavailable(scope, "observed", "")
-	section.Reason = nil
+	section := observed(scope)
 	mainCount := 0
 	for _, m := range modules {
 		if m.Main {
