@@ -81,3 +81,29 @@ func TestFindingWorkflowsAndSkillInstallation(t *testing.T) {
 		t.Fatal("installer changed a conflicting file")
 	}
 }
+
+func TestReviewRejectsUnsafeMigrationReferences(t *testing.T) {
+	app := boot(t, true)
+	dir := t.TempDir()
+	observation := filepath.Join(dir, "observation.json")
+	if err := os.WriteFile(observation, []byte(emptyObservation), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	risk := filepath.Join(dir, "risk.json")
+	for _, ref := range []string{"/private/migrations.go:10:1", "../../private/migrations.go:10:1", "app/../migrations.go:10:1", "app/./migrations.go:10:1", "app//migrations.go:10:1", "app/migrations.go:0:1", "app/migrations.go:1:0", "app/migrations.go:1:1"} {
+		t.Run(ref, func(t *testing.T) {
+			raw := `{"format":"laravel-auditor-go-migration-risk","version":1,"coverage":"partial","driver_guidance":null,"indicators":[{"operation":"Drop","reference":"` + ref + `"}],"limitations":[]}`
+			if err := os.WriteFile(risk, []byte(raw), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			out, err := call(t, app, "auditor:review", "--migration-risk", risk, observation, observation)
+			if ref == "app/migrations.go:1:1" {
+				if err != nil || !strings.Contains(out, ref) {
+					t.Fatal("valid source reference rejected:", err)
+				}
+			} else if err == nil || out != "" || strings.Contains(err.Error(), ref) {
+				t.Fatal("unsafe source reference accepted or disclosed")
+			}
+		})
+	}
+}
