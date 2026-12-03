@@ -71,6 +71,54 @@ jobs:
             echo "Auditor symbols linked in default binary"
             exit 1
           fi
+      - name: Versioned nested module clean-room installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          module=github.com/MrPunyapal/laravel-auditor/packages/go
+          version=v0.0.0-auditorci
+          scratch="$(mktemp -d)"
+          git clone --no-hardlinks "$GITHUB_WORKSPACE" "$scratch/source"
+          git -C "$scratch/source" tag "packages/go/$version"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="url.file://$scratch/source.insteadOf"
+          export GIT_CONFIG_VALUE_0=https://github.com/MrPunyapal/laravel-auditor
+          export GONOPROXY="$module"
+          export GONOSUMDB="$module"
+          export GIT_ALLOW_PROTOCOL=file:https
+          mkdir "$scratch/consumer"
+          cp examples/consumer/*.go "$scratch/consumer/"
+          cd "$scratch/consumer"
+          go mod init example.com/versioned-auditor-consumer
+          go mod edit -require="$module@$version"
+          go mod download -json "$module@$version" > download.json
+          python3 - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+          data = json.loads(Path("download.json").read_text())
+          prefix = data["Path"] + "@" + data["Version"] + "/"
+          with zipfile.ZipFile(data["Zip"]) as archive:
+              names = set(archive.namelist())
+              for name in ("go.mod", "go.sum", "LICENSE.md", "README.md", "auditor.go",
+                           "snapshot.go", "internal/observation/observation-v1.schema.json"):
+                  assert prefix + name in names, name
+              assert not any(name.startswith(prefix + "contracts/") for name in names)
+              assert not any(name.startswith(prefix + "conformance/") for name in names)
+          print("Verified actual versioned nested module archive")
+          PY
+          go mod tidy
+          go build -tags auditor -o enabled .
+          go version -m enabled | grep -F "$module"
+          ./enabled auditor:snapshot > snapshot.json
+          ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("comparison.json").read_text())
+          assert len(result) == 6
+          assert all(section == {"status": "not_requested"} for section in result.values())
+          PY
       - name: Formatting
         run: |
           files="$(gofmt -l .)"
