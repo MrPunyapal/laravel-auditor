@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -264,7 +265,7 @@ func (c *reviewCommand) review(ctx context.Context, args []string) (any, error) 
 	var risk any
 	if c.migrationRiskFile != "" {
 		risk, err = readArtifact(ctx, c.migrationRiskFile)
-		if err != nil || !validArtifact(risk, "go-migration-risk") {
+		if err != nil || !validMigrationRisk(risk) {
 			return nil, errors.New("invalid Go migration risk artifact")
 		}
 	}
@@ -289,4 +290,18 @@ func (c *reviewCommand) review(ctx context.Context, args []string) (any, error) 
 		"migration_risk": risk,
 		"limitations": []string{"Compare observations from the same application and intended scope.",
 			"Structural changes require human verification. An absent baseline finding is not proof of remediation."}}, nil
+}
+
+func validMigrationRisk(value any) bool {
+	if !validArtifact(value, "go-migration-risk") {
+		return false
+	}
+	for _, indicator := range value.(map[string]any)["indicators"].([]any) {
+		ref := indicator.(map[string]any)["reference"].(string)
+		name, _, ok := strings.Cut(ref, ":")
+		if !ok || !fs.ValidPath(name) || !sourcePath.MatchString(name) {
+			return false
+		}
+	}
+	return true
 }
