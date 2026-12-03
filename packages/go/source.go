@@ -271,26 +271,67 @@ func (m MigrationScope) collect(ctx context.Context, source evidenceSection) evi
 	if source.Status != "not_requested" && source.Status != "observed" || m.Registered == nil {
 		runtime.markPartial("incomplete_metadata")
 	}
+	approved := func(name string) bool {
+		return len(name) <= 160 && namePattern.MatchString(name) && m.AllowName(name)
+	}
+	registered := map[string]int{}
+	for _, migration := range m.Registered {
+		registered[migration.Name]++
+	}
+	for _, migration := range m.Registered {
+		switch {
+		case registered[migration.Name] > 1:
+			runtime.markPartial("ambiguous_identity")
+		case !approved(migration.Name):
+			runtime.markPartial("redacted")
+		case migration.Run == nil:
+			runtime.markPartial("incomplete_metadata")
+		default:
+			runtime.Records = append(runtime.Records, record{"kind": "registered", "reference": migration.Name})
+		}
+	}
 	conn := auditConnection(ctx, m.Connection)
 	if conn == nil || conn.Pool() == nil {
 		return migrationLedgerFailed(runtime)
 	}
-	ctx, cancel := context.WithTimeout(ctx, evidenceTimeout)
+	conn = conn.Writer()
+	ctx, cancel := context.WithTimeout(conn.Context(ctx), evidenceTimeout)
 	defer cancel()
-	statuses, err := (db.Migrator{DB: conn, Migrations: m.Registered}).Status(ctx)
+	exists, err := conn.Schema().HasTable(ctx, "migrations")
 	if err != nil {
 		return migrationLedgerFailed(runtime)
 	}
-	for _, status := range statuses {
-		if len(status.Name) > 160 || !namePattern.MatchString(status.Name) || !m.AllowName(status.Name) {
+	if !exists {
+		return runtime
+	}
+	// Unlike Migrator.Status, preserve duplicate ledger rows long enough to
+	// detect ambiguity. Select only the structural ledger fields.
+	type ledgerRow struct {
+		Migration *string
+		Batch     *int
+	}
+	rows, err := db.Select[ledgerRow](ctx, "select migration, batch from migrations")
+	if err != nil {
+		return migrationLedgerFailed(runtime)
+	}
+	counts := map[string]int{}
+	for _, row := range rows {
+		if row.Migration != nil {
+			counts[*row.Migration]++
+		}
+	}
+	for _, row := range rows {
+		switch {
+		case row.Migration == nil:
+			runtime.markPartial("incomplete_metadata")
+		case counts[*row.Migration] > 1:
+			runtime.markPartial("ambiguous_identity")
+		case !approved(*row.Migration):
 			runtime.markPartial("redacted")
-			continue
-		}
-		if status.Registered {
-			runtime.Records = append(runtime.Records, record{"kind": "registered", "reference": status.Name})
-		}
-		if status.Batch > 0 {
-			runtime.Records = append(runtime.Records, record{"kind": "applied", "reference": status.Name})
+		case row.Batch == nil || *row.Batch <= 0:
+			runtime.markPartial("incomplete_metadata")
+		default:
+			runtime.Records = append(runtime.Records, record{"kind": "applied", "reference": *row.Migration})
 		}
 	}
 	return runtime
