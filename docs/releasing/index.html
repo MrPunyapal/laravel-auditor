@@ -49,12 +49,12 @@
                     <p class="doc-description">Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.</p>
                 </header>
                 <div class="doc-body">
-                    <p>This guide is a maintainer runbook. It does not authorize publication. The first native releases and next PHP release are proposed, not published.</p>
+                    <p>This guide is a maintainer runbook for independent package releases. Published versions are recorded below; future publications still require explicit maintainer authorization.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
 <th>Distribution</th>
-<th>Candidate</th>
+<th>Published version</th>
 <th>Tag</th>
 <th>Notes</th>
 </tr>
@@ -64,19 +64,19 @@
 <td>Composer</td>
 <td>v0.8.0</td>
 <td>v0.8.0</td>
-<td>Existing PHP package name and public contracts; monorepo distribution transition, not completion of deeper PHP verification</td>
+<td>Published on <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor">Packagist</a> as v0.8.0; existing package name and public contracts remain unchanged</td>
 </tr>
 <tr>
 <td>Cargo</td>
 <td>0.1.0</td>
 <td>rust/v0.1.0</td>
-<td>laravel-auditor is provisional until registry availability and publishing rights are confirmed</td>
+<td>Published on <a href="https://crates.io/crates/laravel-auditor">crates.io</a> as laravel-auditor 0.1.0</td>
 </tr>
 <tr>
 <td>Go modules</td>
 <td>v0.1.0</td>
 <td>packages/go/v0.1.0</td>
-<td>github.com/MrPunyapal/laravel-auditor/packages/go</td>
+<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0">Go module documentation</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -111,12 +111,12 @@
 <p>The PHP changelog updater handles conventional root v-tags only and ignores namespaced native tags. Do not change that routing to make native tags fit the PHP updater. Keep native changelogs in their package directories; prepare a versioned entry before the authorized native release. Use package-specific release notes, not global auto-generated notes across unrelated tags. Keep native GitHub releases from replacing the PHP latest-release designation unless deliberately changing that convention.</p>
 <p>Once explicitly authorized, tag only the exact reviewed commit, using the relevant package tag convention. Verify crate-name ownership or availability immediately before any Cargo upload; never publish to an unrelated registry. Publication is manual, with maintainer-controlled credentials and no publishing workflow or automatic credentials. Rust's manifest restricts publication to crates.io. A package tag is itself a public release for Go consumers, even without a GitHub Release, so it requires authorization.</p>
 <p>For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.</p>
-<p>After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. No publication or tag creation is part of the release-readiness PR.</p>
-<h2 id="proposed-release-notes">Proposed release notes</h2>
+<p>After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. The release-readiness PR contains no publishing workflow; all three distributions were published manually from the approved commit.</p>
+<h2 id="package-specific-release-notes">Package-specific release notes</h2>
 <ul>
-<li>PHP: see the root Unreleased changelog; preserves existing PHP interfaces, verifies independent distribution and adds multi-language documentation. Does not claim new PHP collectors or native support through Composer.</li>
-<li>Rust: see packages/rust/CHANGELOG.md and its package guide.</li>
-<li>Go: see packages/go/CHANGELOG.md and its package guide.</li>
+<li>PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.</li>
+<li>Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.</li>
+<li>Go: prepare notes from packages/go/CHANGELOG.md and its package guide.</li>
 </ul>
 <p>Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.</p>
 
@@ -127,7 +127,7 @@
             </article>
             <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../multi-language/"><span>Previous</span><strong>Multi-language architecture</strong></a></nav>
         </main>
-        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#required-preflight" data-docsmith-toc-link="required-preflight">Required preflight</a><a class="toc-link toc-link-level-2" href="#revalidate-packages-without-publishing" data-docsmith-toc-link="revalidate-packages-without-publishing">Revalidate packages without publishing</a><a class="toc-link toc-link-level-2" href="#release-isolation-and-approval" data-docsmith-toc-link="release-isolation-and-approval">Release isolation and approval</a><a class="toc-link toc-link-level-2" href="#proposed-release-notes" data-docsmith-toc-link="proposed-release-notes">Proposed release notes</a></nav></aside>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#required-preflight" data-docsmith-toc-link="required-preflight">Required preflight</a><a class="toc-link toc-link-level-2" href="#revalidate-packages-without-publishing" data-docsmith-toc-link="revalidate-packages-without-publishing">Revalidate packages without publishing</a><a class="toc-link toc-link-level-2" href="#release-isolation-and-approval" data-docsmith-toc-link="release-isolation-and-approval">Release isolation and approval</a><a class="toc-link toc-link-level-2" href="#package-specific-release-notes" data-docsmith-toc-link="package-specific-release-notes">Package-specific release notes</a></nav></aside>
     </div>
     <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
     <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>

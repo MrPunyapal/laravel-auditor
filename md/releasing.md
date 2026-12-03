@@ -7,13 +7,13 @@ slug: releasing
 
 # Release preparation
 
-This guide is a maintainer runbook. It does not authorize publication. The first native releases and next PHP release are proposed, not published.
+This guide is a maintainer runbook for independent package releases. Published versions are recorded below; future publications still require explicit maintainer authorization.
 
-| Distribution | Candidate | Tag | Notes |
+| Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
-| Composer | v0.8.0 | v0.8.0 | Existing PHP package name and public contracts; monorepo distribution transition, not completion of deeper PHP verification |
-| Cargo | 0.1.0 | rust/v0.1.0 | laravel-auditor is provisional until registry availability and publishing rights are confirmed |
-| Go modules | v0.1.0 | packages/go/v0.1.0 | github.com/MrPunyapal/laravel-auditor/packages/go |
+| Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
+| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0 |
+| Go modules | v0.1.0 | packages/go/v0.1.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
 
@@ -59,12 +59,12 @@ Once explicitly authorized, tag only the exact reviewed commit, using the releva
 
 For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.
 
-After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. No publication or tag creation is part of the release-readiness PR.
+After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. The release-readiness PR contains no publishing workflow; all three distributions were published manually from the approved commit.
 
-## Proposed release notes
+## Package-specific release notes
 
-- PHP: see the root Unreleased changelog; preserves existing PHP interfaces, verifies independent distribution and adds multi-language documentation. Does not claim new PHP collectors or native support through Composer.
-- Rust: see packages/rust/CHANGELOG.md and its package guide.
-- Go: see packages/go/CHANGELOG.md and its package guide.
+- PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.
+- Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.
+- Go: prepare notes from packages/go/CHANGELOG.md and its package guide.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
