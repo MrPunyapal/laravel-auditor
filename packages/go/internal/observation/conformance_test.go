@@ -26,10 +26,10 @@ func TestSharedSchema(t *testing.T) {
 
 func TestConformance(t *testing.T) {
 	var cases []struct {
-		ID string
-		Section string
-		Before json.RawMessage
-		After json.RawMessage
+		ID       string
+		Section  string
+		Before   json.RawMessage
+		After    json.RawMessage
 		Expected json.RawMessage
 	}
 	if err := json.Unmarshal(fixture(t, "conformance/cases.json"), &cases); err != nil {
@@ -86,8 +86,8 @@ func TestConformance(t *testing.T) {
 
 func TestRawConformance(t *testing.T) {
 	var cases []struct {
-		ID string
-		Input string
+		ID       string
+		Input    string
 		Expected string
 	}
 	if err := json.Unmarshal(fixture(t, "conformance/invalid-json.json"), &cases); err != nil {
