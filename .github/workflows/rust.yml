@@ -29,11 +29,13 @@ jobs:
       - name: Verify vendored resources
         run: python3 ../sync-native-resources.py --check
       - name: Native conformance and unit tests
-        run: cargo +${{ matrix.toolchain }} test
+        run: cargo +${{ matrix.toolchain }} test --all-features
       - name: Portable-only tests
         run: cargo +${{ matrix.toolchain }} test --no-default-features
       - name: Clippy
-        run: cargo +${{ matrix.toolchain }} clippy --all-targets -- -D warnings
+        run: |
+          cargo +${{ matrix.toolchain }} clippy --all-targets -- -D warnings
+          cargo +${{ matrix.toolchain }} clippy --all-targets --all-features -- -D warnings
       - name: Format
         run: cargo +${{ matrix.toolchain }} fmt --check
       - name: Package verification
@@ -42,6 +44,23 @@ jobs:
   framework-consumer:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-root
+          POSTGRES_DB: auditdb
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 15
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: fixture-root
+          MYSQL_DATABASE: auditdb
+        ports:
+          - 3306:3306
+        options: --health-cmd "mysqladmin ping --silent" --health-interval 5s --health-timeout 5s --health-retries 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,3 +70,6 @@ jobs:
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
       - name: Test packaged Auditor in official consumer
         run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
+        env:
+          AUDITOR_TEST_POSTGRES: ${{ job.services.postgres.id }}
+          AUDITOR_TEST_MYSQL: ${{ job.services.mysql.id }}

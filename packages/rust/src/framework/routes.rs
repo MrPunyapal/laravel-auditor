@@ -5,6 +5,7 @@ use laravel::routing::RouteInfo;
 use serde::Serialize;
 use serde_json::{Value, json};
 
+use super::{not_requested, unavailable};
 use crate::{Error, Observation};
 
 const SCOPE: &str = "route-table.display";
@@ -150,24 +151,20 @@ fn project_route(route: &RouteInfo) -> Option<RouteRecord> {
     })
 }
 
-fn unavailable(scope: &str) -> Value {
-    json!({
-        "status": "unsupported",
-        "scope": scope,
-        "reason": "unsupported_capability",
-        "records": []
-    })
-}
-
 /// Capture route table display evidence, not effective authorization or matching.
 /// RouteInfo omits fallback flags and constraints, so nonempty route metadata
 /// is partial; route order may be observed within its narrower display scope.
 pub fn capture_route_context(app: &Application) -> Result<Observation, Error> {
+    let document = route_document(app, true)?;
+    Observation::from_json(&serde_json::to_string(&document).map_err(|_| Error::Json)?)
+}
+
+pub(super) fn route_document(app: &Application, disclose: bool) -> Result<Value, Error> {
     let mut candidates = Vec::new();
     let mut counts = BTreeMap::<String, usize>::new();
     let mut redacted_identity = false;
     let mut redacted_middleware = false;
-    for route in app.routes().iter() {
+    for route in app.routes().iter().filter(|_| disclose) {
         let Some(record) = project_route(route) else {
             redacted_identity = true;
             continue;
@@ -209,7 +206,7 @@ pub fn capture_route_context(app: &Application) -> Result<Observation, Error> {
             "observed"
         }
     };
-    let document = json!({
+    Ok(json!({
         "format": "laravel-auditor-observation",
         "version": 1,
         "producer": {
@@ -219,25 +216,24 @@ pub fn capture_route_context(app: &Application) -> Result<Observation, Error> {
             "version": env!("CARGO_PKG_VERSION"),
         },
         "sections": {
-            "routes": {
+            "routes": if !disclose { not_requested(SCOPE) } else { json!({
                 "status": status(route_reason),
                 "scope": SCOPE,
                 "reason": route_reason,
                 "records": records
-            },
-            "route_order": {
+            }) },
+            "route_order": if !disclose { not_requested(SCOPE) } else { json!({
                 "status": status(order_reason),
                 "scope": SCOPE,
                 "reason": order_reason,
                 "records": order
-            },
+            }) },
             "schema": unavailable("schema.unavailable"),
             "dependencies": unavailable("cargo.unavailable"),
             "authorization": unavailable("authorization.unavailable"),
             "migrations": unavailable("migrations.unavailable")
         }
-    });
-    Observation::from_json(&serde_json::to_string(&document).map_err(|_| Error::Json)?)
+    }))
 }
 
 #[cfg(test)]

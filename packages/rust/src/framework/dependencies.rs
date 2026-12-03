@@ -1,0 +1,206 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use serde::Deserialize;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use url::Url;
+
+use super::{failed, observed, safe_identifier};
+
+pub(super) const SCOPE: &str = "cargo.locked.workspace.default";
+
+#[derive(Deserialize)]
+struct Metadata {
+    packages: Vec<Package>,
+    workspace_members: BTreeSet<String>,
+    workspace_root: PathBuf,
+    resolve: Resolve,
+}
+
+#[derive(Deserialize)]
+struct Package {
+    id: String,
+    name: String,
+    version: String,
+    source: Option<String>,
+    manifest_path: PathBuf,
+}
+
+#[derive(Deserialize)]
+struct Resolve {
+    nodes: Vec<Node>,
+}
+
+#[derive(Deserialize)]
+struct Node {
+    id: String,
+    deps: Vec<Edge>,
+    features: BTreeSet<String>,
+}
+
+#[derive(Deserialize)]
+struct Edge {
+    pkg: String,
+    dep_kinds: Vec<DepKind>,
+}
+
+#[derive(Deserialize)]
+struct DepKind {
+    kind: Option<String>,
+}
+
+fn digest(value: &str) -> String {
+    format!("sha256:{:x}", Sha256::digest(value))
+}
+
+fn source(package: &Package, root: &Path) -> Option<(&'static str, Option<String>)> {
+    let Some(source) = package.source.as_deref() else {
+        let relative = package.manifest_path.strip_prefix(root).ok()?;
+        let path = relative
+            .iter()
+            .map(|part| part.to_str())
+            .collect::<Option<Vec<_>>>()?;
+        return Some(("local", Some(digest(&path.join("/")))));
+    };
+    let (kind, raw_url) = source.split_once('+')?;
+    let mut url = Url::parse(raw_url).ok()?;
+    if !matches!(url.scheme(), "http" | "https" | "ssh" | "git") || !url.has_host() {
+        return None;
+    }
+    let revision = url.fragment().map(str::to_owned);
+    url.set_fragment(None);
+    url.set_query(None);
+    url.set_username("").ok()?;
+    url.set_password(None).ok()?;
+    match kind {
+        "registry" | "sparse"
+            if matches!(
+                url.as_str(),
+                "https://github.com/rust-lang/crates.io-index" | "https://index.crates.io/"
+            ) =>
+        {
+            Some(("registry", None))
+        }
+        "registry" | "sparse" => Some(("registry", Some(digest(url.as_str())))),
+        "git" => {
+            let revision = revision?;
+            if !matches!(revision.len(), 40 | 64)
+                || !revision.bytes().all(|byte| byte.is_ascii_hexdigit())
+            {
+                return None;
+            }
+            Some((
+                "git",
+                Some(digest(&format!("{url}#{}", revision.to_ascii_lowercase()))),
+            ))
+        }
+        _ => None,
+    }
+}
+
+pub(super) fn capture(manifest: &Path, target: Option<&str>) -> Value {
+    let scope = match target {
+        Some(target) => format!("{SCOPE}.target.{target}"),
+        None => format!("{SCOPE}.all-targets"),
+    };
+    let mut cargo = Command::new("cargo");
+    cargo
+        .args([
+            "metadata",
+            "--format-version",
+            "1",
+            "--frozen",
+            "--manifest-path",
+        ])
+        .arg(manifest);
+    if let Some(target) = target {
+        cargo.args(["--filter-platform", target]);
+    }
+    let metadata = cargo
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .and_then(|output| serde_json::from_slice::<Metadata>(&output.stdout).ok());
+    metadata.map_or_else(|| failed(&scope), |metadata| project(&scope, metadata))
+}
+
+fn project(scope: &str, metadata: Metadata) -> Value {
+    let mut incoming = BTreeMap::<&str, (bool, BTreeSet<&str>)>::new();
+    let nodes: BTreeMap<_, _> = metadata
+        .resolve
+        .nodes
+        .iter()
+        .map(|node| (node.id.as_str(), node))
+        .collect();
+    for node in nodes.values() {
+        let workspace = metadata.workspace_members.contains(&node.id);
+        for edge in &node.deps {
+            let entry = incoming.entry(&edge.pkg).or_default();
+            entry.0 |= workspace;
+            for kind in &edge.dep_kinds {
+                entry.1.insert(match kind.kind.as_deref() {
+                    None => "runtime",
+                    Some("dev") => "development",
+                    Some("build") => "build",
+                    _ => "unknown",
+                });
+            }
+        }
+    }
+    let mut reason = None;
+    let mut records = BTreeMap::new();
+    let mut duplicates = BTreeSet::new();
+    for package in &metadata.packages {
+        let Some(node) = nodes.get(package.id.as_str()) else {
+            continue;
+        };
+        let Some((direct, scopes)) = incoming.get(package.id.as_str()) else {
+            continue;
+        };
+        let (kind, alias) = source(package, &metadata.workspace_root).unwrap_or_else(|| {
+            reason = Some("incomplete_metadata");
+            ("unknown", None)
+        });
+        if !safe_identifier(&package.name) || !safe_version(&package.version) {
+            reason = Some("redacted");
+            continue;
+        }
+        if scopes.is_empty() || scopes.contains("unknown") {
+            reason = Some("incomplete_metadata");
+        }
+        let features = node
+            .features
+            .iter()
+            .all(|feature| safe_identifier(feature))
+            .then_some(&node.features);
+        if features.is_none() {
+            reason = Some("redacted");
+        }
+        let key = (&package.name, &package.version, kind, alias.clone());
+        if records.insert(key.clone(), json!({
+            "ecosystem": "cargo", "package": package.name, "version": package.version,
+            "source": {"kind": kind, "alias": alias}, "scopes": (!scopes.is_empty()).then_some(scopes),
+            "direct": direct, "features": features, "workspace": metadata.workspace_members.contains(&package.id),
+            "replacement": null,
+        })).is_some() {
+            duplicates.insert(key);
+        }
+    }
+    if !duplicates.is_empty() {
+        reason = Some("ambiguous_identity");
+        for key in duplicates {
+            records.remove(&key);
+        }
+    }
+    observed(scope, reason, records.into_values().collect())
+}
+
+fn safe_version(version: &str) -> bool {
+    !version.is_empty()
+        && version.len() <= 128
+        && version
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'+'))
+}

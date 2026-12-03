@@ -37,11 +37,15 @@ impl<'de> Deserialize<'de> for Object {
 }
 
 pub fn parse(input: &str) -> Result<Value, Error> {
-    let raw: Box<RawValue> = serde_json::from_str(input).map_err(|_| Error::Json)?;
-    convert(&raw, 0)
+    parse_with_numbers(input, true)
 }
 
-fn convert(raw: &RawValue, depth: usize) -> Result<Value, Error> {
+pub(crate) fn parse_with_numbers(input: &str, integers_only: bool) -> Result<Value, Error> {
+    let raw: Box<RawValue> = serde_json::from_str(input).map_err(|_| Error::Json)?;
+    convert(&raw, 0, integers_only)
+}
+
+fn convert(raw: &RawValue, depth: usize, integers_only: bool) -> Result<Value, Error> {
     if depth > 128 {
         return Err(Error::Json);
     }
@@ -52,7 +56,7 @@ fn convert(raw: &RawValue, depth: usize) -> Result<Value, Error> {
             let members = object
                 .0
                 .into_iter()
-                .map(|(key, raw)| Ok((key, convert(&raw, depth + 1)?)))
+                .map(|(key, raw)| Ok((key, convert(&raw, depth + 1, integers_only)?)))
                 .collect::<Result<serde_json::Map<String, Value>, Error>>()?;
             Ok(Value::Object(members))
         }
@@ -60,7 +64,7 @@ fn convert(raw: &RawValue, depth: usize) -> Result<Value, Error> {
             let array: Vec<Box<RawValue>> = serde_json::from_str(token).map_err(|_| Error::Json)?;
             let items = array
                 .iter()
-                .map(|raw| convert(raw, depth + 1))
+                .map(|raw| convert(raw, depth + 1, integers_only))
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(Value::Array(items))
         }
@@ -72,10 +76,11 @@ fn convert(raw: &RawValue, depth: usize) -> Result<Value, Error> {
         Some(b'n') => Ok(Value::Null),
         // Raw JSON grammar is validated by serde_json. Parsing an integer
         // rejects decimal and exponent tokens, while accepting negative zero.
-        _ => token
+        _ if integers_only => token
             .parse::<i64>()
             .map(Value::from)
             .map_err(|_| Error::Json),
+        _ => serde_json::from_str(token).map_err(|_| Error::Json),
     }
 }
 

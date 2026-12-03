@@ -1,6 +1,7 @@
 //! Native portable structural observation support.
 #![forbid(unsafe_code)]
 
+pub mod findings;
 mod portable;
 mod strict_json;
 
