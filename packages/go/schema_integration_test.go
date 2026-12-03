@@ -63,6 +63,56 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 			// Fixtures are constructed by the test, outside the auditor command.
 			ctx := app.Context(t.Context())
 			conn := db.From(ctx)
+			if _, err := conn.Exec(ctx, "create table audit_composite (a integer not null, b integer not null, primary key (a, b))"); err != nil {
+				t.Fatal("create complete catalog fixture:", err)
+			}
+			out, err := call(t, app, "auditor:snapshot")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var initial struct {
+				Sections map[string]struct {
+					Status  string
+					Reason  string
+					Records []map[string]any
+				}
+			}
+			if err := json.Unmarshal([]byte(out), &initial); err != nil {
+				t.Fatal(err)
+			}
+			catalog := initial.Sections["schema"]
+			wantStatus := "observed"
+			if tc.name == "mysql" || tc.name == "mariadb" {
+				wantStatus = "partial"
+			}
+			if catalog.Status != wantStatus {
+				t.Fatalf("unexpected catalog coverage: %s", out)
+			}
+			foundPrimary := false
+			for _, row := range catalog.Records {
+				if row["table"] == "audit_composite" && row["kind"] == "index" && row["primary"] == true {
+					cols := row["columns"].([]any)
+					foundPrimary = len(cols) == 2 && cols[0] == "a" && cols[1] == "b"
+				}
+			}
+			if !foundPrimary {
+				t.Fatalf("missing ordered composite primary key: %s", out)
+			}
+			if tc.name == "sqlite" || tc.name == "pgsql" {
+				if _, err := conn.Exec(ctx, "create index audit_expression on audit_composite ((a + b)) where a > 0"); err != nil {
+					t.Fatal("create partial expression index:", err)
+				}
+				out, err = call(t, app, "auditor:snapshot")
+				if err != nil || json.Unmarshal([]byte(out), &initial) != nil {
+					t.Fatal("cannot capture partial index:", err)
+				}
+				if initial.Sections["schema"].Status != "partial" || strings.Contains(out, "audit_expression") {
+					t.Fatalf("unrepresentable index was not omitted: %s", out)
+				}
+			}
+			if _, err := conn.Exec(ctx, "drop table audit_composite"); err != nil {
+				t.Fatal("drop catalog fixture:", err)
+			}
 			for _, stmt := range []string{
 				"create table audit_parent (id integer primary key)",
 				"create table audit_child (id integer primary key, parent_id integer, label varchar(64) default 'synthetic_private_default' not null, generated_id integer generated always as (id + 1) stored, constraint audit_parent_fk foreign key (parent_id) references audit_parent(id) on delete cascade)",
@@ -77,7 +127,7 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 				}
 			}
 			recordQueries = true
-			out, err := call(t, app, "auditor:snapshot")
+			out, err = call(t, app, "auditor:snapshot")
 			recordQueries = false
 			if err != nil {
 				t.Fatal(err)
@@ -144,6 +194,56 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 				if row["kind"] == "applied" && row["reference"] != "004_fixture" {
 					t.Fatal("ambiguous or invalid applied identity emitted")
 				}
+			}
+		})
+	}
+}
+
+func TestRestrictedCatalog(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		env  string
+	}{
+		{"mysql", "AUDITOR_TEST_MYSQL_RESTRICTED"},
+		{"mariadb", "AUDITOR_TEST_MARIADB_RESTRICTED"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			url := os.Getenv(tc.env)
+			if url == "" {
+				t.Skip("restricted fixture database not configured")
+			}
+			t.Chdir(t.TempDir())
+			cfg := config.Default()
+			cfg.App.Env = config.Testing
+			cfg.App.Key = crypt.GenerateKey(cfg.App.Cipher)
+			cfg.Database.URL = url
+			pkg := auditor.New()
+			pkg.Schema = &auditor.SchemaScope{Alias: "fixture", Scope: "restricted",
+				AllowTable: func(_ string, _ string) bool { return true }}
+			app, err := laravel.New(laravel.Options{Config: cfg, Env: config.NewEnv(nil),
+				Drivers: []db.Driver{mysql.Driver}, Packages: []laravel.Package{pkg}})
+			if err != nil {
+				t.Fatal("boot restricted catalog fixture:", err)
+			}
+			t.Cleanup(func() { _ = app.Close() })
+			out, err := call(t, app, "auditor:snapshot")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var doc struct {
+				Sections map[string]struct {
+					Status  string
+					Reason  string
+					Records []map[string]any
+				}
+			}
+			if err := json.Unmarshal([]byte(out), &doc); err != nil {
+				t.Fatal(err)
+			}
+			catalog := doc.Sections["schema"]
+			if catalog.Status != "partial" || catalog.Reason != "incomplete_metadata" ||
+				!strings.Contains(out, "auditor_privilege_probe") || !strings.Contains(out, "visible_id") {
+				t.Fatalf("restricted catalog was not captured conservatively: %s", out)
 			}
 		})
 	}
