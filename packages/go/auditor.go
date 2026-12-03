@@ -10,18 +10,34 @@ import (
 
 	"github.com/MrPunyapal/laravel-auditor/packages/go/internal/observation"
 	laravel "go.laravel.com"
+	"go.laravel.com/config"
 	"go.laravel.com/console"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
 )
 
-type Package struct{}
+type Package struct {
+	// RouteDisclosure explicitly approves route metadata for portable output.
+	// Nil leaves route capture not_requested. Configure before application boot.
+	RouteDisclosure func(web.Route) bool
+}
 
 var _ laravel.Package = (*Package)(nil)
 
 // New constructs an explicitly registered development package.
 func New() *Package { return &Package{} }
 
-func (*Package) Register(app *laravel.Registrar) error {
-	app.Commands(&compareCommand{})
+func (p *Package) Register(app *laravel.Registrar) error {
+	var router *routing.Router
+	allow := p.RouteDisclosure
+	if allow != nil {
+		// Retain the framework's native table, without registering any route.
+		app.Bare(func(r *routing.Router, _ *config.Config) { router = r })
+	}
+	app.Commands(&compareCommand{}, &snapshotCommand{
+		router: func() *routing.Router { return router },
+		allow:  allow,
+	})
 	return nil
 }
 
