@@ -217,7 +217,7 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 		}
 		candidates = append(candidates, routeCandidate{
 			identity: string(key),
-			full: full, order: identity, allowed: true, redacted: metadataRedacted,
+			full:     full, order: identity, allowed: true, redacted: metadataRedacted,
 		})
 	}
 	for _, candidate := range candidates {
