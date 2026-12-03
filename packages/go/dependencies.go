@@ -223,6 +223,7 @@ func (g DependencyGraph) buildList(scope string, modules []listedModule, workspa
 				replacement = record{"package": r.Path, "version": r.Version, "source": registryModuleSource()}
 			} else {
 				section.markPartial("redacted")
+				continue
 			}
 		}
 		section.Records = append(section.Records, record{
