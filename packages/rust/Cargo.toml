@@ -13,10 +13,9 @@ include = ["Cargo.toml", "README.md", "LICENSE.md", "src/**", "resources/**"]
 [features]
 default = ["framework"]
 framework = ["dep:laravel-rust", "dep:sha2", "dep:url", "dep:syn", "dep:cap-std"]
-database = ["framework", "laravel-rust/database"]
-database-sqlite = ["database", "laravel-rust/database-sqlite"]
-database-postgres = ["database", "laravel-rust/database-postgres"]
-database-mysql = ["database", "laravel-rust/database-mysql"]
+database-sqlite = ["framework", "laravel-rust/database-sqlite"]
+database-postgres = ["framework", "laravel-rust/database-postgres"]
+database-mysql = ["framework", "laravel-rust/database-mysql"]
 
 [dependencies]
 laravel-rust = { version = "=0.1.5", default-features = false, optional = true }

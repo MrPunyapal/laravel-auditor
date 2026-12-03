@@ -5,7 +5,11 @@ use laravel::Application;
 use laravel::console::{Console, clap};
 
 use serde_json::Value;
-#[cfg(feature = "database")]
+#[cfg(any(
+    feature = "database-sqlite",
+    feature = "database-postgres",
+    feature = "database-mysql"
+))]
 use serde_json::json;
 
 use crate::findings::{Baseline as SavedBaseline, Findings};
@@ -91,7 +95,11 @@ impl Context {
     }
 
     async fn capture_migrations(&self, app: &Application, sections: &mut Value) -> Value {
-        let mut scope = if cfg!(feature = "database") {
+        let mut scope = if cfg!(any(
+            feature = "database-sqlite",
+            feature = "database-postgres",
+            feature = "database-mysql"
+        )) {
             "migrations.registered"
         } else {
             source::MIGRATIONS_SCOPE
@@ -99,8 +107,16 @@ impl Context {
         .to_owned();
         let mut records = Vec::new();
         let mut reason = None;
-        let mut collected = cfg!(feature = "database");
-        #[cfg(feature = "database")]
+        let mut collected = cfg!(any(
+            feature = "database-sqlite",
+            feature = "database-postgres",
+            feature = "database-mysql"
+        ));
+        #[cfg(any(
+            feature = "database-sqlite",
+            feature = "database-postgres",
+            feature = "database-mysql"
+        ))]
         {
             for name in super::database::registered(app).await {
                 if safe_identifier(&name) {
@@ -110,10 +126,18 @@ impl Context {
                 }
             }
         }
-        #[cfg(not(feature = "database"))]
+        #[cfg(not(any(
+            feature = "database-sqlite",
+            feature = "database-postgres",
+            feature = "database-mysql"
+        )))]
         let _ = app;
         if let Some(root) = &self.source_root {
-            if cfg!(feature = "database") {
+            if cfg!(any(
+                feature = "database-sqlite",
+                feature = "database-postgres",
+                feature = "database-mysql"
+            )) {
                 scope.push_str(".syntax");
             }
             match source::migrations(root) {
@@ -130,7 +154,11 @@ impl Context {
         if let Some(alias) = &self.connection {
             scope.push_str(".ledger.");
             scope.push_str(alias);
-            #[cfg(feature = "database")]
+            #[cfg(any(
+                feature = "database-sqlite",
+                feature = "database-postgres",
+                feature = "database-mysql"
+            ))]
             {
                 let (schema, ledger) = super::database::capture(app, alias).await;
                 sections["schema"] = schema;
@@ -149,7 +177,11 @@ impl Context {
                     _ => Some("incomplete_metadata"),
                 };
             }
-            #[cfg(not(feature = "database"))]
+            #[cfg(not(any(
+                feature = "database-sqlite",
+                feature = "database-postgres",
+                feature = "database-mysql"
+            )))]
             {
                 sections["schema"] = unavailable("schema.unavailable");
                 reason = Some("incomplete_metadata");
@@ -159,7 +191,13 @@ impl Context {
         }
         if collected {
             observed(&scope, reason, records)
-        } else if self.source_root.is_some() || cfg!(feature = "database") {
+        } else if self.source_root.is_some()
+            || cfg!(any(
+                feature = "database-sqlite",
+                feature = "database-postgres",
+                feature = "database-mysql"
+            ))
+        {
             failed(&scope)
         } else {
             unavailable(&scope)

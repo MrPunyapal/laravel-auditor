@@ -204,3 +204,43 @@ fn safe_version(version: &str) -> bool {
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'+'))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn git_identity_depends_on_repository_and_revision_without_credentials() {
+        let alias = |source_uri: &str| {
+            let package = Package {
+                id: String::new(),
+                name: "fixture".into(),
+                version: "1.0.0".into(),
+                source: Some(source_uri.into()),
+                manifest_path: PathBuf::new(),
+            };
+            source(&package, Path::new("."))
+        };
+        let original = alias(
+            "git+https://user:canary@example.test/project?branch=main#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        );
+        assert_eq!(
+            original,
+            alias(
+                "git+https://example.test/project?tag=release#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            )
+        );
+        assert_ne!(
+            original,
+            alias("git+https://example.test/project#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+        );
+        assert_ne!(
+            original,
+            alias("git+https://example.test/other#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+        );
+        assert!(alias("git+https://example.test/project?branch=main").is_none());
+        assert!(
+            alias("git+file:///path/to/repo#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").is_none()
+        );
+    }
+}

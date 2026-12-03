@@ -4,6 +4,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = {
+    "go": {
+        "LICENSE.md": "LICENSE.md",
+        "contracts/observation-v1.schema.json": "internal/observation/observation-v1.schema.json",
+        "contracts/methodology.md": "resources/methodology.md",
+        **{
+            f"resources/auditor/schema/{name}.schema.json": f"resources/schema/{name}.schema.json"
+            for name in ("change-review", "finding", "findings-baseline", "report")
+        },
+    },
     "rust": {
         "LICENSE.md": "LICENSE.md",
         "contracts/observation-v1.schema.json": "resources/observation-v1.schema.json",

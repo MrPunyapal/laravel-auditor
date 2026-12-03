@@ -124,7 +124,7 @@ def configure_catalogs(app):
         run(["docker", "exec", mysql, "mysql", "-uroot", "-pfixture-root", "auditdb", "-e", '''
             CREATE TABLE parent (first INT, second INT, PRIMARY KEY(second, first));
             CREATE TABLE child (a INT, z INT, marker VARCHAR(100) DEFAULT 'canary-default-secret' COMMENT 'canary-comment-secret',
-                computed INT GENERATED ALWAYS AS (a + 1) STORED,
+                computed INT GENERATED ALWAYS AS (CHAR_LENGTH(marker)) STORED,
                 CONSTRAINT pair_fk FOREIGN KEY(a, z) REFERENCES parent(second, first) ON DELETE CASCADE);
             CREATE INDEX composite ON child(z, a);
             INSERT INTO child(marker) VALUES ('canary-row-secret');
@@ -167,6 +167,7 @@ def main():
         temp = Path(temp)
         crate = verify_archive(archive, temp)
         app = temp / "app"
+        os.environ["CARGO_TARGET_DIR"] = str(app / "target")
         run(["git", "clone", "https://github.com/laravel/rust.git", str(app)], temp)
         run(["git", "checkout", "--detach", SKELETON], app)
         insert(

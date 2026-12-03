@@ -25,7 +25,7 @@ pub enum Artifact {
 impl Artifact {
     /// Read an artifact against its embedded schema without fetching remote references.
     pub fn read(self, input: &str) -> Result<Value, Error> {
-        let value = strict_json::parse_with_numbers(input, false)?;
+        let value = strict_json::parse_with_numbers(input, matches!(self, Self::Baseline))?;
         self.validate(&value)?;
         Ok(value)
     }
@@ -212,4 +212,77 @@ fn summary(finding: &Value, with_status: bool) -> Value {
         value["status"] = json!(status(finding));
     }
     value
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture(id: &str, severity: &str, status: &str) -> Value {
+        json!({"id": id, "title": "Fixture", "domain": "database", "severity": severity,
+            "status": status, "confidence": "high", "summary": "evidence-canary", "why_it_matters": "fixture",
+            "metadata": {"measurement": 1.5}})
+    }
+
+    #[test]
+    fn shared_reports_and_baselines_preserve_lifecycle_evidence() {
+        let historical = Findings::read(
+            &json!([
+                fixture("same", "low", "fixed"),
+                fixture("absent", "low", "open")
+            ])
+            .to_string(),
+        )
+        .unwrap();
+        let current = Findings::read(
+            &json!([
+                fixture("same", "high", "open"),
+                fixture("new", "low", "open")
+            ])
+            .to_string(),
+        )
+        .unwrap();
+        for with_status in [false, true] {
+            let baseline = historical.baseline(with_status).to_string();
+            assert!(!baseline.contains("evidence-canary"));
+            let baseline = Baseline::read(&baseline).unwrap();
+            let report = current.report(&["database".to_owned()], Some(&baseline));
+            let report = Artifact::Report.read(&report.to_string()).unwrap();
+            assert_eq!(
+                report["baseline"]["summary"],
+                json!({"new": 1, "persistent": 1, "absent": 1})
+            );
+            let regression = &report["baseline"]["regressions"][0];
+            assert_eq!(regression["severity_increased"], true);
+            assert_eq!(regression["reopened"], with_status);
+            assert_eq!(
+                regression["previous_status"],
+                if with_status {
+                    json!("fixed")
+                } else {
+                    Value::Null
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn invalid_identity_and_duplicate_json_members_are_rejected() {
+        let finding = fixture("same", "low", "open");
+        assert_eq!(
+            Findings::read(&json!([finding, finding]).to_string()).unwrap_err(),
+            Error::AmbiguousIdentity
+        );
+        assert_eq!(
+            Findings::read(r#"{"findings":[],"findings":[]}"#).unwrap_err(),
+            Error::Json
+        );
+        assert_eq!(
+            Baseline::read(
+                r#"{"format":"laravel-auditor.findings-baseline","version":1.0,"findings":[]}"#
+            )
+            .unwrap_err(),
+            Error::Json
+        );
+    }
 }

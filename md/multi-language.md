@@ -9,7 +9,7 @@ slug: multi-language
 
 # Multi-language architecture and native handoff
 
-**Status:** PHP is the only released package. This foundation defines proposed portable observation v1 and synthetic conformance. Rust and Go are planned, not implemented or published.
+**Status:** PHP is the only released package. The native packages use the portable observation v1 contract and shared conformance fixtures. See the [Rust package documentation](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) for development installation, evidence scopes, and verification.
 
 Laravel Auditor supports existing agents with deterministic read-only facts and evidence-first methodology, not a universal scanner, autonomous agent, service or production dependency. Native APIs are the strongest evidence sources. One repository keeps contracts, examples and review in sync while packages release independently. Keep PHP at root for Composer discovery, installs, tags and namespaces. No cross-language execution, FFI, WASM, subprocess bridge or shared binary; reconsider only with measured duplication and distribution benefits.
 

@@ -1,6 +1,10 @@
 //! Integration with the official Laravel Rust 0.1.5 application.
 mod commands;
-#[cfg(feature = "database")]
+#[cfg(any(
+    feature = "database-sqlite",
+    feature = "database-postgres",
+    feature = "database-mysql"
+))]
 mod database;
 mod dependencies;
 mod install;
