@@ -3,6 +3,7 @@ package auditor_test
 import (
 	"context"
 	"encoding/json"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -182,6 +183,11 @@ func TestCatalogAndMigrationLedger(t *testing.T) {
 					t.Fatal("insert malformed ledger fixture:", err)
 				}
 			}
+			if tc.name == "sqlite" {
+				if _, err := conn.Exec(ctx, "insert into migrations (id, migration, batch) values (6, '006_fixture', 'invalid')"); err != nil {
+					t.Fatal("insert nonnumeric SQLite ledger batch:", err)
+				}
+			}
 			out, err = call(t, app, "auditor:snapshot")
 			if err != nil || json.Unmarshal([]byte(out), &doc) != nil {
 				t.Fatal("cannot read snapshot of ambiguous ledger:", err)
@@ -242,8 +248,143 @@ func TestRestrictedCatalog(t *testing.T) {
 			}
 			catalog := doc.Sections["schema"]
 			if catalog.Status != "partial" || catalog.Reason != "incomplete_metadata" ||
-				!strings.Contains(out, "auditor_privilege_probe") || !strings.Contains(out, "visible_id") {
+				!strings.Contains(out, "auditor_privilege_probe") || !strings.Contains(out, "visible_id") || strings.Contains(out, "hidden_id") {
 				t.Fatalf("restricted catalog was not captured conservatively: %s", out)
+			}
+		})
+	}
+}
+
+func bootCatalogProbe(t *testing.T, databaseURL string, driver db.Driver) *laravel.App {
+	t.Helper()
+	t.Chdir(t.TempDir())
+	cfg := config.Default()
+	cfg.App.Env = config.Testing
+	cfg.App.Key = crypt.GenerateKey(cfg.App.Cipher)
+	cfg.Database.URL = databaseURL
+	pkg := auditor.New()
+	pkg.Schema = &auditor.SchemaScope{Alias: "fixture", Scope: "catalog-probe",
+		AllowTable: func(_, _ string) bool { return true }}
+	app, err := laravel.New(laravel.Options{Config: cfg, Env: config.NewEnv(nil),
+		Drivers: []db.Driver{driver}, Packages: []laravel.Package{pkg}})
+	if err != nil {
+		t.Fatal("boot catalog fixture:", err)
+	}
+	t.Cleanup(func() { _ = app.Close() })
+	return app
+}
+
+func catalogWithSetting(t *testing.T, databaseURL, setting, value string) string {
+	t.Helper()
+	u, err := url.Parse(databaseURL)
+	if err != nil {
+		t.Fatal("invalid fixture database URL")
+	}
+	q := u.Query()
+	q.Set(setting, value)
+	u.RawQuery = q.Encode()
+	return u.String()
+}
+
+func probeCatalog(t *testing.T, app *laravel.App) (string, []map[string]any) {
+	t.Helper()
+	out, err := call(t, app, "auditor:snapshot")
+	var doc struct {
+		Sections map[string]struct {
+			Status  string
+			Records []map[string]any
+		}
+	}
+	if err != nil || json.Unmarshal([]byte(out), &doc) != nil {
+		t.Fatal("cannot read catalog probe snapshot:", err)
+	}
+	section := doc.Sections["schema"]
+	return section.Status, section.Records
+}
+
+func TestPostgresSameNamedTables(t *testing.T) {
+	databaseURL := os.Getenv("AUDITOR_TEST_POSTGRES")
+	if databaseURL == "" {
+		t.Skip("dedicated PostgreSQL fixture database not configured")
+	}
+	app := bootCatalogProbe(t, catalogWithSetting(t, databaseURL, "search_path", "auditor_one,auditor_two"), postgres.Driver)
+	ctx := app.Context(t.Context())
+	for _, sql := range []string{
+		"create schema auditor_one",
+		"create schema auditor_two",
+		"create table auditor_one.audit_collision (first_id integer primary key, other_id integer)",
+		"create table auditor_two.audit_collision (second_id integer primary key)",
+		"alter table auditor_one.audit_collision add constraint audit_cross_schema_fk foreign key (other_id) references auditor_two.audit_collision(second_id)",
+	} {
+		if _, err := db.From(ctx).Exec(ctx, sql); err != nil {
+			t.Fatal("create PostgreSQL catalog fixture:", err)
+		}
+	}
+	t.Cleanup(func() {
+		for _, sql := range []string{"drop schema auditor_one cascade", "drop schema auditor_two cascade"} {
+			if _, err := db.From(ctx).Exec(context.Background(), sql); err != nil {
+				t.Error("clean up PostgreSQL catalog fixture:", err)
+			}
+		}
+	})
+	status, records := probeCatalog(t, app)
+	want := map[string]bool{
+		"auditor_one:first_id":  false,
+		"auditor_two:second_id": false,
+		"auditor_one:fk":        false,
+	}
+	for _, r := range records {
+		if r["table"] != "audit_collision" {
+			continue
+		}
+		schema := r["schema"].(string)
+		switch r["kind"] {
+		case "index":
+			if r["primary"] == true {
+				cols := r["columns"].([]any)
+				key := schema + ":" + cols[0].(string)
+				if len(cols) != 1 || (key != "auditor_one:first_id" && key != "auditor_two:second_id") {
+					t.Fatalf("primary key attributed to wrong schema: %v", r)
+				}
+				want[key] = true
+			}
+		case "foreign_key":
+			cols := r["target_columns"].([]any)
+			want["auditor_one:fk"] = schema == "auditor_one" && r["target_schema"] == "auditor_two" &&
+				r["target_table"] == "audit_collision" && len(cols) == 1 && cols[0] == "second_id"
+		}
+	}
+	if status != "observed" || !want["auditor_one:first_id"] || !want["auditor_two:second_id"] || !want["auditor_one:fk"] {
+		t.Fatalf("unexpected PostgreSQL catalog coverage: %s %v", status, want)
+	}
+}
+
+func TestMySQLGeneratedInvisiblePrimaryKey(t *testing.T) {
+	databaseURL := os.Getenv("AUDITOR_TEST_MYSQL_GIPK")
+	if databaseURL == "" {
+		t.Skip("dedicated MySQL generated-key fixture database not configured")
+	}
+	for _, visibility := range []string{"ON", "OFF"} {
+		t.Run(visibility, func(t *testing.T) {
+			app := bootCatalogProbe(t, catalogWithSetting(t, databaseURL, "show_gipk_in_create_table_and_information_schema", visibility), mysql.Driver)
+			status, records := probeCatalog(t, app)
+			var table, column, primary bool
+			for _, r := range records {
+				if r["table"] != "audit_generated_key" {
+					continue
+				}
+				switch r["kind"] {
+				case "table":
+					table = true
+				case "column":
+					column = column || (r["name"] == "my_row_id" && r["hidden"] == true)
+				case "index":
+					primary = primary || r["primary"] == true
+				}
+			}
+			visible := visibility == "ON"
+			if status != "partial" || !table || column != visible || primary != visible {
+				t.Fatalf("unexpected generated key evidence with visibility %s: %s table=%t hidden column=%t primary=%t", visibility, status, table, column, primary)
 			}
 		})
 	}

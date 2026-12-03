@@ -308,9 +308,23 @@ func (m MigrationScope) collect(ctx context.Context, source evidenceSection) evi
 	// detect ambiguity. Select only the structural ledger fields.
 	type ledgerRow struct {
 		Migration *string
-		Batch     *int
+		Batch     *string
 	}
-	rows, err := db.Select[ledgerRow](ctx, "select migration, batch from migrations")
+	query := "select migration, cast(batch as char) as batch from migrations"
+	switch conn.Dialect() {
+	case db.SQLite:
+		query = "select migration, case when typeof(batch) = 'integer' then cast(batch as text) end as batch from main.migrations"
+	case db.Postgres:
+		// HasTable checks the current schema. Read the same table even when
+		// a temporary table of the same name shadows it on the search path.
+		schemas, err := db.Select[string](ctx, "select current_schema()")
+		if err != nil || len(schemas) != 1 || schemas[0] == "" {
+			return migrationLedgerFailed(runtime)
+		}
+		quoted := `"` + strings.ReplaceAll(schemas[0], `"`, `""`) + `"`
+		query = "select migration, cast(batch as text) as batch from " + quoted + ".migrations"
+	}
+	rows, err := db.Select[ledgerRow](ctx, query)
 	if err != nil {
 		return migrationLedgerFailed(runtime)
 	}
@@ -328,13 +342,21 @@ func (m MigrationScope) collect(ctx context.Context, source evidenceSection) evi
 			runtime.markPartial("ambiguous_identity")
 		case !approved(*row.Migration):
 			runtime.markPartial("redacted")
-		case row.Batch == nil || *row.Batch <= 0:
+		case !validMigrationBatch(row.Batch):
 			runtime.markPartial("incomplete_metadata")
 		default:
 			runtime.Records = append(runtime.Records, record{"kind": "applied", "reference": *row.Migration})
 		}
 	}
 	return runtime
+}
+
+func validMigrationBatch(batch *string) bool {
+	if batch == nil {
+		return false
+	}
+	n, err := strconv.ParseInt(*batch, 10, 64)
+	return err == nil && n > 0
 }
 
 func migrationLedgerFailed(runtime evidenceSection) evidenceSection {
