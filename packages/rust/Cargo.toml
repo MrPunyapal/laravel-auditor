@@ -1,0 +1,16 @@
+[package]
+name = "laravel-auditor"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Evidence-first structural auditing for Laravel Rust"
+license = "MIT"
+repository = "https://github.com/MrPunyapal/laravel-auditor"
+readme = "README.md"
+publish = false
+include = ["Cargo.toml", "README.md", "LICENSE.md", "src/**", "resources/**"]
+
+[dependencies]
+jsonschema = { version = "0.64", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
