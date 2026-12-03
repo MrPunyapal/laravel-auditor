@@ -13,9 +13,10 @@ fn every_shared_comparison_case() {
     for case in cases.as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         assert!(ids.insert(id), "duplicate fixture {id}");
-        let section = Section::ALL.into_iter().find(|section| {
-            Some(section.as_str()) == case["section"].as_str()
-        }).unwrap();
+        let section = Section::ALL
+            .into_iter()
+            .find(|section| Some(section.as_str()) == case["section"].as_str())
+            .unwrap();
         let before = Observation::from_json(&case["before"].to_string());
         let after = Observation::from_json(&case["after"].to_string());
         let actual = match (before, after) {
@@ -43,7 +44,11 @@ fn every_shared_raw_input_case() {
         let id = case["id"].as_str().unwrap();
         assert!(ids.insert(id), "duplicate raw fixture {id}");
         let input = case["input"].as_str().unwrap();
-        let actual = if parse_portable_json(input).is_err() { "invalid" } else { "valid" };
+        let actual = if parse_portable_json(input).is_err() {
+            "invalid"
+        } else {
+            "valid"
+        };
         assert_eq!(case["expected"], actual, "{id}");
     }
     assert!(!ids.is_empty(), "empty raw conformance corpus");

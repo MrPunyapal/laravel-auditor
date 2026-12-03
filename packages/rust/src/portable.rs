@@ -49,8 +49,12 @@ pub enum Section {
 
 impl Section {
     pub const ALL: [Self; 6] = [
-        Self::Routes, Self::RouteOrder, Self::Schema,
-        Self::Dependencies, Self::Authorization, Self::Migrations,
+        Self::Routes,
+        Self::RouteOrder,
+        Self::Schema,
+        Self::Dependencies,
+        Self::Authorization,
+        Self::Migrations,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -94,9 +98,17 @@ impl Observation {
             let payload = &mut document["sections"][section.as_str()];
             let index = index_records(section, payload)?;
             let records = if section == Section::RouteOrder {
-                index.sequence.iter().map(|key| index.records[key].value.clone()).collect()
+                index
+                    .sequence
+                    .iter()
+                    .map(|key| index.records[key].value.clone())
+                    .collect()
             } else {
-                index.records.into_values().map(|entry| entry.value).collect()
+                index
+                    .records
+                    .into_values()
+                    .map(|entry| entry.value)
+                    .collect()
             };
             payload["records"] = Value::Array(records);
         }
@@ -131,27 +143,55 @@ impl Observation {
         }
         let old = index_records(section, a)?;
         let new = index_records(section, b)?;
-        let added = new.records.iter().filter(|(key, _)| !old.records.contains_key(*key))
-            .map(|(_, entry)| entry.identity.clone()).collect();
-        let removed = old.records.iter().filter(|(key, _)| !new.records.contains_key(*key))
-            .map(|(_, entry)| entry.identity.clone()).collect();
-        let modified = old.records.iter().filter_map(|(key, entry)| {
-            new.records.get(key).filter(|next| entry.value != next.value)
-                .map(|_| entry.identity.clone())
-        }).collect();
-        let order_changed = section == Section::RouteOrder && !old.sequence.iter()
-            .filter(|key| new.records.contains_key(*key))
-            .eq(new.sequence.iter().filter(|key| old.records.contains_key(*key)));
-        Ok(Comparison::Compared { added, removed, modified, order_changed })
+        let added = new
+            .records
+            .iter()
+            .filter(|(key, _)| !old.records.contains_key(*key))
+            .map(|(_, entry)| entry.identity.clone())
+            .collect();
+        let removed = old
+            .records
+            .iter()
+            .filter(|(key, _)| !new.records.contains_key(*key))
+            .map(|(_, entry)| entry.identity.clone())
+            .collect();
+        let modified = old
+            .records
+            .iter()
+            .filter_map(|(key, entry)| {
+                new.records
+                    .get(key)
+                    .filter(|next| entry.value != next.value)
+                    .map(|_| entry.identity.clone())
+            })
+            .collect();
+        let order_changed = section == Section::RouteOrder
+            && !old
+                .sequence
+                .iter()
+                .filter(|key| new.records.contains_key(*key))
+                .eq(new
+                    .sequence
+                    .iter()
+                    .filter(|key| old.records.contains_key(*key)));
+        Ok(Comparison::Compared {
+            added,
+            removed,
+            modified,
+            order_changed,
+        })
     }
 }
 
 fn validator() -> Result<&'static jsonschema::Validator, Error> {
     static VALIDATOR: OnceLock<Result<jsonschema::Validator, Error>> = OnceLock::new();
-    VALIDATOR.get_or_init(|| {
-        let schema = strict_json::parse(SCHEMA).map_err(|_| Error::Contract)?;
-        jsonschema::draft202012::new(&schema).map_err(|_| Error::Contract)
-    }).as_ref().map_err(|error| *error)
+    VALIDATOR
+        .get_or_init(|| {
+            let schema = strict_json::parse(SCHEMA).map_err(|_| Error::Contract)?;
+            jsonschema::draft202012::new(&schema).map_err(|_| Error::Contract)
+        })
+        .as_ref()
+        .map_err(|error| *error)
 }
 
 struct Entry {
@@ -166,22 +206,29 @@ struct RecordIndex {
 
 fn identity(section: Section, record: &Value) -> Value {
     match section {
-        Section::Routes | Section::RouteOrder =>
-            json!([record["domain"], record["uri"], record["methods"]]),
+        Section::Routes | Section::RouteOrder => {
+            json!([record["domain"], record["uri"], record["methods"]])
+        }
         Section::Schema => {
             let mut parts = ["kind", "connection", "driver", "schema", "table"]
-                .iter().map(|field| record[*field].clone()).collect::<Vec<_>>();
+                .iter()
+                .map(|field| record[*field].clone())
+                .collect::<Vec<_>>();
             if record["kind"] != "table" {
                 parts.push(record["name"].clone());
             }
             Value::Array(parts)
         }
         Section::Dependencies => json!([
-            record["ecosystem"], record["package"], record["version"],
-            record["source"]["kind"], record["source"]["alias"]
+            record["ecosystem"],
+            record["package"],
+            record["version"],
+            record["source"]["kind"],
+            record["source"]["alias"]
         ]),
-        Section::Authorization | Section::Migrations =>
-            json!([record["kind"], record["reference"]]),
+        Section::Authorization | Section::Migrations => {
+            json!([record["kind"], record["reference"]])
+        }
     }
 }
 
@@ -199,7 +246,16 @@ fn index_records(section: Section, payload: &Value) -> Result<RecordIndex, Error
         let identity = identity(section, &record);
         // String ordering is UTF-8 byte ordering of compact JSON tuples.
         let key = serde_json::to_string(&identity).map_err(|_| Error::Json)?;
-        if records.insert(key.clone(), Entry { identity, value: record }).is_some() {
+        if records
+            .insert(
+                key.clone(),
+                Entry {
+                    identity,
+                    value: record,
+                },
+            )
+            .is_some()
+        {
             return Err(Error::AmbiguousIdentity);
         }
         sequence.push(key);
@@ -221,7 +277,8 @@ fn validate_semantics(document: &Value) -> Result<(), Error> {
         let payload = &sections[section.as_str()];
         index_records(section, payload)?;
         for record in payload["records"].as_array().ok_or(Error::Schema)? {
-            if section == Section::Schema && record["kind"] == "foreign_key"
+            if section == Section::Schema
+                && record["kind"] == "foreign_key"
                 && record["columns"].as_array().map(Vec::len)
                     != record["target_columns"].as_array().map(Vec::len)
             {
@@ -231,20 +288,29 @@ fn validate_semantics(document: &Value) -> Result<(), Error> {
                 continue;
             }
             let incomplete = match section {
-                Section::Routes => unknown(record, &["middleware", "fallback", "constraint_parameters"])
-                    || record["method_semantics"] == "unknown",
+                Section::Routes => {
+                    unknown(record, &["middleware", "fallback", "constraint_parameters"])
+                        || record["method_semantics"] == "unknown"
+                }
                 Section::Schema => {
-                    (record["kind"] == "column" && unknown(record, &["nullable", "generated", "hidden"]))
-                    || (record["kind"] == "index" && unknown(record, &["unique", "primary"]))
-                    || (record["kind"] == "foreign_key" && unknown(record, &["on_update", "on_delete"]))
-                    || (record["driver"] == "pgsql" && (record["schema"].is_null()
-                        || (record["kind"] == "foreign_key" && record["target_schema"].is_null())))
+                    (record["kind"] == "column"
+                        && unknown(record, &["nullable", "generated", "hidden"]))
+                        || (record["kind"] == "index" && unknown(record, &["unique", "primary"]))
+                        || (record["kind"] == "foreign_key"
+                            && unknown(record, &["on_update", "on_delete"]))
+                        || (record["driver"] == "pgsql"
+                            && (record["schema"].is_null()
+                                || (record["kind"] == "foreign_key"
+                                    && record["target_schema"].is_null())))
                 }
                 Section::Dependencies => {
-                    record["scopes"].as_array().is_none_or(|scopes| scopes.iter().any(|scope| scope == "unknown"))
-                    || record["direct"].is_null()
-                    || !known_source(&record["source"])
-                    || (!record["replacement"].is_null() && !known_source(&record["replacement"]["source"]))
+                    record["scopes"]
+                        .as_array()
+                        .is_none_or(|scopes| scopes.iter().any(|scope| scope == "unknown"))
+                        || record["direct"].is_null()
+                        || !known_source(&record["source"])
+                        || (!record["replacement"].is_null()
+                            && !known_source(&record["replacement"]["source"]))
                 }
                 _ => false,
             };
@@ -255,7 +321,8 @@ fn validate_semantics(document: &Value) -> Result<(), Error> {
     }
     let routes = &sections["routes"];
     let order = &sections["route_order"];
-    if routes["status"] == "observed" && order["status"] == "observed"
+    if routes["status"] == "observed"
+        && order["status"] == "observed"
         && routes["scope"] == order["scope"]
     {
         let routes = index_records(Section::Routes, routes)?;
