@@ -1,0 +1,38 @@
+name: rust
+
+on:
+  push:
+    branches:
+      - main
+      - feat/laravel-auditor-rust
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ["1.99.0", stable]
+    defaults:
+      run:
+        working-directory: packages/rust
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install toolchain
+        run: rustup toolchain install ${{ matrix.toolchain }} --profile minimal --component rustfmt --component clippy
+      - name: Verify vendored resources
+        run: python3 ../sync-native-resources.py --check
+      - name: Native conformance and unit tests
+        run: cargo +${{ matrix.toolchain }} test
+      - name: Clippy
+        run: cargo +${{ matrix.toolchain }} clippy --all-targets -- -D warnings
+      - name: Format
+        run: cargo +${{ matrix.toolchain }} fmt --check
+      - name: Package verification
+        run: cargo +${{ matrix.toolchain }} package --allow-dirty
