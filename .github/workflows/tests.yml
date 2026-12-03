@@ -86,3 +86,26 @@ jobs:
       - name: Test Suite (Windows)
         if: runner.os == 'Windows'
         run: vendor/bin/pest
+
+      - name: Verify Composer archive
+        if: runner.os == 'Linux' && matrix.php == '8.4' && matrix.laravel == '13.*' && matrix.stability == 'prefer-stable'
+        shell: bash
+        run: |
+          composer archive --format=tar --dir="$RUNNER_TEMP" --file=auditor-php --no-interaction
+          tar -tf "$RUNNER_TEMP/auditor-php.tar" | sed 's#^\./##' > "$RUNNER_TEMP/auditor-composer-archive.txt"
+          grep -Fxq composer.json "$RUNNER_TEMP/auditor-composer-archive.txt"
+          git ls-files src config resources/auditor resources/boost | while IFS= read -r path; do
+            grep -Fxq "$path" "$RUNNER_TEMP/auditor-composer-archive.txt" || { echo "Missing from archive: $path"; exit 1; }
+          done
+          if grep -E '^(\.git|\.env[^/]*|\.github|\.agents|\.claude|vendor|build|tests|workbench|\.phpunit\.cache|\.phpunit\.result\.cache|composer\.lock|coverage|contracts|conformance|packages)(/|$)' "$RUNNER_TEMP/auditor-composer-archive.txt"; then
+            echo "Unexpected development or non-PHP files in Composer archive."
+            exit 1
+          fi
+
+      - name: Validate documentation build
+        if: runner.os == 'Linux' && matrix.php == '8.4' && matrix.laravel == '13.*' && matrix.stability == 'prefer-stable'
+        env:
+          DOCS_CAPTURE_OG: '0'
+        run: |
+          composer docs:build
+          test -f docs/multi-language/index.html

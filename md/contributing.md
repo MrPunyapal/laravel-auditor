@@ -78,3 +78,7 @@ Page-specific social titles and descriptions use `og_title` and `og_description`
 ### Docsmith
 
 If Docsmith is missing a feature this package needs, contribute it upstream in [mrpunyapal/docsmith](https://github.com/MrPunyapal/docsmith) rather than forking the builder.
+
+## Shared multi-language foundation
+
+See [multi-language architecture](multi-language.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP remains the only released package.

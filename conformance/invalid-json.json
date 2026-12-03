@@ -1,0 +1,51 @@
+[
+  {
+    "id": "malformed-json",
+    "origin": "synthetic",
+    "why": "Invalid JSON must fail parsing rather than become an empty observation.",
+    "input": "{\"format\":",
+    "expected": "invalid"
+  },
+  {
+    "id": "duplicate-json-key",
+    "origin": "synthetic",
+    "why": "Duplicate object member names must not silently overwrite evidence.",
+    "input": "{\"version\":1,\"version\":2}",
+    "expected": "invalid"
+  },
+  {
+    "id": "nested-duplicate-json-key",
+    "origin": "synthetic",
+    "why": "Duplicate member names are invalid at every depth.",
+    "input": "{\"sections\":{\"routes\":{\"status\":\"observed\",\"status\":\"failed\"}}}",
+    "expected": "invalid"
+  },
+  {
+    "id": "nonfinite-json",
+    "origin": "synthetic",
+    "why": "Non-JSON numeric constants must not be accepted by permissive parsers.",
+    "input": "{\"value\":NaN}",
+    "expected": "invalid"
+  },
+  {
+    "id": "unpaired-surrogate",
+    "origin": "synthetic",
+    "why": "Readers must reject non-scalar Unicode so UTF-8 identity ordering is consistent.",
+    "input": "{\"value\":\"\\uD800\"}",
+    "expected": "invalid"
+  },
+  {
+    "id": "decimal-number-token",
+    "origin": "synthetic",
+    "why": "The portable format allows integer tokens only, avoiding native decoder differences for mathematically integral decimals.",
+    "input": "{\"version\":1.0}",
+    "expected": "invalid"
+  },
+  {
+    "id": "exponent-number-token",
+    "origin": "synthetic",
+    "why": "Exponent tokens are not portable integer tokens, even when mathematically integral.",
+    "input": "{\"version\":1e0}",
+    "expected": "invalid"
+  }
+]

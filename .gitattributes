@@ -14,3 +14,15 @@
 /CLAUDE.md          export-ignore
 /AGENTS.md          export-ignore
 /AGENTS_PACKAGE.md  export-ignore
+
+/contracts          export-ignore
+/conformance        export-ignore
+/packages           export-ignore
+/.git                   export-ignore
+/.env*                  export-ignore
+/vendor                 export-ignore
+/build                  export-ignore
+/.phpunit.cache         export-ignore
+/.phpunit.result.cache  export-ignore
+/coverage               export-ignore
+/composer.lock           export-ignore

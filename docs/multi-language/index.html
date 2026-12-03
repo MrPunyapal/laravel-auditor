@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-language architecture | Laravel Auditor</title>
+    <meta name="description" content="Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Laravel Auditor multi-language architecture">
+    <meta property="og:description" content="Independent native packages with common evidence contracts and fixtures.">
+    <meta property="og:url" content="https://mrpunyapal.github.io/laravel-auditor/multi-language">
+    <meta property="og:image" content="https://mrpunyapal.github.io/laravel-auditor/og/cover.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Laravel Auditor multi-language architecture">
+    <meta name="twitter:description" content="Independent native packages with common evidence contracts and fixtures.">
+    <meta name="twitter:image" content="https://mrpunyapal.github.io/laravel-auditor/og/cover.png">
+    <link rel="stylesheet" href="../assets/app.css">
+    <script src="../assets/app.js" defer></script>
+</head>
+<body data-docsmith-root="../">
+    <div class="shell has-right-rail">
+        <aside class="sidebar" data-docsmith-sidebar>
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <h1 class="brand">Laravel Auditor</h1>
+                    <p class="tagline">Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.</p>
+                </div>
+                <button type="button" class="mobile-menu-toggle" data-docsmith-menu-toggle aria-expanded="false" aria-controls="docsmith-sidebar-panel" aria-label="Open menu"><svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mobile-menu-bars" d="M3.75 8.25h16.5M3.75 15.75h11"></path><path class="mobile-menu-close" d="M6 6l12 12M18 6L6 18"></path></svg><span class="sr-only">Toggle menu</span></button>
+            </div>
+            <div class="sidebar-panel" id="docsmith-sidebar-panel" data-docsmith-sidebar-panel>
+                
+                <div class="sidebar-actions"><a class="sidebar-action-link" href="https://github.com/mrpunyapal/laravel-auditor">Repository</a><button type="button" class="theme-toggle" data-docsmith-theme-toggle>Theme</button></div>
+                <div class="search">
+                    <input type="search" placeholder="Search pages  (⌘K)" aria-label="Search pages" data-docsmith-search>
+                    <div class="search-results" data-docsmith-search-results hidden></div>
+                    <div class="search-empty" data-docsmith-empty>No pages match your search.</div>
+                </div>
+                <nav class="nav" data-docsmith-nav><a class="" href="../" data-nav-item data-title="Overview" data-search="Laravel Auditor Overview Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">Overview</a><a class="" href="../installation/" data-nav-item data-title="Installation" data-search="Installation Installation Install Laravel Auditor in a Laravel application with or without Laravel Boost.">Installation</a><a class="" href="../usage/" data-nav-item data-title="Usage" data-search="Usage Usage Run status, context, rules, reports, and CI with Laravel Auditor.">Usage</a><a class="" href="../agents/" data-nav-item data-title="Agent setup" data-search="Agent setup Agent setup Wire Laravel Auditor into Codex, Claude Code, Gemini, Cursor, Copilot, and Laravel Boost.">Agent setup</a><a class="" href="../prompts/" data-nav-item data-title="Prompt examples" data-search="Prompt examples Prompt examples Ready-to-use prompts for running Laravel Auditor audits, from a quick discover pass to focused verification and DSA reviews.">Prompt examples</a><a class="" href="../mcp/" data-nav-item data-title="MCP tools" data-search="MCP tools MCP tools Register the Laravel Auditor stdio MCP server and the structured context tools it exposes.">MCP tools</a><a class="" href="../rules/" data-nav-item data-title="Rules" data-search="Rules Rules The evidence-first audit catalog and how applicability works.">Rules</a><a class="" href="../findings/" data-nav-item data-title="Findings and reports" data-search="Findings and reports Findings and reports Finding schema, example payloads, and how reports are rendered.">Findings and reports</a><a class="" href="../dsa/" data-nav-item data-title="DSA audit" data-search="DSA audit DSA audit Bounded, read-only subsystem audit for data structures, state, algorithms, and ownership.">DSA audit</a><a class="" href="../future/" data-nav-item data-title="Future scope" data-search="Future scope Future scope Features that may influence architecture but are not part of V1.">Future scope</a><a class="" href="../snapshots/" data-nav-item data-title="Context snapshots" data-search="Context snapshots Context snapshots Capture and compare reproducible Laravel route, authorization and optional database schema state.">Context snapshots</a><a class="" href="../contributing/" data-nav-item data-title="Contributing" data-search="Contributing Contributing How to work on Laravel Auditor locally, including documentation.">Contributing</a><a class="" href="../github-annotations/" data-nav-item data-title="GitHub Actions annotations" data-search="GitHub Actions annotations GitHub Actions annotations Surface structured audit findings in GitHub Actions without a hosted review bot.">GitHub Actions annotations</a><a class="" href="../security-monitoring/" data-nav-item data-title="Scheduled dependency security checks" data-search="Scheduled dependency security checks Scheduled dependency security checks Check Composer lockfiles for new vulnerability disclosures even when application code has not changed.">Scheduled dependency security checks</a><a class="" href="../migration-risk/" data-nav-item data-title="Migration risk indicators" data-search="Migration risk indicators Migration risk indicators Review structural migration risk indicators using complete before-and-after database schema snapshots.">Migration risk indicators</a><a class="" href="../change-review/" data-nav-item data-title="Change review" data-search="Change review Change review Combine saved Laravel snapshots, migration indicators, and optional audit finding baselines.">Change review</a><a class="" href="../roadmap/" data-nav-item data-title="Development roadmap" data-search="Development roadmap Development roadmap Planned milestones for evidence-based Laravel change review, verification, and security intelligence.">Development roadmap</a><a class="active" href="./" data-nav-item data-title="Multi-language architecture" data-search="Multi-language architecture Multi-language architecture Shared observation contracts and implementation handoff for planned Laravel Rust and Go packages.">Multi-language architecture</a></nav>
+                <a class="docsmith-badge" href="https://github.com/MrPunyapal/docsmith" target="_blank" rel="noopener noreferrer" data-docsmith-badge aria-label="Built with DocSmith"><svg class="docsmith-badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-6.716-4.35-9.428-7.052C.4 11.692-.21 8.9 1.38 6.87 2.736 5.14 5.09 4.583 6.86 5.686 8 6.41 8.86 7.55 9.6 8.7c.74-1.15 1.6-2.29 2.74-3.014 1.77-1.103 4.124-.546 5.48 1.184 1.59 2.03.98 4.822-1.192 7.078C18.716 16.65 12 21 12 21z"/></svg><span class="docsmith-badge-text">Built with</span><span class="docsmith-badge-brand">DocSmith</span></a>
+            </div>
+        </aside>
+        <button type="button" class="sidebar-backdrop" data-docsmith-sidebar-backdrop aria-label="Close menu"></button>
+        <main class="content">
+            <article>
+                <header class="doc-head">
+                    
+                    <h1>Multi-language architecture</h1>
+                    <p class="doc-description">Shared observation contracts and implementation handoff for planned Laravel Rust and Go packages.</p>
+                </header>
+                <div class="doc-body">
+                    <p><strong>Status:</strong> PHP is the only released package. This foundation defines proposed portable observation v1 and synthetic conformance. Rust and Go are planned, not implemented or published.</p>
+<p>Laravel Auditor supports existing agents with deterministic read-only facts and evidence-first methodology, not a universal scanner, autonomous agent, service or production dependency. Native APIs are the strongest evidence sources. One repository keeps contracts, examples and review in sync while packages release independently. Keep PHP at root for Composer discovery, installs, tags and namespaces. No cross-language execution, FFI, WASM, subprocess bridge or shared binary; reconsider only with measured duplication and distribution benefits.</p>
+<h2 id="ownership-and-packaging">Ownership and packaging</h2>
+<ul>
+<li>Root composer.json, src/, config/, resources/auditor/, resources/boost/, tests/ and workbench/ retain existing PHP behavior.</li>
+<li>contracts/ owns the new observation schema and semantics. Existing resources/auditor/schema/ owns finding/report/baseline/change-review schemas; do not duplicate canonical sources.</li>
+<li>conformance/ owns synthetic fixtures and a repository-only oracle; no package invokes it at runtime.</li>
+<li>contracts/methodology.md owns common contributor policy for new native resources. Existing PHP guidance and Boost sync stay unchanged. Composer/Eloquent/Pest/Filament/Livewire rules are not native rules.</li>
+<li>Future packages/rust/ and packages/go/ own native collectors, rules, commands and agent adapters. At implementation time copy needed canonical resources/schemas into each package using deterministic explicit allowlist sync (copy bytes, no timestamps/symlinks, idempotent, check-only drift detection, no overwrite outside owned targets, preserve license). No parent paths at runtime. Introduce sync with first native package and reuse in second; no sync is needed before a second consumer exists.</li>
+<li>Root git archive excludes contracts/, conformance/ and packages/. Existing PHP resources remain included. Native archives must include vendored contracts/resources, not symlinks or parent references. Verify Composer dist/source separately (source checkout naturally contains monorepo).</li>
+</ul>
+<h2 id="releases">Releases</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Location</th>
+<th>Example tag</th>
+<th>Registry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PHP</td>
+<td>root</td>
+<td>v0.8.0</td>
+<td>Packagist: mrpunyapal/laravel-auditor</td>
+</tr>
+<tr>
+<td>Rust</td>
+<td>packages/rust/</td>
+<td>rust/v0.1.0</td>
+<td>crates.io; laravel-auditor name provisional</td>
+</tr>
+<tr>
+<td>Go</td>
+<td>packages/go/</td>
+<td>packages/go/v0.1.0</td>
+<td>github.com/MrPunyapal/laravel-auditor/packages/go</td>
+</tr>
+</tbody>
+</table></div>
+<p>Examples only, not release decisions. Go tags use subdirectory prefix; v2+ needs /v2 (etc.) in module path and corresponding major tag; <a href="https://go.dev/ref/mod#vcs-version">Go module reference</a>. See <a href="https://doc.rust-lang.org/cargo/reference/publishing.html">Cargo packaging</a>; verify crate name availability before publishing. Keep PHP root tags/changelog; namespaced tags skip PHP changelog workflow. Native release notes use explicit previous native tags rather than repository-global generated notes. Maintainers review affected conformance/packaging before release. Package and contract versions independent; document supported versions. No publish workflows or credentials until packages exist.</p>
+<h2 id="pr-2-rust">PR 2 — Rust</h2>
+<p>Inspected upstream <a href="https://github.com/laravel/rust-framework">framework</a> manifest: crate laravel-rust, library laravel; <a href="https://github.com/laravel/rust">skeleton</a> specifies Rust 1.99 and dependency 0.1. Reverify published versions. Source inspection at <a href="https://github.com/laravel/rust-framework/commit/8e5cd9b7918d1bc53e1bda85065f3d4a66903118">8e5cd9b</a> confirms ServiceProvider/Providers in <a href="https://github.com/laravel/rust-framework/blob/8e5cd9b7918d1bc53e1bda85065f3d4a66903118/src/foundation/provider.rs">foundation/provider.rs</a>, Router methods and fallback in <a href="https://github.com/laravel/rust-framework/blob/8e5cd9b7918d1bc53e1bda85065f3d4a66903118/crates/http/src/routing/router.rs">routing/router.rs</a>, typed Ability/Authorizable in <a href="https://github.com/laravel/rust-framework/blob/8e5cd9b7918d1bc53e1bda85065f3d4a66903118/crates/http/src/auth/policy.rs">auth/policy.rs</a>, catalog reads in <a href="https://github.com/laravel/rust-framework/blob/8e5cd9b7918d1bc53e1bda85065f3d4a66903118/crates/database/src/db/schema/inspect.rs">schema/inspect.rs</a>, and migration registration/by_name in <a href="https://github.com/laravel/rust-framework/blob/8e5cd9b7918d1bc53e1bda85065f3d4a66903118/crates/database/src/db/migrations.rs">migrations.rs</a>. Verify CLI and RouteTable enumeration against the pinned compatible release; source inspection does not prove a booted integration. Use optional Cargo dependency and explicit application feature. Verify feature-enabled and default production builds; optional deps may appear in Cargo.lock. Dev-dependency alone does not establish app command registration.</p>
+<p>Implement native commands, collectors, snapshots/comparisons, source evidence and agent resources. Verify booted application, route order and implicit methods, route/global middleware limits, policy declarations/call sites, registered vs applied migrations, actual SQLite/PostgreSQL/MySQL driver support, read-only catalog/privacy tests, cargo metadata (features, targets, workspace, multiple versions). Run rustfmt, Clippy, cargo tests, toolchain/feature matrix, synthetic conformance, cargo package and archive inspection; install/use packaged crate in clean directory without repository parent. Default build excludes Auditor code/registration.</p>
+<h2 id="pr-3-go">PR 3 — Go</h2>
+<p>Inspected the upstream <a href="https://github.com/laravel/go-framework">framework</a> manifest: module <code>go.laravel.com</code>, Go 1.27. The current <a href="https://github.com/laravel/go/blob/0.x/go.mod"><code>laravel/go</code> skeleton</a> requires <code>go.laravel.com v0.1.0</code>; treat these as mutable 0.x observations and reverify the exact commits and published versions during implementation. Source inspection at <a href="https://github.com/laravel/go-framework/commit/f4620ed7a36346886f0d6c09e8a3aaf1cf951538">f4620ed</a> confirms Package and Registrar.Commands/Migrations in <a href="https://github.com/laravel/go-framework/blob/f4620ed7a36346886f0d6c09e8a3aaf1cf951538/package.go">package.go</a>, Router.Routes in <a href="https://github.com/laravel/go-framework/blob/f4620ed7a36346886f0d6c09e8a3aaf1cf951538/routing/table.go">routing/table.go</a>, Ability and Authorize in <a href="https://github.com/laravel/go-framework/blob/f4620ed7a36346886f0d6c09e8a3aaf1cf951538/auth/policy.go">auth/policy.go</a>, and Tables/Columns/Indexes/ForeignKeys in <a href="https://github.com/laravel/go-framework/blob/f4620ed7a36346886f0d6c09e8a3aaf1cf951538/schema/schema.go">schema/schema.go</a>. Verify CLI and effective metadata against the pinned compatible release; source inspection does not prove booted integration. Use build-tag guarded registration; default binary excludes Auditor code. Build tags are not Composer require-dev: dependencies can remain in go.mod/go.sum after tidy.</p>
+<p>Implement equivalent native commands/collectors, not a PHP line-by-line port. Verify booted application, route/middleware limits, authorization call sites, source vs registered/applied migrations, read-only SQLite/PostgreSQL/MySQL drivers where supported, module graph using go list -m / appropriate graph commands (replacements, direct/transitive, workspace), privacy and conformance. Run gofmt, go vet, go test, supported toolchain matrix and both build-tag modes. Validate nested module archive and installation in clean external module; embed resources, no parent paths. Use subdirectory tags.</p>
+<h2 id="acceptance-for-either-native-pr">Acceptance for either native PR</h2>
+<p>Reuse portable schema and fixtures directly with native runtime. Keep raw metadata separate; document unsupported/partial capabilities. Test actual booted framework and database fixtures, same-scope comparison, failure/redaction, dev-only exclusion, package archive and clean-room installation. Keep native CI independent but trigger on shared contract/resource changes; avoid path-filter required-check deadlocks. No telemetry, endpoints, secrets, source dumps, row data, destructive commands or unsupported security/deployment claims.</p>
+<p>PHP regressions remain governed by composer test and existing CI matrix. Run composer docs:build; the PR PHP matrix checks a docs build on one Linux job, and the existing main docs workflow generates/publishes the site. Repository-only conformance CI validates contract without native packages. PR 2 and PR 3 proceed independently after foundation merges; revise contract centrally rather than divergent copies.</p>
+
+                </div>
+                <footer class="doc-meta">
+                    <a class="edit-link" href="https://github.com/mrpunyapal/laravel-auditor/edit/main/md/multi-language.md">Edit this page</a>
+                </footer>
+            </article>
+            <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../roadmap/"><span>Previous</span><strong>Development roadmap</strong></a></nav>
+        </main>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#ownership-and-packaging" data-docsmith-toc-link="ownership-and-packaging">Ownership and packaging</a><a class="toc-link toc-link-level-2" href="#releases" data-docsmith-toc-link="releases">Releases</a><a class="toc-link toc-link-level-2" href="#pr-2-rust" data-docsmith-toc-link="pr-2-rust">PR 2 — Rust</a><a class="toc-link toc-link-level-2" href="#pr-3-go" data-docsmith-toc-link="pr-3-go">PR 3 — Go</a><a class="toc-link toc-link-level-2" href="#acceptance-for-either-native-pr" data-docsmith-toc-link="acceptance-for-either-native-pr">Acceptance for either native PR</a></nav></aside>
+    </div>
+    <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
+    <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
+    <div class="search-overlay-panel">
+        <div class="search-overlay-input-wrap">
+            <svg class="search-overlay-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="search-overlay-input" placeholder="Search documentation..." aria-label="Search documentation" data-docsmith-search-overlay-input autocomplete="off">
+            <kbd class="search-overlay-hint">ESC</kbd>
+        </div>
+        <div class="search-overlay-results" data-docsmith-search-overlay-results></div>
+        <div class="search-overlay-empty" data-docsmith-search-overlay-empty hidden>No results found.</div>
+    </div>
+</div>
+</body>
+</html>
