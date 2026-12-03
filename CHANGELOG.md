@@ -1,16 +1,21 @@
 # Release Notes
 
-## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.7.0...HEAD)
+## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.8.0...HEAD)
 
 ### Added
 
-- Introduce a shared portable observation contract and independently distributed native Rust and Go implementations in the repository. The existing PHP commands and artifact contracts are unchanged.
-- Verify PHP distribution archive isolation and shared conformance in CI; add framework-specific documentation and independent release preparation.
-
 ### Fixed
 
-- Exclude native implementation and repository-only contract fixtures from PHP distribution archives; keep existing PHP resources included.
-- Ignore namespaced native release tags in PHP changelog automation.
+## [v0.8.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.7.0...v0.8.0) - 2026-12-03
+
+Laravel Auditor v0.8.0 marks the PHP package distribution milestone alongside independent Rust and Go packages. Existing PHP commands and artifact contracts remain unchanged.
+
+- Introduces the shared portable observation contract and independent Rust and Go implementations in the repository.
+- Verifies PHP archive isolation and shared conformance in CI, with framework-specific documentation and independent release preparation.
+- Excludes native implementations and repository-only contract fixtures from the PHP distribution archive while retaining required PHP resources.
+- Keeps namespaced native release tags out of PHP changelog automation.
+
+This release does not claim PHP feature parity from the native packages or complete security/deployment verification.
 
 ## [v0.7.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.6.0...v0.7.0) - 2026-11-25
 
