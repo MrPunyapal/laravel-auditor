@@ -67,4 +67,13 @@ After each successful publication, update the corresponding release-status docum
 - Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.
 - Go: prepare notes from packages/go/CHANGELOG.md and its package guide.
 
+For the proposed Laravel Auditor Go v0.2.0 release, only after separate maintainer authorization and approval of the exact candidate commit, create and push the nested-module tag (never a root `v0.2.0` tag):
+
+```sh
+git tag -a packages/go/v0.2.0 <approved-candidate-sha> -m "Laravel Auditor Go v0.2.0"
+git push origin refs/tags/packages/go/v0.2.0
+```
+
+Then verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0` without a local replacement. These commands are release instructions only; the proposed version remains unpublished until the tag and public module resolution are confirmed after authorization.
+
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
