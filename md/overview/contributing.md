@@ -38,7 +38,7 @@ composer test:types    # Type coverage (must be 100%)
 
 ## Documentation
 
-Markdown source lives in `md/`. The static site is generated into `docs/` with [Docsmith](https://github.com/MrPunyapal/docsmith).
+Markdown source lives in `md/overview/`, `md/php/`, `md/rust/` and `md/go/`. Each is an independent Docsmith hub entry. The static site is generated into `docs/` with [Docsmith](https://github.com/MrPunyapal/docsmith).
 
 ```bash
 composer docs:build
@@ -48,7 +48,7 @@ composer docs:build
 
 ### Adding a page
 
-1. Create `md/your-page.md` with frontmatter:
+1. Create `md/<hub>/your-page.md` with frontmatter:
    ```yaml
    ---
    title: Your Page
@@ -60,11 +60,11 @@ composer docs:build
    ---
    ```
 2. Run `composer docs:build`.
-3. The page appears in the navigation based on its `order` value.
+3. Keep the slug identical to the Markdown filename (flat pages only in the current hub finalizer). The page appears in the navigation based on its `order` value.
 
 ### Open Graph images
 
-OG images are generated as a single site cover. They need Node.js, Playwright, and capturist installed once:
+One Open Graph cover image is generated for each hub; page-specific title and description metadata remain available. They need Node.js, Playwright, and capturist installed once:
 
 ```bash
 npm install
@@ -73,7 +73,7 @@ npx playwright install chromium
 
 Set `DOCS_CAPTURE_OG=0` to skip capture (for example, in environments without Node.js).
 
-Page-specific social titles and descriptions use `og_title` and `og_description` frontmatter. The `og_image` frontmatter key overrides the generated card image.
+Page-specific social titles and descriptions use `og_title` and `og_description` frontmatter. A capture-disabled build omits generated image metadata for missing PNG files.
 
 ### Docsmith
 
@@ -81,4 +81,4 @@ If Docsmith is missing a feature this package needs, contribute it upstream in [
 
 ## Shared multi-language foundation
 
-See [multi-language architecture](multi-language.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP remains the only released package.
+See [multi-language architecture](architecture.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are independently published.

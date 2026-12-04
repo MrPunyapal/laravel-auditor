@@ -3,9 +3,17 @@
 declare(strict_types=1);
 
 it('keeps Docsmith markdown sources with frontmatter', function () {
-    $pages = glob(dirname(__DIR__, 2).'/md/*.md') ?: [];
+    $pages = [];
 
-    expect($pages)->not->toBeEmpty();
+    foreach (['overview', 'php', 'rust', 'go'] as $hub) {
+        $source = dirname(__DIR__, 2).'/md/'.$hub;
+        $hubPages = glob($source.'/*.md') ?: [];
+
+        expect($hubPages)->not->toBeEmpty()
+            ->and(is_file($source.'/index.md'))->toBeTrue();
+
+        $pages = array_merge($pages, $hubPages);
+    }
 
     foreach ($pages as $page) {
         $contents = (string) file_get_contents($page);
@@ -14,7 +22,7 @@ it('keeps Docsmith markdown sources with frontmatter', function () {
             ->toStartWith('---')
             ->toContain('title:')
             ->toContain('order:')
-            ->toContain('slug:');
+            ->toContain('slug: '.basename($page, '.md'));
     }
 });
 
@@ -23,10 +31,12 @@ it('has a Docsmith build entry point', function () {
     expect((string) file_get_contents(dirname(__DIR__, 2).'/build-docs.php'))->toContain('Docsmith::make()');
 });
 
-it('configures a single Open Graph cover image', function () {
+it('configures a single Open Graph cover per hub', function () {
     $build = (string) file_get_contents(dirname(__DIR__, 2).'/build-docs.php');
 
     expect($build)
+        ->toContain('->hub([')
+        ->toContain("'overview' =>", "'php' =>", "'rust' =>", "'go' =>")
         ->toContain('ogTemplate')
         ->toContain('favicon(')
         ->toContain('accentColor(')

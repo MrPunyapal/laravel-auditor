@@ -1,0 +1,111 @@
+name: docs-hub-check
+
+on:
+  pull_request:
+    paths:
+      - 'md/**'
+      - 'docs/**'
+      - 'resources/docs/**'
+      - 'build-docs.php'
+      - 'composer.json'
+      - 'package*.json'
+      - '.github/workflows/docs-hub-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-hub-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: project
+            base: /laravel-auditor/
+            site: http://127.0.0.1:8765/laravel-auditor
+          - name: root
+            base: /
+            site: http://127.0.0.1:8765
+    name: Docs (${{ matrix.name }})
+    env:
+      DOCS_BASE_URL: ${{ matrix.base }}
+      DOCS_SITE_URL: ${{ matrix.site }}
+      DOCS_EDIT_BRANCH: main
+      DOCS_CAPTURE_OG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.4'
+          extensions: dom, fileinfo, intl, mbstring, sqlite, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - name: Resolve dependencies
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts
+          composer show mrpunyapal/docsmith
+      - name: Validate migration from existing published output
+        run: |
+          composer docs:build
+          python3 resources/docs/validate-hub.py
+      - name: Verify two clean builds
+        run: |
+          rm -rf docs
+          composer docs:build
+          python3 resources/docs/validate-hub.py
+          find docs -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/docs-first.sha256"
+          composer docs:build
+          python3 resources/docs/validate-hub.py
+          find docs -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/docs-second.sha256"
+          diff -u "$RUNNER_TEMP/docs-first.sha256" "$RUNNER_TEMP/docs-second.sha256"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium --with-deps
+      - name: Verify browser navigation and capture screenshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/docs-web"
+          if [ "$DOCS_BASE_URL" = "/" ]; then
+            cp -a docs/. "$RUNNER_TEMP/docs-web/"
+          else
+            mkdir -p "$RUNNER_TEMP/docs-web$DOCS_BASE_URL"
+            cp -a docs/. "$RUNNER_TEMP/docs-web$DOCS_BASE_URL"
+          fi
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/docs-web" > "$RUNNER_TEMP/docs-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent "$DOCS_SITE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent "$DOCS_SITE_URL/" >/dev/null
+          node resources/docs/browser-hub.mjs
+      - name: Capture and validate Open Graph cards
+        if: matrix.name == 'project'
+        env:
+          DOCS_CAPTURE_OG: '1'
+        run: |
+          composer docs:build
+          python3 resources/docs/validate-hub.py
+          for hub in overview php rust go; do
+            test -s "docs/$hub/og/cover.png"
+          done
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-hub-${{ matrix.name }}
+          path: |
+            build/docs-browser/
+            docs/*/og/cover.png
+            ${{ runner.temp }}/docs-*.sha256
+            ${{ runner.temp }}/docs-server.log

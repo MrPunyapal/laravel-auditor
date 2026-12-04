@@ -26,7 +26,12 @@ $captureOg = ! in_array(
     && $environment->isPlaywrightBrowserInstalled($nodeProject);
 
 $builder = Docsmith::make()
-    ->source(__DIR__.'/md')
+    ->hub([
+        'overview' => ['label' => 'Overview', 'source' => __DIR__.'/md/overview'],
+        'php' => ['label' => 'Laravel PHP', 'source' => __DIR__.'/md/php'],
+        'rust' => ['label' => 'Laravel Rust', 'source' => __DIR__.'/md/rust'],
+        'go' => ['label' => 'Laravel Go', 'source' => __DIR__.'/md/go'],
+    ])
     ->output($output)
     ->title('Laravel Auditor')
     ->description('Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.')
@@ -34,7 +39,7 @@ $builder = Docsmith::make()
     ->siteUrl($siteUrl)
     ->editBranch($editBranch)
     ->editPrefix('md')
-    ->baseUrl($baseUrl)
+    ->baseUrl('/') // Prevent a duplicate prefix on Docsmith's hub switcher links.
     ->accentColor('#ff2d20')
     ->accentColorDark('#ff746c')
     ->favicon(__DIR__.'/resources/docs/favicon.svg')
@@ -49,19 +54,6 @@ if (! $captureOg) {
 
 $builder->build();
 
-// The sitemap <lastmod> is derived from file mtimes, which differ between
-// local builds and CI checkouts. Strip it so the generated site is
-// deterministic and CI never produces a docs commit loop.
-$sitemap = $output.'/sitemap.xml';
+require __DIR__.'/resources/docs/finalize-hub.php';
 
-if (is_file($sitemap)) {
-    $normalized = (string) preg_replace(
-        '/\s*<lastmod>[^<]*<\/lastmod>/',
-        '',
-        (string) file_get_contents($sitemap),
-    );
-
-    if ($normalized !== '') {
-        file_put_contents($sitemap, $normalized);
-    }
-}
+finalizeDocumentationHub($output, __DIR__.'/md', $siteUrl, $baseUrl, $editBranch);

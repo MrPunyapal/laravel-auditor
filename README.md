@@ -24,11 +24,11 @@ PHP package requirements: **PHP 8.3+**, **Laravel 12 or 13**. Documented command
 
 | Package | Compatibility | Setup |
 | --- | --- | --- |
-| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13 | [Composer](https://packagist.org/packages/mrpunyapal/laravel-auditor) · [PHP setup](#installation) |
-| Rust | Official Laravel Rust 0.1.5, Rust 1.99+ | [crates.io 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Official Laravel Go 0.1.1, Go 1.27 | [Go module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13 | [Composer](https://packagist.org/packages/mrpunyapal/laravel-auditor) · [PHP setup](#installation) · [PHP docs](https://mrpunyapal.github.io/laravel-auditor/php/) |
+| Rust | Official Laravel Rust 0.1.5, Rust 1.99+ | [crates.io 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust docs](https://mrpunyapal.github.io/laravel-auditor/rust/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
+| Go | Official Laravel Go 0.1.1, Go 1.27 | [Go module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go docs](https://mrpunyapal.github.io/laravel-auditor/go/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
 
-The native implementations are published independently: Rust 0.1.0 on crates.io and Go v0.1.0 as the nested Go module. Each package is independently distributed and shares portable observation v1, without a common executable or cross-language runtime. See [multi-language architecture](md/multi-language.md) for coverage, compatibility and release status.
+The native implementations are published independently: Rust 0.1.0 on crates.io and Go v0.1.0 as the nested Go module. Each package is independently distributed; the native packages share portable observation v1, without a common executable or cross-language runtime. See [multi-language architecture](md/overview/architecture.md) for coverage, compatibility and release status.
 
 The remainder of this README describes the **PHP package** (including Boost, Artisan and MCP). Native commands and capabilities differ.
 
@@ -472,7 +472,7 @@ For applications with `package-lock.json` or `npm-shrinkwrap.json`, enable an np
 The `dependencies` collector returns `npm_audit.available`, `count`, and `vulnerabilities`, or a reason why the scan could not run. The scan uses `npm audit --json --omit=dev --ignore-scripts`; no dependencies are installed or updated. Yarn and pnpm are not supported by this collector.
 ### Scheduled dependency security checks
 
-New advisories can appear without code changes. Copy [the read-only Composer security audit workflow](resources/auditor/examples/composer-security-audit.yml) into your Laravel application's `.github/workflows/` directory to check the committed `composer.lock` daily with `composer audit --locked`. It fails the GitHub Actions job on dependency policy failures; no install or update is performed. See [security monitoring](md/security-monitoring.md) for setup, scope, and limitations.
+New advisories can appear without code changes. Copy [the read-only Composer security audit workflow](resources/auditor/examples/composer-security-audit.yml) into your Laravel application's `.github/workflows/` directory to check the committed `composer.lock` daily with `composer audit --locked`. It fails the GitHub Actions job on dependency policy failures; no install or update is performed. See [security monitoring](md/php/security-monitoring.md) for setup, scope, and limitations.
 
 ## Trustworthiness
 
@@ -493,7 +493,7 @@ Laravel Auditor is meant to sit in an application as a development tool for a lo
 
 ## Roadmap
 
-See the [development roadmap](md/roadmap.md) for shipped milestones and proposed priorities for practical change review, deeper Laravel verification, optional security intelligence, and v1.0.0. Additional deferred ideas live in the [future scope](md/future.md) docs. Proposed versions are not release commitments.
+See the [development roadmap](md/overview/roadmap.md) for shipped milestones and proposed priorities for practical change review, deeper Laravel verification, optional security intelligence, and v1.0.0. Additional deferred ideas live in the [future scope](md/overview/future.md) docs. Proposed versions are not release commitments.
 
 ## Changelog
 
