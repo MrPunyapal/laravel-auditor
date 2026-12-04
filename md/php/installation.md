@@ -7,7 +7,7 @@ order: 2
 slug: installation
 ---
 
-This guide covers PHP. For official Laravel Rust or Go, use the [Rust guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) or [Go guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go). Rust and Go are published as independent packages and use their own registry installation and development-only integration; they are not installed through Composer or registered through Boost. See [multi-language architecture](../overview/architecture.md).
+This guide covers PHP. For official Laravel Rust or Go, use the [Rust guide](../rust/installation.md) or [Go guide](../go/installation.md). Rust and Go are published as independent packages and use their own registry installation and development-only integration; they are not installed through Composer or registered through Boost. See [multi-language architecture](../overview/architecture.md).
 
 Laravel Auditor is an **early 0.x** development dependency. It is an engineering tool used during auditing, not a runtime requirement and not a scanner that runs on its own.
 
@@ -15,7 +15,7 @@ Laravel Auditor is an **early 0.x** development dependency. It is an engineering
 composer require --dev mrpunyapal/laravel-auditor
 ```
 
-Requirements: PHP 8.3+ and Laravel 12 or 13. After install, open your AI agent and ask it to use the `laravel-audit` skill. The agent does the reasoning; this package supplies the workflow and context.
+Requirements: PHP 8.3+ and Laravel 12 or 13. The tested matrix is PHP 8.3–8.5 with Laravel 12, and PHP 8.4–8.6 with Laravel 13; PHP 8.6 is compatibility testing beyond Laravel's published PHP 8.5 ceiling. After install, open your AI agent and ask it to use the `laravel-audit` skill. The agent does the reasoning; this package supplies the workflow and context.
 
 ## Decide your integration path
 

@@ -14,6 +14,7 @@ function finalizeDocumentationHub(string $output, string $source, string $siteUr
     $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
     $read = static function (string $path): string {
         $content = file_get_contents($path);
+
         if ($content === false) {
             throw new RuntimeException("Missing generated file: {$path}");
         }
@@ -24,6 +25,7 @@ function finalizeDocumentationHub(string $output, string $source, string $siteUr
         if (! is_dir(dirname($path)) && ! mkdir(dirname($path), 0777, true)) {
             throw new RuntimeException("Cannot create directory for {$path}");
         }
+
         if (file_put_contents($path, $content) === false) {
             throw new RuntimeException("Cannot write {$path}");
         }
@@ -94,6 +96,7 @@ HTML);
         $urls = [];
         $pages = glob($source.'/'.$hub.'/*.md') ?: [];
         sort($pages);
+
         foreach ($pages as $page) {
             $name = basename($page, '.md');
             $slug = $name === 'index' ? '' : $name.'/';
@@ -147,6 +150,7 @@ HTML);
         $write($dir.'/sitemap.xml', $sitemap($urls));
         $allUrls = array_merge($allUrls, $urls);
         $index = json_decode($read($dir.'/search-index.json'), true, 512, JSON_THROW_ON_ERROR);
+
         foreach ($index as $entry) {
             $entry['url'] = '/'.$hub.$entry['url'];
             $allSearch[] = $entry;
@@ -176,10 +180,12 @@ HTML);
     $write($output.'/export/docs.md', implode("\n\n---\n\n", $allMarkdown)."\n");
     $write($output.'/.nojekyll', '');
     $redirect($output.'/index.html', 'overview', 'overview/');
+
     foreach ($legacy as $old => $destination) {
         if (! is_file($output.'/'.$destination.'/index.html')) {
             throw new RuntimeException("Missing compatibility target: {$destination}");
         }
+
         $redirect($output.'/'.$old.'/index.html', $destination, '../'.$destination.'/');
     }
 }

@@ -12,7 +12,7 @@ Laravel Auditor gives an existing AI coding agent the specialized knowledge, str
 
 It is an **early 0.x development tool**. It is **not** an autonomous scanner, a generic code-review prompt, or a replacement for Laravel Boost. You install it, open Claude / Codex / Cursor / Boost (or another agent), and ask it to audit. The agent remains the reasoning engine. Finding quality depends on that agent following the skill. Laravel Auditor provides the workflow, rules, finding schema, and read-only Laravel context tools.
 
-PHP package requirements: **PHP 8.3+** and **Laravel 12 or 13**. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
+PHP package requirements: **PHP 8.3+** and **Laravel 12 or 13**. See [tested combinations](../overview/architecture.md); Laravel 13 is tested with PHP 8.4–8.6, including PHP 8.6 compatibility testing beyond Laravel's published support ceiling. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
 
 This guide describes the published PHP v0.8.0 Composer package only. See the [product overview](../overview/index.md) for Rust and Go.
 

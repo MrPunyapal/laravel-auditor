@@ -6,7 +6,7 @@ The build retains the existing generated site until the documentation workflow r
 
 ## Required gates before merging
 
-- Run `DOCS_CAPTURE_OG=0 composer docs:build` twice and compare all generated files. Verify a clean build as well as migration from the existing tracked site. Test both the default project subpath and root deployment.
+- Run `DOCS_CAPTURE_OG=0 composer docs:build` twice and compare all generated files. Run `python3 resources/docs/validate-hub.py` after each build. Verify a clean build as well as migration from the existing tracked site. Test both the default project subpath and root deployment.
 - Serve the generated output at the configured base path. Use desktop and mobile browsers to verify root redirect, every hub switcher option, active navigation, search, previous/next, light/dark mode, copy buttons and internal links/anchors. Test old URL query strings and fragments. Inspect edit links, canonical URLs, sitemap and AI exports.
 - Run a capture-enabled build and verify per-entry OG images. Capture-disabled builds do not advertise missing images.
 - Review all native commands and examples against the published packages and verified consumer experiments. Run relevant archive/isolation tests. Compare claims to actual implementation, and keep native registry READMEs self-contained.

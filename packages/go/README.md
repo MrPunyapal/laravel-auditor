@@ -25,6 +25,13 @@ Remove the local replacement before verifying the published module version.
 
 Register `auditor.New()` through `laravel.Options.Packages` in a file guarded by `//go:build auditor`. See [examples/consumer](examples/consumer) for the corresponding default build. With this build-tag pattern, the default binary excludes the Auditor module, code and commands. Go may retain the requirement and checksums in the source checkout.
 
+After the tagged registration is in place, run:
+
+```sh
+go mod tidy
+go mod verify
+```
+
 ```sh
 go run -tags auditor . auditor:snapshot > before.json
 go run -tags auditor . auditor:snapshot > after.json
@@ -32,8 +39,6 @@ go run -tags auditor . auditor:compare before.json after.json
 ```
 
 Run snapshot commands from a trusted development checkout with an application configured for auditing. Laravel boots as usual, and application code can perform work during boot. The Auditor package itself registers console commands and a registration-only router callback when routes are requested.
-
-After the tagged registration is in place, run `go mod tidy` and `go mod verify`.
 
 ## Configure evidence
 

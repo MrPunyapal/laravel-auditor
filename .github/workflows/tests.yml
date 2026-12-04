@@ -108,4 +108,9 @@ jobs:
           DOCS_CAPTURE_OG: '0'
         run: |
           composer docs:build
-          test -f docs/multi-language/index.html
+          python3 resources/docs/validate-hub.py
+          find docs -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/docs-first.sha256"
+          composer docs:build
+          python3 resources/docs/validate-hub.py
+          find docs -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/docs-second.sha256"
+          diff -u "$RUNNER_TEMP/docs-first.sha256" "$RUNNER_TEMP/docs-second.sha256"

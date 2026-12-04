@@ -44,13 +44,13 @@ composer test
 
 ## Documentation
 
-Markdown source lives in `md/`. Generate the static site with Docsmith:
+Markdown source lives in the four independent hub directories under `md/`: `overview/`, `php/`, `rust/` and `go/`. Generate the static site with Docsmith:
 
 ```bash
 composer docs:build
 ```
 
-The docs build also generates a single Open Graph cover image. These need Node.js,
+The docs build also generates per-page Open Graph cards within each hub. These need Node.js,
 Playwright, and capturist installed once:
 
 ```bash
@@ -63,4 +63,4 @@ environments without Node.js).
 
 ## Multi-language foundation
 
-See [architecture and native handoff](../md/multi-language.md), [portable contract](../contracts/README.md) and [conformance](../conformance/README.md). Run the repository-only conformance check for shared changes. PHP is the only released package.
+See [architecture and native handoff](../md/overview/architecture.md), [portable contract](../contracts/README.md) and [conformance](../conformance/README.md). Run the repository-only conformance check for shared changes. PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are independently published.

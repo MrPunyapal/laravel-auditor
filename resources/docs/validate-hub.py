@@ -1,0 +1,160 @@
+"""Check generated documentation routes, metadata and local links after a hub build."""
+import json
+import os
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = ROOT / "docs"
+SITE = os.environ.get("DOCS_SITE_URL") or "https://mrpunyapal.github.io/laravel-auditor"
+BASE = "/" + (os.environ.get("DOCS_BASE_URL") or "/laravel-auditor/").strip("/")
+BASE = BASE.rstrip("/")
+BRANCH = os.environ.get("DOCS_EDIT_BRANCH") or "main"
+HUBS = ("overview", "php", "rust", "go")
+LEGACY = {
+    "agents": "php/agents", "change-review": "php/change-review",
+    "contributing": "overview/contributing", "dsa": "php/dsa",
+    "findings": "php/findings", "future": "overview/future",
+    "github-annotations": "php/github-annotations", "installation": "php/installation",
+    "mcp": "php/mcp", "migration-risk": "php/migration-risk",
+    "multi-language": "overview/architecture", "prompts": "php/prompts",
+    "releasing": "overview/releasing", "roadmap": "overview/roadmap",
+    "rules": "php/rules", "security-monitoring": "php/security-monitoring",
+    "snapshots": "php/snapshots", "usage": "php/usage",
+}
+ERRORS = []
+
+
+def check(ok, message):
+    if not ok:
+        ERRORS.append(message)
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self.ids = set()
+        self.options = []
+        self.canonicals = []
+        self.meta = {}
+        self.feed(path.read_text(encoding="utf-8"))
+
+    def handle_starttag(self, tag, attributes):
+        a = dict(attributes)
+        if a.get("id"):
+            self.ids.add(a["id"])
+        if tag == "a" and a.get("href"):
+            self.links.append(a["href"])
+        if tag == "option" and a.get("value"):
+            self.options.append(a["value"])
+        if tag == "link" and a.get("rel") == "canonical":
+            self.canonicals.append(a.get("href"))
+        if tag == "meta" and ("property" in a or "name" in a):
+            self.meta[a.get("property", a.get("name"))] = a.get("content")
+
+
+def output_file(route):
+    return DOCS / route.strip("/") / "index.html"
+
+
+def sitemap(path):
+    root = ET.parse(path).getroot()
+    return [loc.text for loc in root.findall(".//{*}loc")]
+
+
+def route_for_source(hub, path):
+    return hub + "/" + ("" if path.stem == "index" else path.stem + "/")
+
+
+def main():
+    pages = {}
+    for hub in HUBS:
+        for source in sorted((ROOT / "md" / hub).glob("*.md")):
+            route = route_for_source(hub, source)
+            file = output_file(route)
+            check(file.is_file(), f"Missing page: {route}")
+            if not file.is_file():
+                continue
+            page = Page(file)
+            pages[route] = page
+            url = SITE.rstrip("/") + "/" + route
+            check(page.canonicals == [url], f"Canonical: {route}")
+            check(page.meta.get("og:url") == url, f"OG URL: {route}")
+            for key in ("og:image", "twitter:image"):
+                image = page.meta.get(key)
+                if image and image.startswith(SITE.rstrip("/") + "/"):
+                    check((DOCS / image[len(SITE.rstrip("/")) + 1:]).is_file(),
+                          f"Missing image: {route} {image}")
+            expected_options = {BASE + "/" + item + "/" for item in HUBS}
+            check(expected_options.issubset(set(page.options)), f"Switcher: {route}")
+            from urllib.parse import quote
+            edit = f"https://github.com/mrpunyapal/laravel-auditor/edit/{quote(BRANCH, safe='')}/md/{hub}/{source.name}"
+            check(edit in page.links, f"Edit link: {route}")
+            check("unreleased" not in re.sub(r"<[^>]+>", " ", file.read_text(encoding="utf-8")).lower()
+                  or source.stem == "releasing", f"Review stale release wording: {route}")
+        expected = {SITE.rstrip("/") + "/" + route for route in pages if route.startswith(hub + "/")}
+        urls = sitemap(DOCS / hub / "sitemap.xml")
+        check(len(urls) == len(set(urls)) and set(urls) == expected, f"Sitemap: {hub}")
+        search = json.loads((DOCS / hub / "search-index.json").read_text())
+        expected_search = {"/" + route.removeprefix(hub + "/").rstrip("/") for route in pages
+                           if route.startswith(hub + "/")}
+        check({entry["url"].rstrip("/") or "/" for entry in search} == expected_search,
+              f"Entry search: {hub}")
+        llms = (DOCS / hub / "llms.txt").read_text()
+        for url in expected:
+            check("- " + url + ":" in llms, f"AI index missing {url}")
+        for name in ("llms-full.txt", "export/docs.md"):
+            check((DOCS / hub / name).stat().st_size > 0, f"Empty export: {hub}/{name}")
+
+    expected = {SITE.rstrip("/") + "/" + route for route in pages}
+    urls = sitemap(DOCS / "sitemap.xml")
+    check(len(urls) == len(set(urls)) and set(urls) == expected, "Root sitemap")
+    for url in expected:
+        check("- " + url + ":" in (DOCS / "llms.txt").read_text(), f"Root AI index: {url}")
+    for old, target in {"": "overview", **LEGACY}.items():
+        file = output_file(old)
+        check(file.is_file(), f"Missing redirect: {old}")
+        if not file.is_file():
+            continue
+        redirect = Page(file)
+        check(redirect.canonicals == [SITE.rstrip("/") + "/" + target + "/"], f"Redirect canonical: {old}")
+        check(redirect.meta.get("robots") == "noindex, follow", f"Redirect indexing: {old}")
+        check("location.search + location.hash" in file.read_text(), f"Redirect suffix: {old}")
+        check(output_file(target).is_file(), f"Redirect target: {old}")
+
+    # Local navigational links, including same-page anchors, on canonical pages.
+    # Absolute links outside this site are deliberately not network-probed.
+    host = urlsplit(SITE).netloc
+    for route, page in pages.items():
+        current = SITE.rstrip("/") + "/" + route
+        for href in page.links:
+            url = urlsplit(urljoin(current, href))
+            if url.scheme not in ("http", "https") or url.netloc != host:
+                continue
+            if BASE and not (url.path == BASE or url.path.startswith(BASE + "/")):
+                continue
+            relative = unquote(url.path.removeprefix(BASE)).lstrip("/")
+            candidate = DOCS / relative
+            if candidate.is_dir():
+                candidate = candidate / "index.html"
+            check(candidate.is_file(), f"Broken link: {route} -> {href}")
+            if candidate.is_file() and candidate.suffix == ".html" and url.fragment:
+                target = Page(candidate)
+                if relative.rstrip("/") in LEGACY:
+                    continue  # Fragment carried to the canonical destination by redirect.
+                check(unquote(url.fragment) in target.ids, f"Broken anchor: {route} -> {href}")
+
+    if ERRORS:
+        print("\n".join(ERRORS), file=sys.stderr)
+        return 1
+    print(f"Validated {len(pages)} pages, {len(LEGACY) + 1} redirects, sitemaps, AI indexes, search and local links.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
