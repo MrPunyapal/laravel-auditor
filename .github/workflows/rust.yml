@@ -98,6 +98,8 @@ jobs:
       - name: Detect compatible framework release
         id: framework
         run: python3 packages/rust/tests/framework_release.py
+      - name: Resolve latest compatible patch release
+        run: cargo +1.99.0 update --manifest-path packages/rust/Cargo.toml --package laravel-rust --precise '${{ steps.framework.outputs.latest_compatible }}'
       - name: Test latest supported framework
         run: cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --all-features
       - name: Build package archive
