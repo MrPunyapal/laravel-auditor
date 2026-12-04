@@ -16,7 +16,7 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 | Package | Published version | Framework and toolchain | Start here |
 | --- | --- | --- | --- |
 | PHP | [v0.8.0](https://packagist.org/packages/mrpunyapal/laravel-auditor) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
-| Rust | [0.1.0](https://crates.io/crates/laravel-auditor) | Laravel Rust 0.1.5; Rust 1.99+ | [Rust installation](../rust/installation.md) |
+| Rust | Published 0.1.0; unpublished draft 0.2.0 candidate | Published 0.1.0 supports Laravel Rust 0.1.x; candidate supports 0.2.x; Rust 1.99+ | [Rust installation](../rust/installation.md) |
 | Go | [v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) | Laravel Go 0.1.1; Go 1.27 | [Go installation](../go/installation.md) |
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
@@ -59,7 +59,7 @@ PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
-| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
+| Rust | Published crate 0.1.0 supports Laravel Rust 0.1.x. Unpublished 0.2.0 draft candidate supports Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). | [published crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
 | Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go guide](../go/index.md) |
 
 Laravel 13's [official PHP support range](https://laravel.com/php/docs/13.x/releases) is PHP 8.3–8.5; the PHP 8.6 job checks package compatibility beyond supported versions.
@@ -375,10 +375,12 @@ This guide is a maintainer runbook for independent package releases. Published v
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
 | Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
-| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0 |
+| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0; supports Laravel Rust 0.1.x |
 | Go modules | v0.1.0 | packages/go/v0.1.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
+
+The draft Rust 0.2.0 candidate is unpublished and supports Laravel Rust `>=0.2.0, <0.3.0`. Its version proposal reflects the breaking removal of Laravel Rust 0.1.x support. Use the local path installation documented in the [Rust installation guide](../rust/installation.md) to validate this candidate; do not present `=0.2.0` as a registry installable version until a crates.io release is verified.
 
 ## Required preflight
 
@@ -399,7 +401,7 @@ composer run docs:build
 python3 packages/sync-native-resources.py --check
 git archive HEAD | tar -tf -
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0 --expected-framework-version 0.2.0
 ~~~
 
 Run Go commands from packages/go:

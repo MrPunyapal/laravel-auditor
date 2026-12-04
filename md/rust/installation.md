@@ -1,26 +1,29 @@
 ---
 title: Installation and production builds
-description: Install the published crate and register it only in development builds.
+description: Install the released crate or test the unpublished 0.2.0 candidate, and register it only in development builds.
 order: 2
 slug: installation
 ---
 
 ## Install with Cargo
 
-Add the published crate as an optional application dependency. This example uses SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
+The published crate is `laravel-auditor` 0.1.0 and supports Laravel Rust 0.1.x. The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
+
+For the released 0.1.0 package, add it as an optional dependency:
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.1.0", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { version = "=0.1.0", optional = true }
+```
+
+To test the unpublished 0.2.0 candidate from a local Auditor checkout, use a path dependency. This example enables SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
+
+```toml
+[dependencies]
+laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
 
 [features]
 auditor = ["dep:laravel-auditor"]
-```
-
-For development from a local checkout, replace the registry version with a path dependency:
-
-```toml
-laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
 ```
 
 Keep the application feature shown above so production builds can exclude Auditor.

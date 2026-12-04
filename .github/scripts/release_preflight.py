@@ -50,6 +50,10 @@ def _registry_response(candidate: str, open_url: Callable[..., Any]) -> dict[str
     return data
 
 
+def _canonical_crate_name(name: str) -> str:
+    return name.replace("_", "-").lower()
+
+
 def check_candidate(
     candidate: str,
     version: str,
@@ -63,7 +67,8 @@ def check_candidate(
     versions = data.get("versions")
     if (
         not isinstance(crate, dict)
-        or crate.get("id") != candidate
+        or not isinstance(crate.get("id"), str)
+        or _canonical_crate_name(crate["id"]) != _canonical_crate_name(candidate)
         or not isinstance(versions, list)
     ):
         raise PreflightError("Registry response had an unexpected schema or identity; publication blocked.")
