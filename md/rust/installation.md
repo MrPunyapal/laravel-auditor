@@ -11,7 +11,7 @@ Add the published crate as an optional application dependency. This example uses
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.1.0", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { version = "=0.2.0", optional = true, features = ["database-sqlite"] }
 
 [features]
 auditor = ["dep:laravel-auditor"]

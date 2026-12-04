@@ -80,7 +80,7 @@ jobs:
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
       - name: Test packaged Auditor in official consumer
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate --framework-version 0.2.0
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0
         env:
           AUDITOR_TEST_POSTGRES: ${{ job.services.postgres.id }}
           AUDITOR_TEST_MYSQL: ${{ job.services.mysql.id }}
@@ -102,4 +102,4 @@ jobs:
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
       - name: Test package in latest official application
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate --framework-version 0.2.0
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0

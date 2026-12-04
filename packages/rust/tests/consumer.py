@@ -31,7 +31,7 @@ def verify_archive(archive, directory):
         members = package.getmembers()
         assert all(member.isfile() or member.isdir() for member in members)
         names = {member.name for member in members}
-        top = "laravel-auditor-0.1.0/"
+        top = "laravel-auditor-0.2.0/"
         assert top + "Cargo.toml" in names
         assert top + "tests/conformance.rs" not in names
         assert top + "tests/consumer.py" not in names
