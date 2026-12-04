@@ -6,8 +6,9 @@ description: Review a Laravel Rust application using booted structural context a
 # Audit a Laravel Rust application
 
 - Establish the application, framework version, environment and requested domains. Use the application's optional `auditor` feature in a development environment.
+- The supported framework range is `>=0.2.0, <0.3.0`. Laravel Rust 0.2.0 moved `laravel::db::migrations!` to a module-level declaration; use the app's existing generated migration function and registry when tracing applied behavior.
 - Request only the necessary evidence from `auditor:context`. Use `--routes` when route patterns are needed and `--source-root .` for authorization declaration and call-site candidates. Compare only observations with matching scope and project context.
 - Trace routes through registration, route and global middleware, request validation, policy calls and data access. A named middleware type or syntactic policy call alone does not establish how a request is handled. Verify framework behavior and use focused native tests where consequences depend on runtime behavior.
-- Treat partial, failed and unsupported sections as gaps. A missing route or declaration in those sections is not negative evidence.
+- Authorization records are syntax candidates only. The 0.2.0 policy and `authorize` APIs retain the same forms, but collected calls do not establish ability dispatch, policy registration or a runtime decision. Treat partial, failed and unsupported sections as gaps. A missing route or declaration in those sections is not negative evidence.
 - Keep one stable finding ID per verified concern. Record severity and confidence independently, cite compact repository-relative references, and explain the impact, recommendation and verification. Keep credentials, payloads and personal data out of evidence.
 - Use `auditor:report` for the shared JSON format and `auditor:baseline` for same-scope comparisons. Create a version 2 baseline with `--with-status` when lifecycle history matters.

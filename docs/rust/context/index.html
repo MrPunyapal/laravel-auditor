@@ -69,7 +69,7 @@
 <tbody>
 <tr>
 <td>Routes and order</td>
-<td><code>route-table.display</code> reflects the displayed native table, including retained fallback entries. It lists grouped and route-level middleware type names where representable. Laravel 0.1.5 omits fallback flags and constraints from <code>RouteInfo</code>, and GET can include framework-provided HEAD. ANY keeps its display token. Nonempty route metadata is partial. Safe, unique display identities can still yield observed order. Order describes the displayed table, with retained fallbacks at the end. Global middleware, health checks, asset serving and dispatch precedence are outside this scope.</td>
+<td><code>route-table.display</code> reflects the displayed native table, including retained fallback entries. It lists grouped and route-level middleware type names where representable. Laravel Rust 0.2.0 omits fallback flags and constraints from <code>RouteInfo</code>, and GET can include framework-provided HEAD. ANY keeps its display token. Nonempty route metadata is partial. Safe, unique display identities can still yield observed order. Order describes the displayed table, with retained fallbacks at the end. Global middleware, health checks, asset serving and dispatch precedence are outside this scope.</td>
 </tr>
 <tr>
 <td>Schema</td>
@@ -85,7 +85,7 @@
 </tr>
 <tr>
 <td>Migrations</td>
-<td>Source scope inspects conventional Rust files under <code>database/migrations/</code>. That directory can be absent for a verified source tree. The database feature adds runtime registrations via Laravel's pinned migration registry. <code>--connection</code> reads applied names from the configured reader's migrations ledger. Proven absent ledgers contribute no applied records. Unreadable or ambiguous ledger lookups make coverage partial and preserve registered and source evidence. Duplicate applied names are omitted. Source, registered and applied records have distinct kinds and can legitimately disagree.</td>
+<td>Source scope inspects conventional Rust files under <code>database/migrations/</code>. That directory can be absent for a verified source tree. Laravel Rust 0.2.x declares migrations with the module-level <code>laravel::db::migrations!</code> macro and passes its generated function to the builder; Auditor reads registered names from the resulting runtime registry. <code>--connection</code> reads applied names from the configured reader's migrations ledger. Proven absent ledgers contribute no applied records. Unreadable or ambiguous ledger lookups make coverage partial and preserve registered and source evidence. Duplicate applied names are omitted. Source, registered and applied records have distinct kinds and can legitimately disagree.</td>
 </tr>
 </tbody>
 </table></div>

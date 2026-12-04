@@ -7,7 +7,7 @@ slug: validation
 
 ## Validation and packaging
 
-Run the following from the repository root. The packaged-crate test clones a pinned official application and installs the extracted crate from outside the repository. Its SQLite fixture runs locally by default. CI adds PostgreSQL 16, MySQL 8.4 and MariaDB 11.8 fixtures, including restricted views of catalog metadata and migration ledgers.
+Run the following from the repository root. The packaged-crate test clones pinned official applications for Laravel Rust 0.1.5 and 0.2.0 and installs the extracted crate from outside the repository. Its SQLite fixture runs locally by default. CI adds PostgreSQL 16, MySQL 8.4 and MariaDB 11.8 fixtures, including restricted views of catalog metadata and migration ledgers.
 
 ```sh
 python3 packages/sync-native-resources.py --package rust --check

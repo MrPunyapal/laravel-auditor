@@ -3,13 +3,16 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
-SKELETON = "53c0ea15446e62fa719844c8b0a7426e72fc8baa"
+FRAMEWORK_FIXTURES = {
+    "0.2.0": ("46f28287150d7de2e8f39238d78473f697d6ed86", "0.2", "    Application::configure()\n        .with_migrations"),
+}
 CARGO = ["cargo", f"+{os.environ.get('AUDITOR_RUST_TOOLCHAIN', '1.99.0')}"]
 
 
@@ -314,26 +317,28 @@ fn inspect() { subject.authorize(Policy::view, data); }
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.2.0"))
     args = parser.parse_args()
     archive = args.archive.resolve()
+    skeleton, framework_dependency, app_configuration = FRAMEWORK_FIXTURES[args.framework_version]
     with tempfile.TemporaryDirectory(prefix="auditor-consumer-", dir=os.environ.get("RUNNER_TEMP")) as temp:
         temp = Path(temp)
         crate = verify_archive(archive, temp)
         app = temp / "app"
         os.environ["CARGO_TARGET_DIR"] = str(app / "target")
         run(["git", "clone", "https://github.com/laravel/rust.git", str(app)], temp)
-        run(["git", "checkout", "--detach", SKELETON], app)
+        run(["git", "checkout", "--detach", skeleton], app)
         insert(
             app / "Cargo.toml",
-            'laravel-rust = { version = "0.1",',
+            'laravel-rust = { version = "0.2",',
             'laravel-auditor = { path = ' + json.dumps(str(crate)) + ', optional = true }\n'
-            'laravel-rust = { version = "=0.1.5",',
+            'laravel-rust = { version = "' + framework_dependency + '",',
         )
         with (app / "Cargo.toml").open("a") as manifest:
             manifest.write('\n[features]\nauditor = ["dep:laravel-auditor", "laravel-auditor/database-sqlite", "laravel-auditor/database-postgres", "laravel-auditor/database-mysql"]\n')
         insert(
             app / "src/app.rs",
-            "    Application::configure()\n        .with_migrations",
+            app_configuration,
             "    let builder = Application::configure();\n"
             '    #[cfg(feature = "auditor")]\n'
             "    let builder = builder.with_providers(|providers| {\n"
@@ -341,6 +346,7 @@ def main():
             "    });\n"
             "    builder\n        .with_migrations",
         )
+        run(CARGO + ["update", "-p", "laravel-rust"], app)
         sqlite = configure_catalogs(app)
         sqlite_before = sqlite.read_bytes()
         migration = app / "database/migrations/2000_01_01_000002_fixture.rs"
@@ -389,6 +395,12 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
 
         enabled_tree = run(CARGO + ["tree", "--features", "auditor", "--edges", "normal,build"], app).stdout
         assert "laravel-auditor" in enabled_tree
+        duplicates = run(CARGO + ["tree", "--features", "auditor", "--duplicates"], app).stdout
+        framework_versions = set(re.findall(r"(?<![A-Za-z0-9-])laravel-rust v([0-9]+\.[0-9]+\.[0-9]+)", duplicates))
+        assert framework_versions and all(
+            version.split(".")[:2] == args.framework_version.split(".")[:2]
+            for version in framework_versions
+        ), framework_versions
         help_text = command(True, "list").stdout
         assert all(f"auditor:{name}" in help_text for name in
                    ("context", "compare", "report", "baseline", "migration-risk", "install"))
@@ -400,8 +412,13 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         assert "auditor-test-secret" not in output
         assert command(True, "auditor:snapshot", "--routes").stdout == output
         observation = json.loads(output)
-        assert observation["producer"]["framework_version"] == "0.1.5"
+        observed_framework = observation["producer"]["framework_version"]
+        assert observed_framework.split(".")[:2] == args.framework_version.split(".")[:2]
         sections = observation["sections"]
+        assert any(
+            record["kind"] == "registered" and "create_users_table" in record["reference"]
+            for record in sections["migrations"]["records"]
+        ), sections["migrations"]
         assert sections["routes"]["status"] == "partial"
         assert sections["route_order"]["status"] == "observed"
         expected_order = [
