@@ -80,7 +80,7 @@ jobs:
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
       - name: Test packaged Auditor in official consumer
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0 --expected-framework-version 0.2.0
         env:
           AUDITOR_TEST_POSTGRES: ${{ job.services.postgres.id }}
           AUDITOR_TEST_MYSQL: ${{ job.services.mysql.id }}
@@ -95,11 +95,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install minimum toolchain
         run: rustup toolchain install 1.99.0 --profile minimal
-      - name: Resolve latest supported Laravel Rust
-        run: cargo +1.99.0 update --manifest-path packages/rust/Cargo.toml --package laravel-rust
+      - name: Detect compatible framework release
+        id: framework
+        run: python3 packages/rust/tests/framework_release.py
       - name: Test latest supported framework
         run: cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --all-features
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-      - name: Test package in latest official application
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0
+      - name: Test package in the pinned official v0.2.0 application
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0 --expected-framework-version '${{ steps.framework.outputs.latest_compatible }}'

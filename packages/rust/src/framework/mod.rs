@@ -1,4 +1,4 @@
-//! Integration with official Laravel Rust 0.1.x and 0.2.x applications.
+//! Integration with official Laravel Rust 0.2.x applications.
 mod commands;
 #[cfg(any(
     feature = "database-sqlite",

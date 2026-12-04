@@ -12,10 +12,12 @@ This guide is a maintainer runbook for independent package releases. Published v
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
 | Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
-| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0 |
+| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0; supports Laravel Rust 0.1.x |
 | Go modules | v0.1.0 | packages/go/v0.1.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
+
+The draft Rust 0.2.0 candidate is unpublished and supports Laravel Rust `>=0.2.0, <0.3.0`. Its version proposal reflects the breaking removal of Laravel Rust 0.1.x support. Use the local path installation documented in the [Rust installation guide](../rust/installation.md) to validate this candidate; do not present `=0.2.0` as a registry installable version until a crates.io release is verified.
 
 ## Required preflight
 
@@ -36,7 +38,7 @@ composer run docs:build
 python3 packages/sync-native-resources.py --check
 git archive HEAD | tar -tf -
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0 --expected-framework-version 0.2.0
 ~~~
 
 Run Go commands from packages/go:

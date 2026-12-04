@@ -6,20 +6,14 @@ Laravel Auditor captures structural evidence from a booted Laravel Rust applicat
 
 ## Install with Cargo
 
-Add the published crate as an optional application dependency. This example uses SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
+The published crate is `laravel-auditor` 0.1.0 and supports Laravel Rust 0.1.x. The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. For candidate validation, use a local path dependency from an Auditor checkout. This example enables SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.2.0", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
 
 [features]
 auditor = ["dep:laravel-auditor"]
-```
-
-For development from a local checkout, replace the registry version with a path dependency:
-
-```toml
-laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
 ```
 
 Keep the application feature shown above so production builds can exclude Auditor.

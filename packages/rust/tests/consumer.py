@@ -318,6 +318,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.2.0"))
+    parser.add_argument("--expected-framework-version", default="0.2.0")
     args = parser.parse_args()
     archive = args.archive.resolve()
     skeleton, framework_dependency, app_configuration = FRAMEWORK_FIXTURES[args.framework_version]
@@ -325,7 +326,7 @@ def main():
         temp = Path(temp)
         crate = verify_archive(archive, temp)
         app = temp / "app"
-        os.environ["CARGO_TARGET_DIR"] = str(app / "target")
+        os.environ.setdefault("CARGO_TARGET_DIR", str(app / "target"))
         run(["git", "clone", "https://github.com/laravel/rust.git", str(app)], temp)
         run(["git", "checkout", "--detach", skeleton], app)
         insert(
@@ -346,7 +347,7 @@ def main():
             "    });\n"
             "    builder\n        .with_migrations",
         )
-        run(CARGO + ["update", "-p", "laravel-rust"], app)
+        run(CARGO + ["update", "-p", "laravel-rust", "--precise", args.expected_framework_version], app)
         sqlite = configure_catalogs(app)
         sqlite_before = sqlite.read_bytes()
         migration = app / "database/migrations/2000_01_01_000002_fixture.rs"
@@ -378,7 +379,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
             '    });\n'
             "    route.fallback(",
         )
-        binary = app / "target/debug/laravel-rust-skeleton"
+        binary = Path(os.environ["CARGO_TARGET_DIR"]) / "debug/laravel-rust-skeleton"
 
         def command(feature, *arguments, expected=0):
             flags = ["--features", "auditor"] if feature else ["--no-default-features"]
@@ -395,12 +396,11 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
 
         enabled_tree = run(CARGO + ["tree", "--features", "auditor", "--edges", "normal,build"], app).stdout
         assert "laravel-auditor" in enabled_tree
-        duplicates = run(CARGO + ["tree", "--features", "auditor", "--duplicates"], app).stdout
-        framework_versions = set(re.findall(r"(?<![A-Za-z0-9-])laravel-rust v([0-9]+\.[0-9]+\.[0-9]+)", duplicates))
-        assert framework_versions and all(
-            version.split(".")[:2] == args.framework_version.split(".")[:2]
-            for version in framework_versions
-        ), framework_versions
+        metadata = json.loads(run(CARGO + ["metadata", "--format-version", "1", "--locked", "--features", "auditor"], app).stdout)
+        framework_packages = [package for package in metadata["packages"] if package["name"] == "laravel-rust"]
+        assert [(package["version"], package["source"]) for package in framework_packages] == [
+            (args.expected_framework_version, "registry+https://github.com/rust-lang/crates.io-index")
+        ], framework_packages
         help_text = command(True, "list").stdout
         assert all(f"auditor:{name}" in help_text for name in
                    ("context", "compare", "report", "baseline", "migration-risk", "install"))
@@ -413,7 +413,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         assert command(True, "auditor:snapshot", "--routes").stdout == output
         observation = json.loads(output)
         observed_framework = observation["producer"]["framework_version"]
-        assert observed_framework.split(".")[:2] == args.framework_version.split(".")[:2]
+        assert observed_framework == args.expected_framework_version
         sections = observation["sections"]
         assert any(
             record["kind"] == "registered" and "create_users_table" in record["reference"]
