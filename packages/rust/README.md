@@ -1,26 +1,26 @@
 # Laravel Auditor for Rust
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The unpublished crate targets Laravel Rust 0.1.5 and Rust 1.99 or later. The provider registers console commands only.
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crates.io package `laravel-auditor` v0.1.0 targets Laravel Rust 0.1.5 and Rust 1.99 or later. The provider registers console commands only.
 
-## Install for development
+## Install with Cargo
 
-Add the local checkout or unpacked `.crate` directory as an optional application dependency. In this example the application uses SQLite. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
+Add the published crate as an optional application dependency. This example uses SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
 
 ```toml
 [dependencies]
-laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { version = "=0.1.0", optional = true, features = ["database-sqlite"] }
 
 [features]
 auditor = ["dep:laravel-auditor"]
 ```
 
-After the proposed 0.1.0 release is actually available on crates.io, replace the local path entry with:
+For development from a local checkout, replace the registry version with a path dependency:
 
 ```toml
-laravel-auditor = { version = "0.1", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
 ```
 
-Keep the application feature shown above. Registry availability and ownership must be confirmed before publication.
+Keep the application feature shown above so production builds can exclude Auditor.
 
 In the official application's `src/app.rs`, register the provider on its existing builder.
 

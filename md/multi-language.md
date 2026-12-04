@@ -9,13 +9,13 @@ slug: multi-language
 
 # Multi-language architecture
 
-PHP v0.7.0 is released. The shared foundation and native Go and Rust packages are implemented and merged; initial native publications are pending. This page describes the default branch, not registry availability.
+PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0). Each distribution is independently versioned and verified against its release source.
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](installation.md) |
-| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [Rust package](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [Go package](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
+| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
 
 Laravel's published Laravel 13 support range currently ends at PHP 8.5; the PHP 8.6 job checks package compatibility beyond that range.
 

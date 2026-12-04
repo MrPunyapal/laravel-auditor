@@ -114,7 +114,7 @@ The agent follows the skill workflow, uses the context tools to gather facts, ap
 
 > Install Laravel Auditor in a Laravel application with or without Laravel Boost.
 
-This guide covers PHP. For official Laravel Rust or Go, use the [Rust guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) or [Go guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go). Native packages are implemented on main but not yet published and use explicit development-only registration, not Composer or Boost. See [multi-language architecture](multi-language.md).
+This guide covers PHP. For official Laravel Rust or Go, use the [Rust guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) or [Go guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go). Rust and Go are published as independent packages and use their own registry installation and development-only integration; they are not installed through Composer or registered through Boost. See [multi-language architecture](multi-language.md).
 
 Laravel Auditor is an **early 0.x** development dependency. It is an engineering tool used during auditing, not a runtime requirement and not a scanner that runs on its own.
 
@@ -1593,7 +1593,7 @@ Copy the [manual change-review workflow](https://github.com/mrpunyapal/laravel-a
 
 # Development roadmap
 
-Last reviewed: 2026-12-03. Latest published PHP release: [v0.7.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.7.0).
+Last reviewed: 2026-12-04. Latest published PHP release: [v0.8.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.8.0).
 
 Our goal is to help developers answer: **What changed in my Laravel application, what could break, and what evidence supports that conclusion?**
 
@@ -1621,14 +1621,14 @@ These features were released in PHP v0.7.0.
 
 See the [change review guide](change-review.md) for how to capture evidence, review differences, and configure the CI gate.
 
-## Multi-language milestone — implemented, publication pending
+## Multi-language milestone — released
 
 - [x] Shared portable observation v1, methodology and 72 conformance fixtures.
 - [x] Native Go and Rust integrations, development-only registration and production exclusion.
 - [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
-- [ ] Final release readiness and separately authorized package publications.
+- [x] Final release readiness and PHP, Rust and Go publications.
 
-PHP v0.8.0 is proposed for the repository and distribution transition, not completion of the deeper PHP verification features below. Native initial versions are proposed at 0.1.0. See [architecture](multi-language.md) and [release preparation](releasing.md).
+PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.1.0 and Go v0.1.0 are independently released. See [architecture](multi-language.md) and [release preparation](releasing.md).
 
 ## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
 
@@ -1685,13 +1685,13 @@ Automatic remediation remains a separate, approval-based future investigation, n
 
 # Multi-language architecture
 
-PHP v0.7.0 is released. The shared foundation and native Go and Rust packages are implemented and merged; initial native publications are pending. This page describes the default branch, not registry availability.
+PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0). Each distribution is independently versioned and verified against its release source.
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](installation.md) |
-| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [Rust package](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [Go package](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
+| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
 
 Laravel's published Laravel 13 support range currently ends at PHP 8.5; the PHP 8.6 job checks package compatibility beyond that range.
 
@@ -1743,13 +1743,13 @@ The implementation was validated through shared fixtures, the PHP compatibility 
 
 # Release preparation
 
-This guide is a maintainer runbook. It does not authorize publication. The first native releases and next PHP release are proposed, not published.
+This guide is a maintainer runbook for independent package releases. Published versions are recorded below; future publications still require explicit maintainer authorization.
 
-| Distribution | Candidate | Tag | Notes |
+| Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
-| Composer | v0.8.0 | v0.8.0 | Existing PHP package name and public contracts; monorepo distribution transition, not completion of deeper PHP verification |
-| Cargo | 0.1.0 | rust/v0.1.0 | laravel-auditor is provisional until registry availability and publishing rights are confirmed |
-| Go modules | v0.1.0 | packages/go/v0.1.0 | github.com/MrPunyapal/laravel-auditor/packages/go |
+| Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
+| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0 |
+| Go modules | v0.1.0 | packages/go/v0.1.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
 
@@ -1795,13 +1795,13 @@ Once explicitly authorized, tag only the exact reviewed commit, using the releva
 
 For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.
 
-After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. No publication or tag creation is part of the release-readiness PR.
+After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. The release-readiness PR contains no publishing workflow; all three distributions were published manually from the approved commit.
 
-## Proposed release notes
+## Package-specific release notes
 
-- PHP: see the root Unreleased changelog; preserves existing PHP interfaces, verifies independent distribution and adds multi-language documentation. Does not claim new PHP collectors or native support through Composer.
-- Rust: see packages/rust/CHANGELOG.md and its package guide.
-- Go: see packages/go/CHANGELOG.md and its package guide.
+- PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.
+- Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.
+- Go: prepare notes from packages/go/CHANGELOG.md and its package guide.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
 

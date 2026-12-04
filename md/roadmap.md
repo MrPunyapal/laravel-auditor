@@ -7,7 +7,7 @@ slug: roadmap
 
 # Development roadmap
 
-Last reviewed: 2026-12-03. Latest published PHP release: [v0.7.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.7.0).
+Last reviewed: 2026-12-04. Latest published PHP release: [v0.8.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.8.0).
 
 Our goal is to help developers answer: **What changed in my Laravel application, what could break, and what evidence supports that conclusion?**
 
@@ -35,14 +35,14 @@ These features were released in PHP v0.7.0.
 
 See the [change review guide](change-review.md) for how to capture evidence, review differences, and configure the CI gate.
 
-## Multi-language milestone — implemented, publication pending
+## Multi-language milestone — released
 
 - [x] Shared portable observation v1, methodology and 72 conformance fixtures.
 - [x] Native Go and Rust integrations, development-only registration and production exclusion.
 - [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
-- [ ] Final release readiness and separately authorized package publications.
+- [x] Final release readiness and PHP, Rust and Go publications.
 
-PHP v0.8.0 is proposed for the repository and distribution transition, not completion of the deeper PHP verification features below. Native initial versions are proposed at 0.1.0. See [architecture](multi-language.md) and [release preparation](releasing.md).
+PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.1.0 and Go v0.1.0 are independently released. See [architecture](multi-language.md) and [release preparation](releasing.md).
 
 ## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
 
