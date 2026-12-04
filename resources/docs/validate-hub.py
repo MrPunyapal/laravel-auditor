@@ -14,6 +14,11 @@ BASE = "/" + (os.environ.get("DOCS_BASE_URL") or "/laravel-auditor/").strip("/")
 BASE = BASE.rstrip("/")
 BRANCH = os.environ.get("DOCS_EDIT_BRANCH") or "main"
 HUBS = ("overview", "php", "rust", "go")
+LEGACY_HOME_ANCHORS = (
+    "choose-your-framework", "why-it-exists", "how-it-works",
+    "what-the-package-provides", "what-the-ai-agent-provides",
+    "what-it-does-not-do", "who-is-it-for", "quick-start", "next",
+)
 LEGACY = {
     "agents": "php/agents", "change-review": "php/change-review",
     "contributing": "overview/contributing", "dsa": "php/dsa",
@@ -115,6 +120,9 @@ def main():
             check((DOCS / hub / name).stat().st_size > 0, f"Empty export: {hub}/{name}")
 
     expected = {SITE.rstrip("/") + "/" + route for route in pages}
+    overview = pages.get("overview/")
+    check(overview is not None and set(LEGACY_HOME_ANCHORS).issubset(set(overview.ids)),
+          "Legacy homepage anchors")
     urls = sitemap(DOCS / "sitemap.xml")
     check(len(urls) == len(set(urls)) and set(urls) == expected, "Root sitemap")
     for url in expected:
@@ -127,8 +135,21 @@ def main():
         redirect = Page(file)
         check(redirect.canonicals == [SITE.rstrip("/") + "/" + target + "/"], f"Redirect canonical: {old}")
         check(redirect.meta.get("robots") == "noindex, follow", f"Redirect indexing: {old}")
-        check("location.search + location.hash" in file.read_text(), f"Redirect suffix: {old}")
+        html = file.read_text()
+        check("location.search + location.hash" in html, f"Redirect suffix: {old}")
+        check('http-equiv="refresh"' in html and "<a href=" in html,
+              f"No-JavaScript fallback: {old}")
         check(output_file(target).is_file(), f"Redirect target: {old}")
+
+    expected_html = {output_file(route) for route in pages}
+    expected_html.update(output_file(old) for old in ("", *LEGACY))
+    # Docsmith may retain its generated root Open Graph preview from a prior build.
+    allowed_preview = DOCS / "og" / "preview" / "cover" / "index.html"
+    stale_html = set(DOCS.rglob("index.html")) - expected_html - {allowed_preview}
+    check(not stale_html, "Stale generated HTML: " + ", ".join(
+        str(path.relative_to(DOCS)).replace(os.sep, "/")
+        for path in sorted(stale_html, key=str)
+    ))
 
     # Local navigational links, including same-page anchors, on canonical pages.
     # Absolute links outside this site are deliberately not network-probed.

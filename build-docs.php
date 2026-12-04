@@ -39,7 +39,7 @@ $builder = Docsmith::make()
     ->siteUrl($siteUrl)
     ->editBranch($editBranch)
     ->editPrefix('md')
-    ->baseUrl('/') // Docsmith 0.5.1 doubles non-root hub switcher prefixes.
+    ->baseUrl('/') // Prevent a duplicate prefix on Docsmith's hub switcher links.
     ->accentColor('#ff2d20')
     ->accentColorDark('#ff746c')
     ->favicon(__DIR__.'/resources/docs/favicon.svg')

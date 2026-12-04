@@ -7,7 +7,14 @@ slug: index
 
 Laravel Auditor equips existing coding agents and developers with structured evidence, audit knowledge and a repeatable review workflow. It is an early 0.x development tool, not an autonomous scanner, production monitor or automatic fixer. The agent remains responsible for application-specific reasoning and verification.
 
+<span id="why-it-exists" aria-hidden="true"></span>
+<span id="who-is-it-for" aria-hidden="true"></span>
+
+<span id="choose-your-framework" aria-hidden="true"></span>
 ## Choose your Laravel implementation
+
+<span id="what-the-package-provides" aria-hidden="true"></span>
+<span id="quick-start" aria-hidden="true"></span>
 
 | Package | Published version | Framework and toolchain | Start here |
 | --- | --- | --- | --- |
@@ -17,18 +24,22 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
 
+<span id="how-it-works" aria-hidden="true"></span>
+<span id="what-the-ai-agent-provides" aria-hidden="true"></span>
 ## How an audit works
 
 Discover → Scope → Investigate → Verify → Report.
 
 Collect facts from the application, scope relevant domains, investigate source and evidence, verify consequences, and report only substantiated findings. Structural observations and migration indicators are not vulnerabilities by themselves. Distinguish severity from confidence and incomplete evidence from evidence of absence.
 
+<span id="what-it-does-not-do" aria-hidden="true"></span>
 ## Evidence and limitations
 
 Native packages implement portable observation v1. PHP snapshots have their own contract. Compare observations from the same application, intended environment and compatible scope; cross-framework snapshots are not interchangeable.
 
 Install only for development and audit trusted application code. Application boot can execute application-defined behavior even when Auditor itself collects read-only evidence. Review artifact contents before sharing.
 
+<span id="next" aria-hidden="true"></span>
 ## Explore
 
 - [Architecture and compatibility](architecture.md)

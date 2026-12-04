@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Adapt Docsmith 0.5.1 hub metadata and compatibility routes for a project site.
+ * Adapt Docsmith hub metadata and compatibility routes for a project site.
  * Docsmith owns rendering, navigation, search and the switcher.
  */
 function finalizeDocumentationHub(string $output, string $source, string $siteUrl, string $baseUrl, string $editBranch): void
@@ -112,7 +112,7 @@ HTML);
             }
 
             // Cross-hub Markdown links are valid source links on GitHub.
-            // Docsmith 0.5.1 only rewrites Markdown within a single hub.
+            // Docsmith currently rewrites Markdown links within a single hub.
             $prefix = $slug === '' ? '../' : '../../';
             $html = (string) preg_replace_callback(
                 '~href="\.\./(overview|php|rust|go)/([a-z-]+)\.md([?#][^"]*)?"~',
@@ -127,8 +127,8 @@ HTML);
                 $html,
             );
 
-            // Per-hub output paths are correct, but 0.5.1 metadata uses the
-            // global site URL and entry-relative paths.
+            // Hub output paths are correct, but hub metadata uses the global
+            // site URL and entry-relative paths.
             $html = (string) preg_replace('~<meta property="og:url" content="[^"]*">~', '<meta property="og:url" content="'.$escape($url).'">', $html);
             $html = (string) preg_replace('~<link rel="canonical"[^>]*>\s*~', '', $html);
             $html = str_replace('</head>', '    <link rel="canonical" href="'.$escape($url).'">'."\n</head>", $html);

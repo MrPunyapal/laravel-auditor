@@ -25,6 +25,10 @@ try {
     };
     await page.goto(site + '/');
     await waitAt('/overview/');
+    await page.goto(site + '/?legacy=1#choose-your-framework');
+    await page.waitForURL(url => url.pathname === base + '/overview/'
+        && url.search === '?legacy=1' && url.hash === '#choose-your-framework');
+    assert.equal(await page.locator('#choose-your-framework').count(), 1);
     for (const hub of hubs) {
         const select = page.locator('[data-docsmith-hub-select]');
         await select.selectOption(base + '/' + hub + '/');
@@ -74,8 +78,19 @@ try {
     await page.goto(site + '/installation/?source=legacy#with-laravel-boost');
     await waitAt('/php/installation/?source=legacy#with-laravel-boost');
     assert.equal(await page.locator('#with-laravel-boost').count(), 1);
+    await page.goto(site + '/installation?source=legacy#with-laravel-boost');
+    await page.waitForURL(url => url.pathname === base + '/php/installation/'
+        && url.search === '?source=legacy' && url.hash === '#with-laravel-boost');
+    assert.equal(await page.locator('#with-laravel-boost').count(), 1);
     assert.deepEqual(errors, []);
     await desktop.close();
+
+    const noJavaScript = await browser.newContext({ javaScriptEnabled: false });
+    const fallbackPage = await noJavaScript.newPage();
+    await fallbackPage.goto(site + '/installation/');
+    await fallbackPage.waitForURL(url => url.pathname === base + '/php/installation/');
+    assert.equal(await fallbackPage.getByRole('heading', { name: 'Installation', exact: true }).count(), 1);
+    await noJavaScript.close();
 
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const mobilePage = await mobile.newPage();

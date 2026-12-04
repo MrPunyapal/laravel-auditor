@@ -15,6 +15,7 @@
 /AGENTS.md          export-ignore
 /AGENTS_PACKAGE.md  export-ignore
 
+# The website is built and published separately from the PHP package.
 /contracts          export-ignore
 /conformance        export-ignore
 /packages           export-ignore
@@ -22,6 +23,12 @@
 /.env*                  export-ignore
 /vendor                 export-ignore
 /build                  export-ignore
+/build-docs.php         export-ignore
+/docs                   export-ignore
+/md                     export-ignore
+/package.json           export-ignore
+/package-lock.json      export-ignore
+/resources/docs         export-ignore
 /.phpunit.cache         export-ignore
 /.phpunit.result.cache  export-ignore
 /coverage               export-ignore
