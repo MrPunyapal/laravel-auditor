@@ -4,6 +4,8 @@ The Docsmith v0.5.1 source was reviewed before migration. Its hub builder emits 
 
 The build retains the existing generated site until the documentation workflow regenerates it. Do not hand-edit generated HTML. Root sitemap and AI-readable exports aggregate the four entries; search UI remains entry-local. Old routes are deterministic relative redirects preserving query strings and fragments with JavaScript; the no-JS fallback does not preserve them. Former root OG files are retained for old external references; newly captured images are per hub.
 
+The PR-only `docs-hub-check` workflow runs independently of the PHP test matrix: both base paths, existing-output migration, two builds, static checks and Playwright screenshots; the project case also captures OG images. It uploads evidence for inspection. It does not deploy or commit generated output.
+
 ## Required gates before merging
 
 - Run `DOCS_CAPTURE_OG=0 composer docs:build` twice and compare all generated files. Run `python3 resources/docs/validate-hub.py` after each build. Verify a clean build as well as migration from the existing tracked site. Test both the default project subpath and root deployment.

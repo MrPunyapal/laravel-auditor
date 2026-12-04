@@ -1,11 +1,10 @@
 """Check generated documentation routes, metadata and local links after a hub build."""
 import json
 import os
-import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,11 +91,12 @@ def main():
                           f"Missing image: {route} {image}")
             expected_options = {BASE + "/" + item + "/" for item in HUBS}
             check(expected_options.issubset(set(page.options)), f"Switcher: {route}")
-            from urllib.parse import quote
             edit = f"https://github.com/mrpunyapal/laravel-auditor/edit/{quote(BRANCH, safe='')}/md/{hub}/{source.name}"
             check(edit in page.links, f"Edit link: {route}")
-            check("unreleased" not in re.sub(r"<[^>]+>", " ", file.read_text(encoding="utf-8")).lower()
-                  or source.stem == "releasing", f"Review stale release wording: {route}")
+            text = file.read_text(encoding="utf-8").lower()
+            for stale in ("implemented on main, unreleased", "php remains the only released package",
+                          "php is the only released package"):
+                check(stale not in text, f"Stale release wording: {route}: {stale}")
         expected = {SITE.rstrip("/") + "/" + route for route in pages if route.startswith(hub + "/")}
         urls = sitemap(DOCS / hub / "sitemap.xml")
         check(len(urls) == len(set(urls)) and set(urls) == expected, f"Sitemap: {hub}")
@@ -137,6 +137,8 @@ def main():
             if url.scheme not in ("http", "https") or url.netloc != host:
                 continue
             if BASE and not (url.path == BASE or url.path.startswith(BASE + "/")):
+                if not urlsplit(href).netloc:
+                    check(False, f"Local link escapes project base: {route} -> {href}")
                 continue
             relative = unquote(url.path.removeprefix(BASE)).lstrip("/")
             candidate = DOCS / relative

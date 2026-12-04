@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 it('documents opt-in source inspection and database-specific guidance', function () {
-    $doc = (string) file_get_contents(dirname(__DIR__, 2).'/md/migration-risk.md');
+    $doc = (string) file_get_contents(dirname(__DIR__, 2).'/md/php/migration-risk.md');
 
     expect($doc)->toContain('--migration=', '--driver-guidance', 'without `require`', 'No indicators means');
 });
