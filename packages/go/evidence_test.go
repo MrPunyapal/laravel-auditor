@@ -96,6 +96,7 @@ func TestSelectedSource(t *testing.T) {
 	writeFixture(t, root, "migrations/fixture.go", `package migrations
 
 import (
+	"context"
 	gate "go.laravel.com/auth"
 	"go.laravel.com/db"
 	s "go.laravel.com/schema"
@@ -105,7 +106,12 @@ import (
 //line /synthetic-private-source/file.go:999
 func Check() gate.Ability[int] { return nil }
 
-func authorize() { _ = gate.Authorize[int](nil, Check()) }
+func authorize(ctx context.Context, user *int) {
+	_ = gate.Authorize[int](ctx, Check())
+	_, _ = gate.Can[int](ctx, Check())
+	_, _ = gate.Allows[int](ctx, user, Check())
+	_ = gate.AuthorizeFor[int](ctx, user, Check())
+}
 func shadow(gate struct{ Authorize func() }) { gate.Authorize() }
 type Form struct{}
 func (Form) Authorize(*web.Request) error { return nil }
@@ -121,8 +127,15 @@ func change() error {
 `)
 	source := SourceScope{Root: root, Scope: "fixture", Files: []string{"migrations/fixture.go"}}
 	auth, migrations := source.collect(t.Context())
-	if auth.Status != "partial" || len(auth.Records) != 3 || migrations.Status != "partial" || len(migrations.Records) != 1 {
+	if auth.Status != "partial" || len(auth.Records) != 6 || migrations.Status != "partial" || len(migrations.Records) != 1 {
 		t.Fatalf("unexpected source evidence: %#v %#v", auth, migrations)
+	}
+	authKinds := map[string]int{}
+	for _, item := range auth.Records {
+		authKinds[item["kind"].(string)]++
+	}
+	if authKinds["ability_declaration"] != 1 || authKinds["call_site"] != 4 || authKinds["policy_declaration"] != 1 {
+		t.Fatalf("context-aware authorization forms were not all recorded: %#v", authKinds)
 	}
 	result, err := migrationRisk(&source)(t.Context(), []string{"pgsql"})
 	if err != nil {
