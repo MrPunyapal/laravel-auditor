@@ -33,7 +33,10 @@ class ReleasePreflightTest(unittest.TestCase):
                 raise urllib.error.HTTPError(request.full_url, 404, "not found", {}, None)
 
             versions = [{"num": "0.0.1", "yanked": False}]
-            crate = {"id": candidate, "repository": EXPECTED_REPOSITORY}
+            crate = {
+                "id": "laravel-auditor" if case == "alias_identity" and candidate == "laravel_auditor" else candidate,
+                "repository": EXPECTED_REPOSITORY,
+            }
             data = {"crate": crate, "versions": versions}
             if case in ("duplicate_published", "duplicate_yanked"):
                 data["versions"] = [{"num": "0.1.0", "yanked": case == "duplicate_yanked"}]
@@ -78,7 +81,7 @@ class ReleasePreflightTest(unittest.TestCase):
                 data["versions"] = [{"num": "0.0.1"}]
             return MockResponse(json.dumps(data).encode())
 
-        if case in ("both_absent", "one_existing", "empty_versions"):
+        if case in ("both_absent", "one_existing", "empty_versions", "alias_identity"):
             preflight("laravel-auditor", "0.1.0", open_url)
             return
         with self.assertRaises(PreflightError):
@@ -95,9 +98,9 @@ class ReleasePreflightTest(unittest.TestCase):
             "missing_yanked_status",
         }
         scenarios = {
-            "both_absent", "one_existing", "empty_versions", *expected_failures,
+            "both_absent", "one_existing", "empty_versions", "alias_identity", *expected_failures,
         }
-        self.assertEqual(25, len(scenarios))
+        self.assertEqual(26, len(scenarios))
         for scenario in sorted(scenarios):
             with self.subTest(scenario=scenario):
                 self.run_case(scenario)

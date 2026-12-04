@@ -14,10 +14,8 @@ PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
-| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
-| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go guide](../go/index.md) |
-
-The published Go module v0.1.0 targets framework v0.1.1. The proposed, unpublished Go v0.2.0 release candidate targets framework v0.2.0 because it changes authorization callback signatures; it drops framework v0.1.1 support.
+| Rust | Published crate 0.1.0 requires Laravel Rust `=0.1.5`. Unpublished 0.2.0 candidate requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). | [published crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
+| Go | Published module v0.1.0 targets Laravel Go v0.1.1. Unpublished v0.2.0 candidate requires v0.2.0 because of breaking authorization callback changes; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go guide](../go/index.md) |
 
 Laravel 13's [official PHP support range](https://laravel.com/php/docs/13.x/releases) is PHP 8.3–8.5; the PHP 8.6 job checks package compatibility beyond supported versions.
 
