@@ -1,10 +1,10 @@
 ---
-title: Multi-language architecture
+title: Architecture and compatibility
 description: Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.
 og_title: Laravel Auditor multi-language architecture
 og_description: Independent native packages with common evidence contracts and fixtures.
-order: 16
-slug: multi-language
+order: 2
+slug: architecture
 ---
 
 # Multi-language architecture
@@ -13,9 +13,9 @@ PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
-| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](installation.md) |
-| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
+| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
+| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go guide](../go/index.md) |
 
 Laravel's published Laravel 13 support range currently ends at PHP 8.5; the PHP 8.6 job checks package compatibility beyond that range.
 

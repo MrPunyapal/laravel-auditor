@@ -57,4 +57,4 @@ Comparisons reject known route-cache mismatches and report version differences o
 
 ## Migration risk indicators
 
-Run `php artisan auditor:migration-risk before.json after.json` to review potential schema-change risks when both snapshots include `--schema`. See [Migration risk indicators](/migration-risk) for coverage and limitations. This does not execute or analyze migration PHP and does not determine deployment safety.
+Run `php artisan auditor:migration-risk before.json after.json` to review potential schema-change risks when both snapshots include `--schema`. See [Migration risk indicators](migration-risk.md) for coverage and limitations. This does not execute or analyze migration PHP and does not determine deployment safety.

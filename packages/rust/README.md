@@ -2,6 +2,8 @@
 
 Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crates.io package `laravel-auditor` v0.1.0 targets Laravel Rust 0.1.5 and Rust 1.99 or later. The provider registers console commands only.
 
+[Full Rust documentation](https://mrpunyapal.github.io/laravel-auditor/rust/).
+
 ## Install with Cargo
 
 Add the published crate as an optional application dependency. This example uses SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
@@ -98,4 +100,4 @@ cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
 python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
 ```
 
-Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The crate manifest permits crates.io publication only; packaging and verification do not publish. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/releasing.md).
+Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The crate manifest permits crates.io publication only; packaging and verification do not publish. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/overview/releasing.md).

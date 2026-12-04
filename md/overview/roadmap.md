@@ -20,7 +20,7 @@ The milestones below are proposals, not release commitments or delivery dates. V
 - [x] v0.5.0: Migration risk indicators, opt-in migration source review, conditional database-driver guidance, and historical findings baselines.
 - [x] v0.6.0: Read-only `auditor:review` combining saved snapshots, optional schema risks, and supplied findings/baselines in JSON. Verified PHP 8.6 compatibility with Laravel 13.
 
-Current commands and limitations are documented in [Change review](change-review.md), [Findings and reports](findings.md), [Context snapshots](snapshots.md), and [Migration risk indicators](migration-risk.md).
+Current commands and limitations are documented in [Change review](../php/change-review.md), [Findings and reports](../php/findings.md), [Context snapshots](../php/snapshots.md), and [Migration risk indicators](../php/migration-risk.md).
 
 ## v0.7.0 — Practical pull request change review
 
@@ -33,7 +33,7 @@ These features were released in PHP v0.7.0.
 - [x] **Git-aware artifact review.** Associate explicitly supplied clean snapshots with the local merge base and HEAD. Changed paths are reported separately from complete findings.
 - [x] **GitHub Actions example.** Consume trusted artifacts and run separate structural review and findings policy steps. Annotations are optional.
 
-See the [change review guide](change-review.md) for how to capture evidence, review differences, and configure the CI gate.
+See the [change review guide](../php/change-review.md) for how to capture evidence, review differences, and configure the CI gate.
 
 ## Multi-language milestone — released
 
@@ -42,7 +42,7 @@ See the [change review guide](change-review.md) for how to capture evidence, rev
 - [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
 - [x] Final release readiness and PHP, Rust and Go publications.
 
-PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.1.0 and Go v0.1.0 are independently released. See [architecture](multi-language.md) and [release preparation](releasing.md).
+PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.1.0 and Go v0.1.0 are independently released. See [architecture](architecture.md) and [release preparation](releasing.md).
 
 ## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
 

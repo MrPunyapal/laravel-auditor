@@ -38,7 +38,7 @@ composer test:types    # Type coverage (must be 100%)
 
 ## Documentation
 
-Markdown source lives in `md/`. The static site is generated into `docs/` with [Docsmith](https://github.com/MrPunyapal/docsmith).
+Markdown source lives in `md/overview/`, `md/php/`, `md/rust/` and `md/go/`. Each is an independent Docsmith hub entry. The static site is generated into `docs/` with [Docsmith](https://github.com/MrPunyapal/docsmith).
 
 ```bash
 composer docs:build
@@ -48,7 +48,7 @@ composer docs:build
 
 ### Adding a page
 
-1. Create `md/your-page.md` with frontmatter:
+1. Create `md/<hub>/your-page.md` with frontmatter:
    ```yaml
    ---
    title: Your Page
@@ -81,4 +81,4 @@ If Docsmith is missing a feature this package needs, contribute it upstream in [
 
 ## Shared multi-language foundation
 
-See [multi-language architecture](multi-language.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP remains the only released package.
+See [multi-language architecture](architecture.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP remains the only released package.

@@ -1,11 +1,11 @@
 ---
-title: Laravel Auditor
+title: Laravel Auditor for PHP
 description: Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
 og_title: Laravel Auditor — Evidence-based auditing for Laravel
 og_description: Equip your AI agent with a repeatable audit workflow, deterministic context tools, and evidence-first findings.
 order: 1
 slug: index
-sidebar_label: Overview
+sidebar_label: PHP overview
 ---
 
 Laravel Auditor gives an existing AI coding agent the specialized knowledge, structured context, and repeatable methodology it needs to audit a Laravel application well.
@@ -14,15 +14,7 @@ It is an **early 0.x development tool**. It is **not** an autonomous scanner, a 
 
 PHP package requirements: **PHP 8.3+** and **Laravel 12 or 13**. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
 
-## Choose your framework
-
-| Package | Status and setup |
-| --- | --- |
-| PHP | Released; [Composer installation](installation.md) for Laravel 12/13 |
-| Rust | Implemented on main, unreleased; [native Rust setup](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Implemented on main, unreleased; [native Go setup](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
-
-All three share evidence-first methodology. Native packages implement portable observation v1 and have independent distributions. See [multi-language architecture](multi-language.md) for evidence boundaries and capabilities. The following sections and existing PHP guides describe the Composer package unless stated otherwise.
+This guide describes the published PHP v0.8.0 Composer package only. See the [product overview](../overview/index.md) for Rust and Go.
 
 ## Why it exists
 
