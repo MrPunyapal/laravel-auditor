@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Methodology and evidence contracts | Laravel Auditor</title>
+    <meta name="description" content="Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Methodology and evidence contracts | Laravel Auditor">
+    <meta property="og:description" content="Shared audit workflow, confidence, disclosure and portable evidence boundaries.">
+    <meta property="og:url" content="https://mrpunyapal.github.io/laravel-auditor/overview/methodology/">
+    <meta property="og:image" content="https://mrpunyapal.github.io/laravel-auditor/overview/og/cover.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Methodology and evidence contracts | Laravel Auditor">
+    <meta name="twitter:description" content="Shared audit workflow, confidence, disclosure and portable evidence boundaries.">
+    <meta name="twitter:image" content="https://mrpunyapal.github.io/laravel-auditor/overview/og/cover.png">
+    <link rel="stylesheet" href="../assets/app.css">
+    <script src="../assets/app.js" defer></script>
+    <link rel="canonical" href="https://mrpunyapal.github.io/laravel-auditor/overview/methodology/">
+</head>
+<body data-docsmith-root="../">
+    <div class="shell has-right-rail">
+        <aside class="sidebar" data-docsmith-sidebar>
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <h1 class="brand">Laravel Auditor</h1>
+                    <p class="tagline">Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.</p><div class="mobile-context" aria-label="Current documentation: Overview"><strong class="mobile-context-name">Overview</strong></div>
+                </div>
+                <button type="button" class="mobile-menu-toggle" data-docsmith-menu-toggle aria-expanded="false" aria-controls="docsmith-sidebar-panel" aria-label="Open menu"><svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mobile-menu-bars" d="M3.75 8.25h16.5M3.75 15.75h11"></path><path class="mobile-menu-close" d="M6 6l12 12M18 6L6 18"></path></svg><span class="sr-only">Toggle menu</span></button>
+            </div>
+            <div class="sidebar-panel" id="docsmith-sidebar-panel" data-docsmith-sidebar-panel>
+                <nav class="hub-switcher" data-docsmith-hub-switcher aria-label="Docs"><select class="hub-select" data-docsmith-hub-select aria-label="Select docs"><option value="/laravel-auditor/overview/" selected>Overview</option><option value="/laravel-auditor/php/">Laravel PHP</option><option value="/laravel-auditor/rust/">Laravel Rust</option><option value="/laravel-auditor/go/">Laravel Go</option></select></nav>
+                <div class="sidebar-actions"><a class="sidebar-action-link" href="https://github.com/mrpunyapal/laravel-auditor">Repository</a><button type="button" class="theme-toggle" data-docsmith-theme-toggle>Theme</button></div>
+                <div class="search">
+                    <input type="search" placeholder="Search pages  (⌘K)" aria-label="Search pages" data-docsmith-search>
+                    <div class="search-results" data-docsmith-search-results hidden></div>
+                    <div class="search-empty" data-docsmith-empty>No pages match your search.</div>
+                </div>
+                <nav class="nav" data-docsmith-nav><a class="" href="../" data-nav-item data-title="Laravel Auditor" data-search="Laravel Auditor Laravel Auditor Evidence-first audit tooling for Laravel PHP, Rust and Go applications.">Laravel Auditor</a><a class="" href="../architecture/" data-nav-item data-title="Architecture and compatibility" data-search="Architecture and compatibility Architecture and compatibility Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.">Architecture and compatibility</a><a class="active" href="./" data-nav-item data-title="Methodology and evidence contracts" data-search="Methodology and evidence contracts Methodology and evidence contracts Shared audit workflow, confidence, disclosure and portable evidence boundaries.">Methodology and evidence contracts</a><a class="" href="../future/" data-nav-item data-title="Future scope" data-search="Future scope Future scope Features that may influence architecture but are not part of V1.">Future scope</a><a class="" href="../contributing/" data-nav-item data-title="Contributing" data-search="Contributing Contributing How to work on Laravel Auditor locally, including documentation.">Contributing</a><a class="" href="../roadmap/" data-nav-item data-title="Development roadmap" data-search="Development roadmap Development roadmap Planned milestones for evidence-based Laravel change review, verification, and security intelligence.">Development roadmap</a><a class="" href="../releasing/" data-nav-item data-title="Release preparation" data-search="Release preparation Release preparation Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.">Release preparation</a></nav>
+                <a class="docsmith-badge" href="https://github.com/MrPunyapal/docsmith" target="_blank" rel="noopener noreferrer" data-docsmith-badge aria-label="Built with DocSmith"><svg class="docsmith-badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-6.716-4.35-9.428-7.052C.4 11.692-.21 8.9 1.38 6.87 2.736 5.14 5.09 4.583 6.86 5.686 8 6.41 8.86 7.55 9.6 8.7c.74-1.15 1.6-2.29 2.74-3.014 1.77-1.103 4.124-.546 5.48 1.184 1.59 2.03.98 4.822-1.192 7.078C18.716 16.65 12 21 12 21z"/></svg><span class="docsmith-badge-text">Built with</span><span class="docsmith-badge-brand">DocSmith</span></a>
+            </div>
+        </aside>
+        <button type="button" class="sidebar-backdrop" data-docsmith-sidebar-backdrop aria-label="Close menu"></button>
+        <main class="content">
+            <article>
+                <header class="doc-head">
+                    
+                    <h1>Methodology and evidence contracts</h1>
+                    <p class="doc-description">Shared audit workflow, confidence, disclosure and portable evidence boundaries.</p>
+                </header>
+                <div class="doc-body">
+                    <h2 id="workflow">Workflow</h2>
+<ol>
+<li>Discover deterministic evidence about the application and its available collectors.</li>
+<li>Scope the relevant audit domains; explicitly record unavailable or excluded evidence.</li>
+<li>Investigate source and collected facts. Trace the actual application behavior, not assumed framework defaults.</li>
+<li>Verify suspected consequences using independent evidence where possible.</li>
+<li>Report structured findings with evidence, severity, confidence and a recommendation.</li>
+</ol>
+<h2 id="severity-and-confidence">Severity and confidence</h2>
+<p>Severity expresses the consequence of a finding; confidence expresses how strongly available evidence supports it. Do not inflate severity to compensate for uncertainty. A structural change, migration signal or missing observation is not sufficient to establish an exploitable defect.</p>
+<h2 id="artifact-contracts">Artifact contracts</h2>
+<p>The repository owns canonical <a href="https://github.com/MrPunyapal/laravel-auditor/tree/main/contracts">portable observation contracts</a> and <a href="https://github.com/MrPunyapal/laravel-auditor/tree/main/resources/auditor/schema">finding/report/baseline schemas</a>. PHP snapshots and PHP change-review artifacts are separate from native portable observation v1. Native review envelopes also differ; see <a href="../../php/findings/">PHP findings</a>, <a href="../../rust/change-review/">Rust review</a>, and <a href="../../go/change-review/">Go review</a>.</p>
+<p>Portable comparisons require matching producer language/framework, scope and observed sections. Use the same application and intended environment. Partial, failed, unsupported and not-requested sections cannot establish absence of changes. A comparison is not a clean audit, and an absent finding ID is not proof of remediation.</p>
+<h2 id="privacy-and-disclosure">Privacy and disclosure</h2>
+<p>Audit only trusted development applications. Boot may execute application code. Prefer read-only accounts or disposable fixtures where supported. Do not export credentials, application rows, raw source or raw driver errors. Application-controlled identifiers, route literals, dependency identities and caller-supplied findings can still be sensitive. Review artifacts and configured disclosure policies before sharing them.</p>
+<p>See <a href="../architecture/">architecture and compatibility</a> for ownership and implementation-specific evidence boundaries.</p>
+
+                </div>
+                <footer class="doc-meta">
+                    <a class="edit-link" href="https://github.com/mrpunyapal/laravel-auditor/edit/main/md/overview/methodology.md">Edit this page</a>
+                </footer>
+            </article>
+            <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../architecture/"><span>Previous</span><strong>Architecture and compatibility</strong></a><a class="pager-link pager-link-next" href="../future/"><span>Next</span><strong>Future scope</strong></a></nav>
+        </main>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#workflow" data-docsmith-toc-link="workflow">Workflow</a><a class="toc-link toc-link-level-2" href="#severity-and-confidence" data-docsmith-toc-link="severity-and-confidence">Severity and confidence</a><a class="toc-link toc-link-level-2" href="#artifact-contracts" data-docsmith-toc-link="artifact-contracts">Artifact contracts</a><a class="toc-link toc-link-level-2" href="#privacy-and-disclosure" data-docsmith-toc-link="privacy-and-disclosure">Privacy and disclosure</a></nav></aside>
+    </div>
+    <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
+    <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
+    <div class="search-overlay-panel">
+        <div class="search-overlay-input-wrap">
+            <svg class="search-overlay-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="search-overlay-input" placeholder="Search documentation..." aria-label="Search documentation" data-docsmith-search-overlay-input autocomplete="off">
+            <kbd class="search-overlay-hint">ESC</kbd>
+        </div>
+        <div class="search-overlay-results" data-docsmith-search-overlay-results></div>
+        <div class="search-overlay-empty" data-docsmith-search-overlay-empty hidden>No results found.</div>
+    </div>
+</div>
+</body>
+</html>

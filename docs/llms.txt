@@ -1,24 +1,40 @@
 # Laravel Auditor
-> Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
 
-## Docs
+## overview
+- https://mrpunyapal.github.io/laravel-auditor/overview/: Evidence-first audit tooling for Laravel PHP, Rust and Go applications.
+- https://mrpunyapal.github.io/laravel-auditor/overview/architecture/: Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.
+- https://mrpunyapal.github.io/laravel-auditor/overview/methodology/: Shared audit workflow, confidence, disclosure and portable evidence boundaries.
+- https://mrpunyapal.github.io/laravel-auditor/overview/future/: Features that may influence architecture but are not part of V1.
+- https://mrpunyapal.github.io/laravel-auditor/overview/contributing/: How to work on Laravel Auditor locally, including documentation.
+- https://mrpunyapal.github.io/laravel-auditor/overview/roadmap/: Planned milestones for evidence-based Laravel change review, verification, and security intelligence.
+- https://mrpunyapal.github.io/laravel-auditor/overview/releasing/: Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.
 
-- https://mrpunyapal.github.io/laravel-auditor/: Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
-- https://mrpunyapal.github.io/laravel-auditor/installation: Install Laravel Auditor in a Laravel application with or without Laravel Boost.
-- https://mrpunyapal.github.io/laravel-auditor/usage: Run status, context, rules, reports, and CI with Laravel Auditor.
-- https://mrpunyapal.github.io/laravel-auditor/agents: Wire Laravel Auditor into Codex, Claude Code, Gemini, Cursor, Copilot, and Laravel Boost.
-- https://mrpunyapal.github.io/laravel-auditor/prompts: Ready-to-use prompts for running Laravel Auditor audits, from a quick discover pass to focused verification and DSA reviews.
-- https://mrpunyapal.github.io/laravel-auditor/mcp: Register the Laravel Auditor stdio MCP server and the structured context tools it exposes.
-- https://mrpunyapal.github.io/laravel-auditor/rules: The evidence-first audit catalog and how applicability works.
-- https://mrpunyapal.github.io/laravel-auditor/findings: Finding schema, example payloads, and how reports are rendered.
-- https://mrpunyapal.github.io/laravel-auditor/dsa: Bounded, read-only subsystem audit for data structures, state, algorithms, and ownership.
-- https://mrpunyapal.github.io/laravel-auditor/future: Features that may influence architecture but are not part of V1.
-- https://mrpunyapal.github.io/laravel-auditor/snapshots: Capture and compare reproducible Laravel route, authorization and optional database schema state.
-- https://mrpunyapal.github.io/laravel-auditor/contributing: How to work on Laravel Auditor locally, including documentation.
-- https://mrpunyapal.github.io/laravel-auditor/github-annotations: Surface structured audit findings in GitHub Actions without a hosted review bot.
-- https://mrpunyapal.github.io/laravel-auditor/security-monitoring: Check Composer lockfiles for new vulnerability disclosures even when application code has not changed.
-- https://mrpunyapal.github.io/laravel-auditor/migration-risk: Review structural migration risk indicators using complete before-and-after database schema snapshots.
-- https://mrpunyapal.github.io/laravel-auditor/change-review: Combine saved Laravel snapshots, migration indicators, and optional audit finding baselines.
-- https://mrpunyapal.github.io/laravel-auditor/roadmap: Planned milestones for evidence-based Laravel change review, verification, and security intelligence.
-- https://mrpunyapal.github.io/laravel-auditor/multi-language: Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.
-- https://mrpunyapal.github.io/laravel-auditor/releasing: Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.
+## php
+- https://mrpunyapal.github.io/laravel-auditor/php/: Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
+- https://mrpunyapal.github.io/laravel-auditor/php/installation/: Install Laravel Auditor in a Laravel application with or without Laravel Boost.
+- https://mrpunyapal.github.io/laravel-auditor/php/usage/: Run status, context, rules, reports, and CI with Laravel Auditor.
+- https://mrpunyapal.github.io/laravel-auditor/php/agents/: Wire Laravel Auditor into Codex, Claude Code, Gemini, Cursor, Copilot, and Laravel Boost.
+- https://mrpunyapal.github.io/laravel-auditor/php/prompts/: Ready-to-use prompts for running Laravel Auditor audits, from a quick discover pass to focused verification and DSA reviews.
+- https://mrpunyapal.github.io/laravel-auditor/php/mcp/: Register the Laravel Auditor stdio MCP server and the structured context tools it exposes.
+- https://mrpunyapal.github.io/laravel-auditor/php/rules/: The evidence-first audit catalog and how applicability works.
+- https://mrpunyapal.github.io/laravel-auditor/php/findings/: Finding schema, example payloads, and how reports are rendered.
+- https://mrpunyapal.github.io/laravel-auditor/php/dsa/: Bounded, read-only subsystem audit for data structures, state, algorithms, and ownership.
+- https://mrpunyapal.github.io/laravel-auditor/php/snapshots/: Capture and compare reproducible Laravel route, authorization and optional database schema state.
+- https://mrpunyapal.github.io/laravel-auditor/php/github-annotations/: Surface structured audit findings in GitHub Actions without a hosted review bot.
+- https://mrpunyapal.github.io/laravel-auditor/php/security-monitoring/: Check Composer lockfiles for new vulnerability disclosures even when application code has not changed.
+- https://mrpunyapal.github.io/laravel-auditor/php/migration-risk/: Review structural migration risk indicators using complete before-and-after database schema snapshots.
+- https://mrpunyapal.github.io/laravel-auditor/php/change-review/: Combine saved Laravel snapshots, migration indicators, and optional audit finding baselines.
+
+## rust
+- https://mrpunyapal.github.io/laravel-auditor/rust/: Development-only Laravel Rust evidence collection and agent-assisted review.
+- https://mrpunyapal.github.io/laravel-auditor/rust/installation/: Install the published crate and register it only in development builds.
+- https://mrpunyapal.github.io/laravel-auditor/rust/context/: Select Rust evidence scopes and compare saved portable observations.
+- https://mrpunyapal.github.io/laravel-auditor/rust/change-review/: Install Rust skills, review migration indicators and produce findings reports.
+- https://mrpunyapal.github.io/laravel-auditor/rust/validation/: Verify the Rust package and check production exclusion and evidence prerequisites.
+
+## go
+- https://mrpunyapal.github.io/laravel-auditor/go/: Development-only Laravel Go evidence collection and agent-assisted review.
+- https://mrpunyapal.github.io/laravel-auditor/go/installation/: Install the nested Go module and register it only under the auditor build tag.
+- https://mrpunyapal.github.io/laravel-auditor/go/context/: Configure disclosure policies, select Go evidence and compare saved observations.
+- https://mrpunyapal.github.io/laravel-auditor/go/change-review/: Install Go agent resources and combine portable observations with supplied findings.
+- https://mrpunyapal.github.io/laravel-auditor/go/validation/: Verify the Go module and diagnose setup and evidence limitations.

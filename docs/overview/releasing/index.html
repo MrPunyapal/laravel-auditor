@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Release preparation | Laravel Auditor</title>
+    <meta name="description" content="Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Release preparation | Laravel Auditor">
+    <meta property="og:description" content="Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.">
+    <meta property="og:url" content="https://mrpunyapal.github.io/laravel-auditor/overview/releasing/">
+    <meta property="og:image" content="https://mrpunyapal.github.io/laravel-auditor/overview/og/cover.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Release preparation | Laravel Auditor">
+    <meta name="twitter:description" content="Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.">
+    <meta name="twitter:image" content="https://mrpunyapal.github.io/laravel-auditor/overview/og/cover.png">
+    <link rel="stylesheet" href="../assets/app.css">
+    <script src="../assets/app.js" defer></script>
+    <link rel="canonical" href="https://mrpunyapal.github.io/laravel-auditor/overview/releasing/">
+</head>
+<body data-docsmith-root="../">
+    <div class="shell has-right-rail">
+        <aside class="sidebar" data-docsmith-sidebar>
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <h1 class="brand">Laravel Auditor</h1>
+                    <p class="tagline">Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.</p><div class="mobile-context" aria-label="Current documentation: Overview"><strong class="mobile-context-name">Overview</strong></div>
+                </div>
+                <button type="button" class="mobile-menu-toggle" data-docsmith-menu-toggle aria-expanded="false" aria-controls="docsmith-sidebar-panel" aria-label="Open menu"><svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mobile-menu-bars" d="M3.75 8.25h16.5M3.75 15.75h11"></path><path class="mobile-menu-close" d="M6 6l12 12M18 6L6 18"></path></svg><span class="sr-only">Toggle menu</span></button>
+            </div>
+            <div class="sidebar-panel" id="docsmith-sidebar-panel" data-docsmith-sidebar-panel>
+                <nav class="hub-switcher" data-docsmith-hub-switcher aria-label="Docs"><select class="hub-select" data-docsmith-hub-select aria-label="Select docs"><option value="/laravel-auditor/overview/" selected>Overview</option><option value="/laravel-auditor/php/">Laravel PHP</option><option value="/laravel-auditor/rust/">Laravel Rust</option><option value="/laravel-auditor/go/">Laravel Go</option></select></nav>
+                <div class="sidebar-actions"><a class="sidebar-action-link" href="https://github.com/mrpunyapal/laravel-auditor">Repository</a><button type="button" class="theme-toggle" data-docsmith-theme-toggle>Theme</button></div>
+                <div class="search">
+                    <input type="search" placeholder="Search pages  (⌘K)" aria-label="Search pages" data-docsmith-search>
+                    <div class="search-results" data-docsmith-search-results hidden></div>
+                    <div class="search-empty" data-docsmith-empty>No pages match your search.</div>
+                </div>
+                <nav class="nav" data-docsmith-nav><a class="" href="../" data-nav-item data-title="Laravel Auditor" data-search="Laravel Auditor Laravel Auditor Evidence-first audit tooling for Laravel PHP, Rust and Go applications.">Laravel Auditor</a><a class="" href="../architecture/" data-nav-item data-title="Architecture and compatibility" data-search="Architecture and compatibility Architecture and compatibility Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.">Architecture and compatibility</a><a class="" href="../methodology/" data-nav-item data-title="Methodology and evidence contracts" data-search="Methodology and evidence contracts Methodology and evidence contracts Shared audit workflow, confidence, disclosure and portable evidence boundaries.">Methodology and evidence contracts</a><a class="" href="../future/" data-nav-item data-title="Future scope" data-search="Future scope Future scope Features that may influence architecture but are not part of V1.">Future scope</a><a class="" href="../contributing/" data-nav-item data-title="Contributing" data-search="Contributing Contributing How to work on Laravel Auditor locally, including documentation.">Contributing</a><a class="" href="../roadmap/" data-nav-item data-title="Development roadmap" data-search="Development roadmap Development roadmap Planned milestones for evidence-based Laravel change review, verification, and security intelligence.">Development roadmap</a><a class="active" href="./" data-nav-item data-title="Release preparation" data-search="Release preparation Release preparation Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.">Release preparation</a></nav>
+                <a class="docsmith-badge" href="https://github.com/MrPunyapal/docsmith" target="_blank" rel="noopener noreferrer" data-docsmith-badge aria-label="Built with DocSmith"><svg class="docsmith-badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-6.716-4.35-9.428-7.052C.4 11.692-.21 8.9 1.38 6.87 2.736 5.14 5.09 4.583 6.86 5.686 8 6.41 8.86 7.55 9.6 8.7c.74-1.15 1.6-2.29 2.74-3.014 1.77-1.103 4.124-.546 5.48 1.184 1.59 2.03.98 4.822-1.192 7.078C18.716 16.65 12 21 12 21z"/></svg><span class="docsmith-badge-text">Built with</span><span class="docsmith-badge-brand">DocSmith</span></a>
+            </div>
+        </aside>
+        <button type="button" class="sidebar-backdrop" data-docsmith-sidebar-backdrop aria-label="Close menu"></button>
+        <main class="content">
+            <article>
+                <header class="doc-head">
+                    
+                    <h1>Release preparation</h1>
+                    <p class="doc-description">Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.</p>
+                </header>
+                <div class="doc-body">
+                    <p>This guide is a maintainer runbook for independent package releases. Published versions are recorded below; future publications still require explicit maintainer authorization.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>Published version</th>
+<th>Tag</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Composer</td>
+<td>v0.8.0</td>
+<td>v0.8.0</td>
+<td>Published on <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor">Packagist</a> as v0.8.0; existing package name and public contracts remain unchanged</td>
+</tr>
+<tr>
+<td>Cargo</td>
+<td>0.1.0</td>
+<td>rust/v0.1.0</td>
+<td>Published on <a href="https://crates.io/crates/laravel-auditor">crates.io</a> as laravel-auditor 0.1.0</td>
+</tr>
+<tr>
+<td>Go modules</td>
+<td>v0.1.0</td>
+<td>packages/go/v0.1.0</td>
+<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0">Go module documentation</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the <a href="https://go.dev/ref/mod#vcs-version">Go module reference</a> and <a href="https://doc.rust-lang.org/cargo/reference/publishing.html">Cargo publishing guide</a>.</p>
+<h2 id="required-preflight">Required preflight</h2>
+<ol>
+<li>Fetch main and confirm the exact candidate SHA and clean working tree. Review all release-readiness changes. Verify that none of the intended tags already exist remotely. Do not replace any published tag.</li>
+<li>Require successful PHP, Go, Rust and conformance workflows for the candidate, including database integration, package archives, clean-room consumers and default production build exclusion. Verify documentation build and deployment on the merged tree.</li>
+<li>Verify the shared copies with python3 packages/sync-native-resources.py --check. Review package contents for embedded resources, license and changelog, and confirm no repository-parent dependencies or secret/test credentials in distributions.</li>
+<li>Run the non-publishing release preflight workflow. A registry lookup that fails, is blocked or has ambiguous results does not establish name availability. An unoccupied name is not a reservation; confirm it again immediately before publication. If the name exists, verify actual account ownership/permissions on crates.io and version availability before proceeding. The preflight fails if the proposed crate version already exists, including yanked versions. A successful lookup does not prove ownership.</li>
+<li>Confirm that the candidate Rust version matches Cargo.toml, and that Go module identity matches go.mod. Test the intended versioned Go module in a disposable local clone using a temporary local tag, not a pushed tag. Existing clean-room CI demonstrates archive behavior, not public proxy/index propagation.</li>
+<li>Review each independent changelog and exact release notes. Keep unpublished status visible until the corresponding registry version is verified.</li>
+</ol>
+<h2 id="revalidate-packages-without-publishing">Revalidate packages without publishing</h2>
+<p>From a trusted checkout with the required toolchains and cached or approved dependencies, run the repository's existing PHP test and docs commands, native tests and package verification:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">composer</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">test</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">composer</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">docs:build</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">python3</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">packages/sync-native-resources.py</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-check</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">git</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">archive</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">HEAD</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">|</span><span class="token"> </span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">tar</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">tf</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">-</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">cargo</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">+1.99.0</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">package</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-manifest-path</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">packages/rust/Cargo.toml</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">python3</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">packages/rust/tests/consumer.py</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">packages/rust/target/package/laravel-auditor-0.1.0.crate</span><span class="token">
+</span></span></code></pre>
+<p>Run Go commands from packages/go:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">mod</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">tidy</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">diff</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">mod</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">verify</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">test</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">./...</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">vet</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">./...</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">test</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">race</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">./...</span><span class="token">
+</span></span></code></pre>
+<p>The Go workflow exercises a versioned nested module archive in a clean consumer, and the Rust workflow exercises the extracted crate. Follow package READMEs for disposable server database fixtures. Never run these integration tests against production data. The PHP conformance workflow inspects the root git archive. Composer source installs contain the complete repository; separately verify a real registry dist install after publication. No command above publishes a package.</p>
+<h2 id="release-isolation-and-approval">Release isolation and approval</h2>
+<p>The PHP changelog updater handles conventional root v-tags only and ignores namespaced native tags. Do not change that routing to make native tags fit the PHP updater. Keep native changelogs in their package directories; prepare a versioned entry before the authorized native release. Use package-specific release notes, not global auto-generated notes across unrelated tags. Keep native GitHub releases from replacing the PHP latest-release designation unless deliberately changing that convention.</p>
+<p>Once explicitly authorized, tag only the exact reviewed commit, using the relevant package tag convention. Verify crate-name ownership or availability immediately before any Cargo upload; never publish to an unrelated registry. Publication is manual, with maintainer-controlled credentials and no publishing workflow or automatic credentials. Rust's manifest restricts publication to crates.io. A package tag is itself a public release for Go consumers, even without a GitHub Release, so it requires authorization.</p>
+<p>For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.</p>
+<p>After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. The release-readiness PR contains no publishing workflow; all three distributions were published manually from the approved commit.</p>
+<h2 id="package-specific-release-notes">Package-specific release notes</h2>
+<ul>
+<li>PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.</li>
+<li>Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.</li>
+<li>Go: prepare notes from packages/go/CHANGELOG.md and its package guide.</li>
+</ul>
+<p>Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.</p>
+
+                </div>
+                <footer class="doc-meta">
+                    <a class="edit-link" href="https://github.com/mrpunyapal/laravel-auditor/edit/main/md/overview/releasing.md">Edit this page</a>
+                </footer>
+            </article>
+            <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../roadmap/"><span>Previous</span><strong>Development roadmap</strong></a></nav>
+        </main>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#required-preflight" data-docsmith-toc-link="required-preflight">Required preflight</a><a class="toc-link toc-link-level-2" href="#revalidate-packages-without-publishing" data-docsmith-toc-link="revalidate-packages-without-publishing">Revalidate packages without publishing</a><a class="toc-link toc-link-level-2" href="#release-isolation-and-approval" data-docsmith-toc-link="release-isolation-and-approval">Release isolation and approval</a><a class="toc-link toc-link-level-2" href="#package-specific-release-notes" data-docsmith-toc-link="package-specific-release-notes">Package-specific release notes</a></nav></aside>
+    </div>
+    <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
+    <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
+    <div class="search-overlay-panel">
+        <div class="search-overlay-input-wrap">
+            <svg class="search-overlay-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="search-overlay-input" placeholder="Search documentation..." aria-label="Search documentation" data-docsmith-search-overlay-input autocomplete="off">
+            <kbd class="search-overlay-hint">ESC</kbd>
+        </div>
+        <div class="search-overlay-results" data-docsmith-search-overlay-results></div>
+        <div class="search-overlay-empty" data-docsmith-search-overlay-empty hidden>No results found.</div>
+    </div>
+</div>
+</body>
+</html>

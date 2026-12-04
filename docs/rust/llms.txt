@@ -1,0 +1,10 @@
+# Laravel Auditor
+> Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
+
+## Docs
+
+- https://mrpunyapal.github.io/laravel-auditor/rust/: Development-only Laravel Rust evidence collection and agent-assisted review.
+- https://mrpunyapal.github.io/laravel-auditor/rust/installation/: Install the published crate and register it only in development builds.
+- https://mrpunyapal.github.io/laravel-auditor/rust/context/: Select Rust evidence scopes and compare saved portable observations.
+- https://mrpunyapal.github.io/laravel-auditor/rust/change-review/: Install Rust skills, review migration indicators and produce findings reports.
+- https://mrpunyapal.github.io/laravel-auditor/rust/validation/: Verify the Rust package and check production exclusion and evidence prerequisites.

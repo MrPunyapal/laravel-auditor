@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agents, findings and change review | Laravel Auditor</title>
+    <meta name="description" content="Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Agents, findings and change review | Laravel Auditor">
+    <meta property="og:description" content="Install Rust skills, review migration indicators and produce findings reports.">
+    <meta property="og:url" content="https://mrpunyapal.github.io/laravel-auditor/rust/change-review/">
+    <meta property="og:image" content="https://mrpunyapal.github.io/laravel-auditor/rust/og/cover.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Agents, findings and change review | Laravel Auditor">
+    <meta name="twitter:description" content="Install Rust skills, review migration indicators and produce findings reports.">
+    <meta name="twitter:image" content="https://mrpunyapal.github.io/laravel-auditor/rust/og/cover.png">
+    <link rel="stylesheet" href="../assets/app.css">
+    <script src="../assets/app.js" defer></script>
+    <link rel="canonical" href="https://mrpunyapal.github.io/laravel-auditor/rust/change-review/">
+</head>
+<body data-docsmith-root="../">
+    <div class="shell has-right-rail">
+        <aside class="sidebar" data-docsmith-sidebar>
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <h1 class="brand">Laravel Auditor</h1>
+                    <p class="tagline">Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.</p><div class="mobile-context" aria-label="Current documentation: Laravel Rust"><strong class="mobile-context-name">Laravel Rust</strong></div>
+                </div>
+                <button type="button" class="mobile-menu-toggle" data-docsmith-menu-toggle aria-expanded="false" aria-controls="docsmith-sidebar-panel" aria-label="Open menu"><svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mobile-menu-bars" d="M3.75 8.25h16.5M3.75 15.75h11"></path><path class="mobile-menu-close" d="M6 6l12 12M18 6L6 18"></path></svg><span class="sr-only">Toggle menu</span></button>
+            </div>
+            <div class="sidebar-panel" id="docsmith-sidebar-panel" data-docsmith-sidebar-panel>
+                <nav class="hub-switcher" data-docsmith-hub-switcher aria-label="Docs"><select class="hub-select" data-docsmith-hub-select aria-label="Select docs"><option value="/laravel-auditor/overview/">Overview</option><option value="/laravel-auditor/php/">Laravel PHP</option><option value="/laravel-auditor/rust/" selected>Laravel Rust</option><option value="/laravel-auditor/go/">Laravel Go</option></select></nav>
+                <div class="sidebar-actions"><a class="sidebar-action-link" href="https://github.com/mrpunyapal/laravel-auditor">Repository</a><button type="button" class="theme-toggle" data-docsmith-theme-toggle>Theme</button></div>
+                <div class="search">
+                    <input type="search" placeholder="Search pages  (⌘K)" aria-label="Search pages" data-docsmith-search>
+                    <div class="search-results" data-docsmith-search-results hidden></div>
+                    <div class="search-empty" data-docsmith-empty>No pages match your search.</div>
+                </div>
+                <nav class="nav" data-docsmith-nav><a class="" href="../" data-nav-item data-title="Laravel Auditor for Rust" data-search="Laravel Auditor for Rust Laravel Auditor for Rust Development-only Laravel Rust evidence collection and agent-assisted review.">Laravel Auditor for Rust</a><a class="" href="../installation/" data-nav-item data-title="Installation and production builds" data-search="Installation and production builds Installation and production builds Install the published crate and register it only in development builds.">Installation and production builds</a><a class="" href="../context/" data-nav-item data-title="Configuration, context and snapshots" data-search="Configuration, context and snapshots Configuration, context and snapshots Select Rust evidence scopes and compare saved portable observations.">Configuration, context and snapshots</a><a class="active" href="./" data-nav-item data-title="Agents, findings and change review" data-search="Agents, findings and change review Agents, findings and change review Install Rust skills, review migration indicators and produce findings reports.">Agents, findings and change review</a><a class="" href="../validation/" data-nav-item data-title="Packaging and troubleshooting" data-search="Packaging and troubleshooting Packaging and troubleshooting Verify the Rust package and check production exclusion and evidence prerequisites.">Packaging and troubleshooting</a></nav>
+                <a class="docsmith-badge" href="https://github.com/MrPunyapal/docsmith" target="_blank" rel="noopener noreferrer" data-docsmith-badge aria-label="Built with DocSmith"><svg class="docsmith-badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-6.716-4.35-9.428-7.052C.4 11.692-.21 8.9 1.38 6.87 2.736 5.14 5.09 4.583 6.86 5.686 8 6.41 8.86 7.55 9.6 8.7c.74-1.15 1.6-2.29 2.74-3.014 1.77-1.103 4.124-.546 5.48 1.184 1.59 2.03.98 4.822-1.192 7.078C18.716 16.65 12 21 12 21z"/></svg><span class="docsmith-badge-text">Built with</span><span class="docsmith-badge-brand">DocSmith</span></a>
+            </div>
+        </aside>
+        <button type="button" class="sidebar-backdrop" data-docsmith-sidebar-backdrop aria-label="Close menu"></button>
+        <main class="content">
+            <article>
+                <header class="doc-head">
+                    
+                    <h1>Agents, findings and change review</h1>
+                    <p class="doc-description">Install Rust skills, review migration indicators and produce findings reports.</p>
+                </header>
+                <div class="doc-body">
+                    <h2 id="source-review-reports-and-agent-skills">Source review, reports and agent skills</h2>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">cargo</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-quiet</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-features</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:migration-risk</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-source-root</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">.</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">cargo</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-quiet</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-features</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:baseline</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-with-status</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&gt;</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">baseline.json</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">cargo</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-quiet</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-features</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-baseline</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">baseline.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-domain</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">database</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&gt;</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">report.json</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">cargo</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-quiet</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-features</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:install</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-agent</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">codex</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-dry-run</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">cargo</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-quiet</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-features</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:install</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-agent</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">codex</span><span class="token">
+</span></span></code></pre>
+<p>Migration signals identify selected syntactic operations, including drops, changes and raw SQL calls. Inspect the referenced source and confirm driver behavior before assigning consequences. Portable changes and migration signals are distinct from findings.</p>
+<h2 id="feature-parity-with-the-php-package">Feature parity with the PHP package</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>PHP capability</th>
+<th>Rust coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context and snapshot workflows</td>
+<td>Native provider, capture and comparison for all six portable sections. Route capture is opt-in and display-level. PHP snapshot and diff artifacts use their own schemas.</td>
+</tr>
+<tr>
+<td>Migration review</td>
+<td>Registered, declared and applied evidence with structural operation candidates. Arbitrary Rust, helper calls, macros and transaction or locking behavior require source review and driver verification.</td>
+</tr>
+<tr>
+<td>Findings, baseline and review workflows</td>
+<td>Shared JSON findings reports and baseline v1/v2 comparisons. The library validates the existing change-review schema. Rust does not generate PHP change-review artifacts or provide PHP's <code>auditor:ci</code> severity gate, SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion.</td>
+</tr>
+<tr>
+<td>Ecosystem context and agent tools</td>
+<td>Cargo metadata and project-local Codex and Claude skills. Composer advisory checks, Eloquent and PHP-specific rules, Laravel Boost adapters and the PHP MCP server are PHP integrations.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>auditor:report</code> accepts a shared JSON findings array or an object containing one. Supply <code>--domain</code> for each domain actually audited. Optional baseline input uses the shared v1 or v2 format. Version 2 records lifecycle status and enables reopened detection. Both versions can detect severity increases. An absent finding ID only indicates absence from the current input. The Rust library exposes schema validation for findings, reports, baselines and existing change-review artifacts. Reports serialize the caller's findings, so review sensitive details in those inputs before export.</p>
+<p><code>auditor:install</code> copies embedded skills into <code>.agents/skills/</code> for <code>codex</code> or <code>.claude/skills/</code> for <code>claude</code>. It supports a project <code>--root</code> and a no-write <code>--dry-run</code>. Repeating an installation preserves identical files. A conflicting file stops installation and preserves its content.</p>
+<h2 id="first-audit">First audit</h2>
+<p>Install the Codex or Claude skill using the commands above, capture relevant evidence in a trusted application (see <a href="../context/">context and snapshots</a>), then ask your coding agent to apply the installed audit workflow, verify evidence in source, and write shared-schema findings. Render those findings with <code>auditor:report</code>. Do not interpret a successful comparison as a clean audit.</p>
+
+                </div>
+                <footer class="doc-meta">
+                    <a class="edit-link" href="https://github.com/mrpunyapal/laravel-auditor/edit/main/md/rust/change-review.md">Edit this page</a>
+                </footer>
+            </article>
+            <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../context/"><span>Previous</span><strong>Configuration, context and snapshots</strong></a><a class="pager-link pager-link-next" href="../validation/"><span>Next</span><strong>Packaging and troubleshooting</strong></a></nav>
+        </main>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#source-review-reports-and-agent-skills" data-docsmith-toc-link="source-review-reports-and-agent-skills">Source review, reports and agent skills</a><a class="toc-link toc-link-level-2" href="#feature-parity-with-the-php-package" data-docsmith-toc-link="feature-parity-with-the-php-package">Feature parity with the PHP package</a><a class="toc-link toc-link-level-2" href="#first-audit" data-docsmith-toc-link="first-audit">First audit</a></nav></aside>
+    </div>
+    <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
+    <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
+    <div class="search-overlay-panel">
+        <div class="search-overlay-input-wrap">
+            <svg class="search-overlay-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="search-overlay-input" placeholder="Search documentation..." aria-label="Search documentation" data-docsmith-search-overlay-input autocomplete="off">
+            <kbd class="search-overlay-hint">ESC</kbd>
+        </div>
+        <div class="search-overlay-results" data-docsmith-search-overlay-results></div>
+        <div class="search-overlay-empty" data-docsmith-search-overlay-empty hidden>No results found.</div>
+    </div>
+</div>
+</body>
+</html>

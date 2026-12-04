@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findings and reports | Laravel Auditor</title>
+    <meta name="description" content="Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Findings and reports">
+    <meta property="og:description" content="The finding schema, severity and confidence model, P0–P3 ranking, and how reports are rendered.">
+    <meta property="og:url" content="https://mrpunyapal.github.io/laravel-auditor/php/findings/">
+    <meta property="og:image" content="https://mrpunyapal.github.io/laravel-auditor/php/og/cover.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Findings and reports">
+    <meta name="twitter:description" content="The finding schema, severity and confidence model, P0–P3 ranking, and how reports are rendered.">
+    <meta name="twitter:image" content="https://mrpunyapal.github.io/laravel-auditor/php/og/cover.png">
+    <link rel="stylesheet" href="../assets/app.css">
+    <script src="../assets/app.js" defer></script>
+    <link rel="canonical" href="https://mrpunyapal.github.io/laravel-auditor/php/findings/">
+</head>
+<body data-docsmith-root="../">
+    <div class="shell has-right-rail">
+        <aside class="sidebar" data-docsmith-sidebar>
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <h1 class="brand">Laravel Auditor</h1>
+                    <p class="tagline">Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.</p><div class="mobile-context" aria-label="Current documentation: Laravel PHP"><strong class="mobile-context-name">Laravel PHP</strong></div>
+                </div>
+                <button type="button" class="mobile-menu-toggle" data-docsmith-menu-toggle aria-expanded="false" aria-controls="docsmith-sidebar-panel" aria-label="Open menu"><svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mobile-menu-bars" d="M3.75 8.25h16.5M3.75 15.75h11"></path><path class="mobile-menu-close" d="M6 6l12 12M18 6L6 18"></path></svg><span class="sr-only">Toggle menu</span></button>
+            </div>
+            <div class="sidebar-panel" id="docsmith-sidebar-panel" data-docsmith-sidebar-panel>
+                <nav class="hub-switcher" data-docsmith-hub-switcher aria-label="Docs"><select class="hub-select" data-docsmith-hub-select aria-label="Select docs"><option value="/laravel-auditor/overview/">Overview</option><option value="/laravel-auditor/php/" selected>Laravel PHP</option><option value="/laravel-auditor/rust/">Laravel Rust</option><option value="/laravel-auditor/go/">Laravel Go</option></select></nav>
+                <div class="sidebar-actions"><a class="sidebar-action-link" href="https://github.com/mrpunyapal/laravel-auditor">Repository</a><button type="button" class="theme-toggle" data-docsmith-theme-toggle>Theme</button></div>
+                <div class="search">
+                    <input type="search" placeholder="Search pages  (⌘K)" aria-label="Search pages" data-docsmith-search>
+                    <div class="search-results" data-docsmith-search-results hidden></div>
+                    <div class="search-empty" data-docsmith-empty>No pages match your search.</div>
+                </div>
+                <nav class="nav" data-docsmith-nav><a class="" href="../" data-nav-item data-title="PHP overview" data-search="Laravel Auditor for PHP PHP overview Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">PHP overview</a><a class="" href="../installation/" data-nav-item data-title="Installation" data-search="Installation Installation Install Laravel Auditor in a Laravel application with or without Laravel Boost.">Installation</a><a class="" href="../usage/" data-nav-item data-title="Usage" data-search="Usage Usage Run status, context, rules, reports, and CI with Laravel Auditor.">Usage</a><a class="" href="../agents/" data-nav-item data-title="Agent setup" data-search="Agent setup Agent setup Wire Laravel Auditor into Codex, Claude Code, Gemini, Cursor, Copilot, and Laravel Boost.">Agent setup</a><a class="" href="../prompts/" data-nav-item data-title="Prompt examples" data-search="Prompt examples Prompt examples Ready-to-use prompts for running Laravel Auditor audits, from a quick discover pass to focused verification and DSA reviews.">Prompt examples</a><a class="" href="../mcp/" data-nav-item data-title="MCP tools" data-search="MCP tools MCP tools Register the Laravel Auditor stdio MCP server and the structured context tools it exposes.">MCP tools</a><a class="" href="../rules/" data-nav-item data-title="Rules" data-search="Rules Rules The evidence-first audit catalog and how applicability works.">Rules</a><a class="active" href="./" data-nav-item data-title="Findings and reports" data-search="Findings and reports Findings and reports Finding schema, example payloads, and how reports are rendered.">Findings and reports</a><a class="" href="../dsa/" data-nav-item data-title="DSA audit" data-search="DSA audit DSA audit Bounded, read-only subsystem audit for data structures, state, algorithms, and ownership.">DSA audit</a><a class="" href="../snapshots/" data-nav-item data-title="Context snapshots" data-search="Context snapshots Context snapshots Capture and compare reproducible Laravel route, authorization and optional database schema state.">Context snapshots</a><a class="" href="../github-annotations/" data-nav-item data-title="GitHub Actions annotations" data-search="GitHub Actions annotations GitHub Actions annotations Surface structured audit findings in GitHub Actions without a hosted review bot.">GitHub Actions annotations</a><a class="" href="../security-monitoring/" data-nav-item data-title="Scheduled dependency security checks" data-search="Scheduled dependency security checks Scheduled dependency security checks Check Composer lockfiles for new vulnerability disclosures even when application code has not changed.">Scheduled dependency security checks</a><a class="" href="../migration-risk/" data-nav-item data-title="Migration risk indicators" data-search="Migration risk indicators Migration risk indicators Review structural migration risk indicators using complete before-and-after database schema snapshots.">Migration risk indicators</a><a class="" href="../change-review/" data-nav-item data-title="Change review" data-search="Change review Change review Combine saved Laravel snapshots, migration indicators, and optional audit finding baselines.">Change review</a></nav>
+                <a class="docsmith-badge" href="https://github.com/MrPunyapal/docsmith" target="_blank" rel="noopener noreferrer" data-docsmith-badge aria-label="Built with DocSmith"><svg class="docsmith-badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-6.716-4.35-9.428-7.052C.4 11.692-.21 8.9 1.38 6.87 2.736 5.14 5.09 4.583 6.86 5.686 8 6.41 8.86 7.55 9.6 8.7c.74-1.15 1.6-2.29 2.74-3.014 1.77-1.103 4.124-.546 5.48 1.184 1.59 2.03.98 4.822-1.192 7.078C18.716 16.65 12 21 12 21z"/></svg><span class="docsmith-badge-text">Built with</span><span class="docsmith-badge-brand">DocSmith</span></a>
+            </div>
+        </aside>
+        <button type="button" class="sidebar-backdrop" data-docsmith-sidebar-backdrop aria-label="Close menu"></button>
+        <main class="content">
+            <article>
+                <header class="doc-head">
+                    
+                    <h1>Findings and reports</h1>
+                    <p class="doc-description">Finding schema, example payloads, and how reports are rendered.</p>
+                </header>
+                <div class="doc-body">
+                    <p>Application-code findings come from the agent; the package stores, validates, and renders them. The optional <code>auditor:dependency-findings</code> command also produces findings directly from Composer advisory data.</p>
+<p>This separation is deliberate. The agent reasons about the code and produces structured findings. Laravel Auditor validates those findings against its schema and renders them as reports. Composer findings confirm an affected dependency version against an advisory, not whether that vulnerability is exploitable in the application.</p>
+<h2 id="composer-dependency-findings">Composer dependency findings</h2>
+<p>Run <code>php artisan auditor:dependency-findings --output=storage/dependency-findings.json</code> to export advisory matches without an AI agent, then pass that file to the existing report or CI commands. The export fails when the audit is unavailable or incomplete. It does not merge existing files or modify dependencies.</p>
+<p><code>AUD-DEP-001</code> findings use stable IDs derived from package, advisory identity, and affected versions. Recognized Composer severities are retained; missing or unrecognized severity falls back to medium with an explicit verification note. Confirmed confidence applies to the dependency match, not application exploitability.</p>
+<p>Add <code>--include-abandoned</code> for low-severity <code>AUD-DEP-002</code> conventions findings about maintenance risk. Suggested replacements are informational and are never installed automatically. Ignored advisories, filter and cooldown entries, and npm context are not exported by this command. See <a href="../usage/#dependency-security-checks">Usage</a> for configuration, production-only scope, and limitations.</p>
+<h2 id="finding-lifecycle">Finding lifecycle</h2>
+<pre class="phiki github-light phiki-themes github-dark" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token">AI agent
+</span></span><span class="line"><span class="token">   ↓
+</span></span><span class="line"><span class="token">reads code, applies rules, gathers evidence
+</span></span><span class="line"><span class="token">   ↓
+</span></span><span class="line"><span class="token">creates finding (JSON)
+</span></span><span class="line"><span class="token">   ↓
+</span></span><span class="line"><span class="token">Auditor loads and validates the finding
+</span></span><span class="line"><span class="token">   ↓
+</span></span><span class="line"><span class="token">Auditor renders it as Markdown, JSON, text, or SARIF
+</span></span></code></pre>
+<h2 id="finding-schema">Finding schema</h2>
+<p>See <code>resources/auditor/schema/finding.schema.json</code> and <code>resources/auditor/examples/findings.json</code>.</p>
+<p>Required fields:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Unique finding instance ID (e.g. <code>F-2026-0001</code>)</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>Short, specific description</td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td>Audit domain (<code>security</code>, <code>performance</code>, <code>architecture</code>, <code>database</code>, <code>testing</code>, <code>conventions</code>)</td>
+</tr>
+<tr>
+<td><code>severity</code></td>
+<td>Impact level</td>
+</tr>
+<tr>
+<td><code>confidence</code></td>
+<td>How certain the finding is given available evidence</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>What is wrong</td>
+</tr>
+<tr>
+<td><code>why_it_matters</code></td>
+<td>Why it matters for this application</td>
+</tr>
+</tbody>
+</table></div>
+<p>Optional fields:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rule_id</code></td>
+<td>Stable rule ID when one matches (e.g. <code>AUD-SEC-001</code>). Omit it when no catalog rule applies; unmapped findings render with an <code>unmapped</code> rule label</td>
+</tr>
+</tbody>
+</table></div>
+<p>Include whenever possible:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evidence</code></td>
+<td>Concrete references (file paths, lines, routes, symbols, config keys)</td>
+</tr>
+<tr>
+<td><code>affected_resources</code></td>
+<td>Files, routes, config keys involved</td>
+</tr>
+<tr>
+<td><code>symbol</code></td>
+<td>Class, method, or route reference</td>
+</tr>
+<tr>
+<td><code>recommendation</code></td>
+<td>What to do about it</td>
+</tr>
+<tr>
+<td><code>remediation</code></td>
+<td>Optional step-by-step fix guidance</td>
+</tr>
+<tr>
+<td><code>verification_notes</code></td>
+<td>How the finding was verified, or why it could not be</td>
+</tr>
+</tbody>
+</table></div>
+<p>Optional <code>metadata</code>:</p>
+<ul>
+<li><code>subsystem</code> — inventory ID from <code>auditor:context subsystems</code></li>
+<li><code>priority</code> — <code>p0</code>, <code>p1</code>, <code>p2</code>, or <code>p3</code></li>
+</ul>
+<h2 id="severity-and-confidence">Severity and confidence</h2>
+<p>These are separate dimensions.</p>
+<p><strong>Severity</strong> describes impact: how much damage a confirmed instance could cause.</p>
+<p><strong>Confidence</strong> describes certainty: how well the evidence supports the claim.</p>
+<p>A potentially critical issue with thin evidence should carry low confidence. A confirmed issue with verified evidence carries <code>confirmed</code> confidence. This distinction prevents the agent from inflating findings without proof.</p>
+<ul>
+<li><strong>Severity</strong>: <code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>, <code>info</code></li>
+<li><strong>Confidence</strong>: <code>confirmed</code>, <code>high</code>, <code>medium</code>, <code>low</code></li>
+</ul>
+<h2 id="priority-tiers">Priority tiers</h2>
+<p>Reports assign each finding a priority tier (P0-P3). If <code>metadata.priority</code> is not set, Auditor derives it:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Meaning</th>
+<th>Auto-assigned when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>Correctness, security, or data-loss risk</td>
+<td>Critical severity, or high severity in security/database</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Concrete correctness or high-leverage work</td>
+<td>High severity, or medium severity in security</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Material invariant improvements</td>
+<td>Medium severity</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>Telemetry, diagnostics, maintainability</td>
+<td>Low or info severity</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every promoted ID appears exactly once in the priority synthesis.</p>
+<h2 id="example-finding">Example finding</h2>
+<pre class="phiki language-json github-light phiki-themes github-dark" data-language="json" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token">{</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">id</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">F-2026-0001</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">rule_id</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">AUD-SEC-001</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">title</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Missing authorization boundary</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">domain</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">security</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">severity</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">high</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">confidence</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">confirmed</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">status</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">open</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">summary</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Any authenticated user can delete another user's post.</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">why_it_matters</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">The destroy action never authorizes the Post policy.</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">evidence</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token">[</span><span class="token">
+</span></span><span class="line"><span class="token">    </span><span class="token">{</span><span class="token">
+</span></span><span class="line"><span class="token">      </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">type</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">file</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">      </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">reference</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">app/Http/Controllers/PostController.php</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">      </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">line</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">42</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">      </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">end_line</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">48</span><span class="token">
+</span></span><span class="line"><span class="token">    </span><span class="token">}</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token">]</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">affected_resources</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token">[</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">app/Http/Controllers/PostController.php</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">]</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">symbol</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">App</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">\\</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Http</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">\\</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Controllers</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">\\</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">PostController@destroy</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token">
+</span></span><span class="line"><span class="token">  </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">recommendation</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Authorize the deletion with a PostPolicy or route middleware.</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">
+</span></span><span class="line"><span class="token">}</span><span class="token">
+</span></span></code></pre>
+<h2 id="reports">Reports</h2>
+<p>The agent writes findings as JSON. Auditor renders them:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-format=markdown</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-format=json</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-format=text</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-format=sarif</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-example</span><span class="token">
+</span></span></code></pre>
+<p>Reports include project facts, severity and domain counts, a priority synthesis, key risks, and all findings with evidence and recommendations.</p>
+<h2 id="ci-gating">CI gating</h2>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:ci</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-fail-on=high</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:ci</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-fail-on=high</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-format=sarif</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-output=auditor.sarif</span><span class="token">
+</span></span></code></pre>
+<p>CI fails when an open finding meets or exceeds the <code>--fail-on</code> threshold.</p>
+<h2 id="findings-baselines">Findings baselines</h2>
+<p>Keep a finding's <code>id</code> stable when it represents the same issue across runs. Create a versioned, deterministic baseline from a complete findings file:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:baseline</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-output=storage/auditor-baseline.json</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-baseline=storage/auditor-baseline.json</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:ci</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-baseline=storage/auditor-baseline.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-fail-on=high</span><span class="token">
+</span></span></code></pre>
+<p>By default, baseline CI fails only for new open findings at or above the threshold. Existing findings remain in reports. Compare runs with the same full audit scope; <code>--baseline</code> cannot be combined with <code>--base</code> or <code>--dirty</code>. An ID absent from the current findings file is not proof that the underlying issue was fixed. Baselines contain IDs and display metadata, without evidence or summaries. See <code>resources/auditor/schema/findings-baseline.schema.json</code>.</p>
+<h3 id="opt-in-regression-aware-ci">Opt-in regression-aware CI</h3>
+<p>Version 1 remains the default baseline format. Create a version 2 baseline from a trusted, complete audit to retain the finding lifecycle status:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:baseline</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-output=storage/auditor-baseline.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-with-status</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:ci</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-baseline=storage/auditor-baseline.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-fail-on=high</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-fail-on-regression</span><span class="token">
+</span></span></code></pre>
+<p>The opt-in gate checks new findings and persistent findings whose severity increased or whose status changed from non-open to open. Only currently open candidates meeting the severity threshold block CI; a finding meeting both regression criteria is counted once. The flag requires a version 2 baseline rather than silently treating missing version 1 status as open. Without the flag, existing CI behavior is unchanged. Both formats remain readable; version 2 adds status without copying evidence or summaries. JSON comparisons include regression details, comparison states, and whether historical status is available. A version 1 comparison can detect severity increases but cannot determine reopening.</p>
+<p>Use equivalent full audit scopes, preserve stable IDs, and retain the baseline from before the change. Recreating a baseline from current findings would hide the very changes being reviewed. Status and severity are producer-supplied, not independent proof of exploitation or remediation.</p>
+<h2 id="scoping-to-a-branch-or-to-uncommitted-work">Scoping to a branch or to uncommitted work</h2>
+<p><code>--base</code> keeps findings that reference a file in the committed diff since a ref. That is the CI gate: a clean checkout still has the pull request's commits. <code>--dirty</code> keeps findings that reference an uncommitted file, which is useful locally and matches nothing on a clean checkout.</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:ci</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-base=origin/main</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-fail-on=high</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-base=origin/main</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:report</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-dirty</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">php</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">artisan</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:ci</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-findings=storage/auditor-findings.json</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-dirty</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-fail-on=high</span><span class="token">
+</span></span></code></pre>
+<p>Typed evidence decides what counts as a file. <code>file</code>, <code>migration</code>, and <code>test</code> references are treated as paths; <code>route</code>, <code>config</code>, <code>symbol</code>, <code>query</code>, <code>dependency</code>, and <code>log</code> references never are. An unrecognized type falls back to matching on the file extension, so <code>type: file</code> with the reference <code>app/Services/UserService</code> still scopes correctly, and a route or config key is never mistaken for a file.</p>
+<p>A finding with no file reference at all is always kept, because it cannot be proven unrelated to the change. See <a href="../usage/">Usage</a>.</p>
+
+                </div>
+                <footer class="doc-meta">
+                    <a class="edit-link" href="https://github.com/mrpunyapal/laravel-auditor/edit/main/md/php/findings.md">Edit this page</a>
+                </footer>
+            </article>
+            <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../rules/"><span>Previous</span><strong>Rules</strong></a><a class="pager-link pager-link-next" href="../dsa/"><span>Next</span><strong>DSA audit</strong></a></nav>
+        </main>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#composer-dependency-findings" data-docsmith-toc-link="composer-dependency-findings">Composer dependency findings</a><a class="toc-link toc-link-level-2" href="#finding-lifecycle" data-docsmith-toc-link="finding-lifecycle">Finding lifecycle</a><a class="toc-link toc-link-level-2" href="#finding-schema" data-docsmith-toc-link="finding-schema">Finding schema</a><a class="toc-link toc-link-level-2" href="#severity-and-confidence" data-docsmith-toc-link="severity-and-confidence">Severity and confidence</a><a class="toc-link toc-link-level-2" href="#priority-tiers" data-docsmith-toc-link="priority-tiers">Priority tiers</a><a class="toc-link toc-link-level-2" href="#example-finding" data-docsmith-toc-link="example-finding">Example finding</a><a class="toc-link toc-link-level-2" href="#reports" data-docsmith-toc-link="reports">Reports</a><a class="toc-link toc-link-level-2" href="#ci-gating" data-docsmith-toc-link="ci-gating">CI gating</a><a class="toc-link toc-link-level-2" href="#findings-baselines" data-docsmith-toc-link="findings-baselines">Findings baselines</a><a class="toc-link toc-link-level-3" href="#opt-in-regression-aware-ci" data-docsmith-toc-link="opt-in-regression-aware-ci">Opt-in regression-aware CI</a><a class="toc-link toc-link-level-2" href="#scoping-to-a-branch-or-to-uncommitted-work" data-docsmith-toc-link="scoping-to-a-branch-or-to-uncommitted-work">Scoping to a branch or to uncommitted work</a></nav></aside>
+    </div>
+    <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
+    <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
+    <div class="search-overlay-panel">
+        <div class="search-overlay-input-wrap">
+            <svg class="search-overlay-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="search-overlay-input" placeholder="Search documentation..." aria-label="Search documentation" data-docsmith-search-overlay-input autocomplete="off">
+            <kbd class="search-overlay-hint">ESC</kbd>
+        </div>
+        <div class="search-overlay-results" data-docsmith-search-overlay-results></div>
+        <div class="search-overlay-empty" data-docsmith-search-overlay-empty hidden>No results found.</div>
+    </div>
+</div>
+</body>
+</html>

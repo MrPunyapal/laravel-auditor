@@ -1,0 +1,12 @@
+# Laravel Auditor
+> Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
+
+## Docs
+
+- https://mrpunyapal.github.io/laravel-auditor/overview/: Evidence-first audit tooling for Laravel PHP, Rust and Go applications.
+- https://mrpunyapal.github.io/laravel-auditor/overview/architecture/: Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.
+- https://mrpunyapal.github.io/laravel-auditor/overview/methodology/: Shared audit workflow, confidence, disclosure and portable evidence boundaries.
+- https://mrpunyapal.github.io/laravel-auditor/overview/future/: Features that may influence architecture but are not part of V1.
+- https://mrpunyapal.github.io/laravel-auditor/overview/contributing/: How to work on Laravel Auditor locally, including documentation.
+- https://mrpunyapal.github.io/laravel-auditor/overview/roadmap/: Planned milestones for evidence-based Laravel change review, verification, and security intelligence.
+- https://mrpunyapal.github.io/laravel-auditor/overview/releasing/: Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.

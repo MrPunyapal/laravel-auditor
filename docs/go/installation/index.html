@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Installation and production builds | Laravel Auditor</title>
+    <meta name="description" content="Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Installation and production builds | Laravel Auditor">
+    <meta property="og:description" content="Install the nested Go module and register it only under the auditor build tag.">
+    <meta property="og:url" content="https://mrpunyapal.github.io/laravel-auditor/go/installation/">
+    <meta property="og:image" content="https://mrpunyapal.github.io/laravel-auditor/go/og/cover.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Installation and production builds | Laravel Auditor">
+    <meta name="twitter:description" content="Install the nested Go module and register it only under the auditor build tag.">
+    <meta name="twitter:image" content="https://mrpunyapal.github.io/laravel-auditor/go/og/cover.png">
+    <link rel="stylesheet" href="../assets/app.css">
+    <script src="../assets/app.js" defer></script>
+    <link rel="canonical" href="https://mrpunyapal.github.io/laravel-auditor/go/installation/">
+</head>
+<body data-docsmith-root="../">
+    <div class="shell">
+        <aside class="sidebar" data-docsmith-sidebar>
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <h1 class="brand">Laravel Auditor</h1>
+                    <p class="tagline">Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.</p><div class="mobile-context" aria-label="Current documentation: Laravel Go"><strong class="mobile-context-name">Laravel Go</strong></div>
+                </div>
+                <button type="button" class="mobile-menu-toggle" data-docsmith-menu-toggle aria-expanded="false" aria-controls="docsmith-sidebar-panel" aria-label="Open menu"><svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mobile-menu-bars" d="M3.75 8.25h16.5M3.75 15.75h11"></path><path class="mobile-menu-close" d="M6 6l12 12M18 6L6 18"></path></svg><span class="sr-only">Toggle menu</span></button>
+            </div>
+            <div class="sidebar-panel" id="docsmith-sidebar-panel" data-docsmith-sidebar-panel>
+                <nav class="hub-switcher" data-docsmith-hub-switcher aria-label="Docs"><select class="hub-select" data-docsmith-hub-select aria-label="Select docs"><option value="/laravel-auditor/overview/">Overview</option><option value="/laravel-auditor/php/">Laravel PHP</option><option value="/laravel-auditor/rust/">Laravel Rust</option><option value="/laravel-auditor/go/" selected>Laravel Go</option></select></nav>
+                <div class="sidebar-actions"><a class="sidebar-action-link" href="https://github.com/mrpunyapal/laravel-auditor">Repository</a><button type="button" class="theme-toggle" data-docsmith-theme-toggle>Theme</button></div>
+                <div class="search">
+                    <input type="search" placeholder="Search pages  (⌘K)" aria-label="Search pages" data-docsmith-search>
+                    <div class="search-results" data-docsmith-search-results hidden></div>
+                    <div class="search-empty" data-docsmith-empty>No pages match your search.</div>
+                </div>
+                <nav class="nav" data-docsmith-nav><a class="" href="../" data-nav-item data-title="Laravel Auditor for Go" data-search="Laravel Auditor for Go Laravel Auditor for Go Development-only Laravel Go evidence collection and agent-assisted review.">Laravel Auditor for Go</a><a class="active" href="./" data-nav-item data-title="Installation and production builds" data-search="Installation and production builds Installation and production builds Install the nested Go module and register it only under the auditor build tag.">Installation and production builds</a><a class="" href="../context/" data-nav-item data-title="Configuration, context and snapshots" data-search="Configuration, context and snapshots Configuration, context and snapshots Configure disclosure policies, select Go evidence and compare saved observations.">Configuration, context and snapshots</a><a class="" href="../change-review/" data-nav-item data-title="Agents, findings and change review" data-search="Agents, findings and change review Agents, findings and change review Install Go agent resources and combine portable observations with supplied findings.">Agents, findings and change review</a><a class="" href="../validation/" data-nav-item data-title="Packaging and troubleshooting" data-search="Packaging and troubleshooting Packaging and troubleshooting Verify the Go module and diagnose setup and evidence limitations.">Packaging and troubleshooting</a></nav>
+                <a class="docsmith-badge" href="https://github.com/MrPunyapal/docsmith" target="_blank" rel="noopener noreferrer" data-docsmith-badge aria-label="Built with DocSmith"><svg class="docsmith-badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-6.716-4.35-9.428-7.052C.4 11.692-.21 8.9 1.38 6.87 2.736 5.14 5.09 4.583 6.86 5.686 8 6.41 8.86 7.55 9.6 8.7c.74-1.15 1.6-2.29 2.74-3.014 1.77-1.103 4.124-.546 5.48 1.184 1.59 2.03.98 4.822-1.192 7.078C18.716 16.65 12 21 12 21z"/></svg><span class="docsmith-badge-text">Built with</span><span class="docsmith-badge-brand">DocSmith</span></a>
+            </div>
+        </aside>
+        <button type="button" class="sidebar-backdrop" data-docsmith-sidebar-backdrop aria-label="Close menu"></button>
+        <main class="content">
+            <article>
+                <header class="doc-head">
+                    
+                    <h1>Installation and production builds</h1>
+                    <p class="doc-description">Install the nested Go module and register it only under the auditor build tag.</p>
+                </header>
+                <div class="doc-body">
+                    <p>From your application module, install the published version:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">get</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0</span><span class="token">
+</span></span></code></pre>
+<p>Register Auditor before running <code>go mod tidy</code>. Adapt the <a href="https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer">consumer example</a> to the application.</p>
+<p><code>auditor_enabled.go</code>:</p>
+<pre class="phiki language-go github-light phiki-themes github-dark" data-language="go" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6a737d;--phiki-dark-color: #6a737d;">//</span><span class="token" style="color: #6a737d;--phiki-dark-color: #6a737d;">go:build auditor</span><span class="token" style="color: #6a737d;--phiki-dark-color: #6a737d;">
+</span></span><span class="line"><span class="token">
+</span></span><span class="line"><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">package</span><span class="token"> </span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">main</span><span class="token">
+</span></span><span class="line"><span class="token">
+</span></span><span class="line"><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">import</span><span class="token"> </span><span class="token">(</span><span class="token">
+</span></span><span class="line"><span class="token">    </span><span class="token" style="color: #24292e;--phiki-dark-color: #e1e4e8;">auditor</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">github.com/MrPunyapal/laravel-auditor/packages/go</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">
+</span></span><span class="line"><span class="token">    </span><span class="token" style="color: #24292e;--phiki-dark-color: #e1e4e8;">laravel</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go.laravel.com</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">
+</span></span><span class="line"><span class="token">)</span><span class="token">
+</span></span><span class="line"><span class="token">
+</span></span><span class="line"><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">func</span><span class="token"> </span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">auditorPackages</span><span class="token">(</span><span class="token">)</span><span class="token"> </span><span class="token">[</span><span class="token">]</span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">laravel</span><span class="token">.</span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">Package</span><span class="token"> </span><span class="token">{</span><span class="token">
+</span></span><span class="line"><span class="token">    </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">return</span><span class="token"> </span><span class="token">[</span><span class="token">]</span><span class="token">laravel.Package</span><span class="token">{</span><span class="token" style="color: #24292e;--phiki-dark-color: #e1e4e8;">auditor</span><span class="token">.</span><span class="token">New</span><span class="token">(</span><span class="token">)</span><span class="token">}</span><span class="token">
+</span></span><span class="line"><span class="token">}</span><span class="token">
+</span></span></code></pre>
+<p><code>auditor_disabled.go</code>:</p>
+<pre class="phiki language-go github-light phiki-themes github-dark" data-language="go" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6a737d;--phiki-dark-color: #6a737d;">//</span><span class="token" style="color: #6a737d;--phiki-dark-color: #6a737d;">go:build !auditor</span><span class="token" style="color: #6a737d;--phiki-dark-color: #6a737d;">
+</span></span><span class="line"><span class="token">
+</span></span><span class="line"><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">package</span><span class="token"> </span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">main</span><span class="token">
+</span></span><span class="line"><span class="token">
+</span></span><span class="line"><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">import</span><span class="token"> </span><span class="token" style="color: #24292e;--phiki-dark-color: #e1e4e8;">laravel</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go.laravel.com</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">
+</span></span><span class="line"><span class="token">
+</span></span><span class="line"><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">func</span><span class="token"> </span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">auditorPackages</span><span class="token">(</span><span class="token">)</span><span class="token"> </span><span class="token">[</span><span class="token">]</span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">laravel</span><span class="token">.</span><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">Package</span><span class="token"> </span><span class="token">{</span><span class="token">
+</span></span><span class="line"><span class="token">    </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">return</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">nil</span><span class="token">
+</span></span><span class="line"><span class="token">}</span><span class="token">
+</span></span></code></pre>
+<p>Append <code>auditorPackages()...</code> to the application's existing <code>laravel.Options.Packages</code> before boot. After the tagged import exists, run:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">mod</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">tidy</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">mod</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">verify</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">tags</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">.</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">list</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">.</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">list</span><span class="token">
+</span></span></code></pre>
+<p>The default command list should omit Auditor commands. Check production dependencies with <code>go list -deps .</code>; do not use the <code>auditor</code> tag in production. Go can retain module requirements and checksums even when the production binary excludes Auditor.</p>
+<p>Before capture, <a href="../context/">configure explicit evidence scopes</a>. Laravel boots trusted application code; Auditor itself registers console commands and a registration-only router callback when routes are requested.</p>
+<p>For monorepo development, use a local replacement only temporarily:</p>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">mod</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">edit</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">replace=github.com/MrPunyapal/laravel-auditor/packages/go=/path/to/laravel-auditor/packages/go</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">mod</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">tidy</span><span class="token">
+</span></span></code></pre>
+<p>Remove the replacement before verifying the published version.</p>
+
+                </div>
+                <footer class="doc-meta">
+                    <a class="edit-link" href="https://github.com/mrpunyapal/laravel-auditor/edit/main/md/go/installation.md">Edit this page</a>
+                </footer>
+            </article>
+            <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../"><span>Previous</span><strong>Laravel Auditor for Go</strong></a><a class="pager-link pager-link-next" href="../context/"><span>Next</span><strong>Configuration, context and snapshots</strong></a></nav>
+        </main>
+        
+    </div>
+    <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
+    <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
+    <div class="search-overlay-panel">
+        <div class="search-overlay-input-wrap">
+            <svg class="search-overlay-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="search-overlay-input" placeholder="Search documentation..." aria-label="Search documentation" data-docsmith-search-overlay-input autocomplete="off">
+            <kbd class="search-overlay-hint">ESC</kbd>
+        </div>
+        <div class="search-overlay-results" data-docsmith-search-overlay-results></div>
+        <div class="search-overlay-empty" data-docsmith-search-overlay-empty hidden>No results found.</div>
+    </div>
+</div>
+</body>
+</html>

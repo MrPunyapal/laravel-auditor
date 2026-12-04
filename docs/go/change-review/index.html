@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agents, findings and change review | Laravel Auditor</title>
+    <meta name="description" content="Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Agents, findings and change review | Laravel Auditor">
+    <meta property="og:description" content="Install Go agent resources and combine portable observations with supplied findings.">
+    <meta property="og:url" content="https://mrpunyapal.github.io/laravel-auditor/go/change-review/">
+    <meta property="og:image" content="https://mrpunyapal.github.io/laravel-auditor/go/og/cover.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Agents, findings and change review | Laravel Auditor">
+    <meta name="twitter:description" content="Install Go agent resources and combine portable observations with supplied findings.">
+    <meta name="twitter:image" content="https://mrpunyapal.github.io/laravel-auditor/go/og/cover.png">
+    <link rel="stylesheet" href="../assets/app.css">
+    <script src="../assets/app.js" defer></script>
+    <link rel="canonical" href="https://mrpunyapal.github.io/laravel-auditor/go/change-review/">
+</head>
+<body data-docsmith-root="../">
+    <div class="shell has-right-rail">
+        <aside class="sidebar" data-docsmith-sidebar>
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <h1 class="brand">Laravel Auditor</h1>
+                    <p class="tagline">Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.</p><div class="mobile-context" aria-label="Current documentation: Laravel Go"><strong class="mobile-context-name">Laravel Go</strong></div>
+                </div>
+                <button type="button" class="mobile-menu-toggle" data-docsmith-menu-toggle aria-expanded="false" aria-controls="docsmith-sidebar-panel" aria-label="Open menu"><svg class="mobile-menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mobile-menu-bars" d="M3.75 8.25h16.5M3.75 15.75h11"></path><path class="mobile-menu-close" d="M6 6l12 12M18 6L6 18"></path></svg><span class="sr-only">Toggle menu</span></button>
+            </div>
+            <div class="sidebar-panel" id="docsmith-sidebar-panel" data-docsmith-sidebar-panel>
+                <nav class="hub-switcher" data-docsmith-hub-switcher aria-label="Docs"><select class="hub-select" data-docsmith-hub-select aria-label="Select docs"><option value="/laravel-auditor/overview/">Overview</option><option value="/laravel-auditor/php/">Laravel PHP</option><option value="/laravel-auditor/rust/">Laravel Rust</option><option value="/laravel-auditor/go/" selected>Laravel Go</option></select></nav>
+                <div class="sidebar-actions"><a class="sidebar-action-link" href="https://github.com/mrpunyapal/laravel-auditor">Repository</a><button type="button" class="theme-toggle" data-docsmith-theme-toggle>Theme</button></div>
+                <div class="search">
+                    <input type="search" placeholder="Search pages  (⌘K)" aria-label="Search pages" data-docsmith-search>
+                    <div class="search-results" data-docsmith-search-results hidden></div>
+                    <div class="search-empty" data-docsmith-empty>No pages match your search.</div>
+                </div>
+                <nav class="nav" data-docsmith-nav><a class="" href="../" data-nav-item data-title="Laravel Auditor for Go" data-search="Laravel Auditor for Go Laravel Auditor for Go Development-only Laravel Go evidence collection and agent-assisted review.">Laravel Auditor for Go</a><a class="" href="../installation/" data-nav-item data-title="Installation and production builds" data-search="Installation and production builds Installation and production builds Install the nested Go module and register it only under the auditor build tag.">Installation and production builds</a><a class="" href="../context/" data-nav-item data-title="Configuration, context and snapshots" data-search="Configuration, context and snapshots Configuration, context and snapshots Configure disclosure policies, select Go evidence and compare saved observations.">Configuration, context and snapshots</a><a class="active" href="./" data-nav-item data-title="Agents, findings and change review" data-search="Agents, findings and change review Agents, findings and change review Install Go agent resources and combine portable observations with supplied findings.">Agents, findings and change review</a><a class="" href="../validation/" data-nav-item data-title="Packaging and troubleshooting" data-search="Packaging and troubleshooting Packaging and troubleshooting Verify the Go module and diagnose setup and evidence limitations.">Packaging and troubleshooting</a></nav>
+                <a class="docsmith-badge" href="https://github.com/MrPunyapal/docsmith" target="_blank" rel="noopener noreferrer" data-docsmith-badge aria-label="Built with DocSmith"><svg class="docsmith-badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-6.716-4.35-9.428-7.052C.4 11.692-.21 8.9 1.38 6.87 2.736 5.14 5.09 4.583 6.86 5.686 8 6.41 8.86 7.55 9.6 8.7c.74-1.15 1.6-2.29 2.74-3.014 1.77-1.103 4.124-.546 5.48 1.184 1.59 2.03.98 4.822-1.192 7.078C18.716 16.65 12 21 12 21z"/></svg><span class="docsmith-badge-text">Built with</span><span class="docsmith-badge-brand">DocSmith</span></a>
+            </div>
+        </aside>
+        <button type="button" class="sidebar-backdrop" data-docsmith-sidebar-backdrop aria-label="Close menu"></button>
+        <main class="content">
+            <article>
+                <header class="doc-head">
+                    
+                    <h1>Agents, findings and change review</h1>
+                    <p class="doc-description">Install Go agent resources and combine portable observations with supplied findings.</p>
+                </header>
+                <div class="doc-body">
+                    <h2 id="review-changes-and-install-agent-resources">Review changes and install agent resources</h2>
+<p>Commands print JSON to standard output except for the installer, which prints the installed relative directory.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auditor:migration-risk [driver]</code></td>
+<td>Inspect configured Go migration source for direct schema and blueprint operations and explicit non-transactional migrations. Optional driver values are <code>sqlite</code>, <code>pgsql</code>, <code>mysql</code> and <code>mariadb</code>. Indicators need verification against the actual driver and deployment conditions.</td>
+</tr>
+<tr>
+<td><code>auditor:report FINDINGS</code></td>
+<td>Validate a complete JSON findings array or report and summarize counts by severity and domain.</td>
+</tr>
+<tr>
+<td><code>auditor:baseline FINDINGS</code></td>
+<td>Write a deterministic version 2 finding-identity baseline to standard output.</td>
+</tr>
+<tr>
+<td><code>auditor:baseline:compare BASELINE FINDINGS</code></td>
+<td>Accept version 1 and 2 baselines and report new, persistent and absent identities, as well as severity increases and reopenings. An absent finding does not establish remediation.</td>
+</tr>
+<tr>
+<td><code>auditor:review [--migration-risk FILE] BEFORE AFTER [FINDINGS [BASELINE]]</code></td>
+<td>Combine a portable comparison and explicitly supplied artifacts. Optional evidence remains null when omitted. The Go review envelope references the shared finding schema and has its own schema for portable comparisons.</td>
+</tr>
+<tr>
+<td><code>auditor:install AGENT</code></td>
+<td>Install the Go skill, methodology and workflow schemas from the module into the current project. Supported agent names are <code>codex</code>, <code>claude_code</code> and <code>copilot</code>. Repeating the same install is safe. Conflicting files cause an error.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Review supported findings against <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/resources/methodology.md">the embedded methodology</a>. The package reports structural facts and composes supplied evidence. Application-specific correctness, authorization outcomes and deployment safety require independent verification.</p>
+<h2 id="first-audit">First audit</h2>
+<pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">tags</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">.</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:install</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">codex</span><span class="token">
+</span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">tags</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">.</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:snapshot</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&gt;</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">before.json</span><span class="token">
+</span></span></code></pre>
+<p>Configure the <a href="../context/">evidence scopes</a> before capture. Ask the coding agent to use the installed Go audit skill, verify observations against source, and produce shared-schema findings. Use <code>auditor:report</code> and <code>auditor:baseline</code> on the supplied findings. The native review command combines explicit inputs; it does not run an autonomous source audit.</p>
+
+                </div>
+                <footer class="doc-meta">
+                    <a class="edit-link" href="https://github.com/mrpunyapal/laravel-auditor/edit/main/md/go/change-review.md">Edit this page</a>
+                </footer>
+            </article>
+            <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../context/"><span>Previous</span><strong>Configuration, context and snapshots</strong></a><a class="pager-link pager-link-next" href="../validation/"><span>Next</span><strong>Packaging and troubleshooting</strong></a></nav>
+        </main>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#review-changes-and-install-agent-resources" data-docsmith-toc-link="review-changes-and-install-agent-resources">Review changes and install agent resources</a><a class="toc-link toc-link-level-2" href="#first-audit" data-docsmith-toc-link="first-audit">First audit</a></nav></aside>
+    </div>
+    <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
+    <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
+    <div class="search-overlay-panel">
+        <div class="search-overlay-input-wrap">
+            <svg class="search-overlay-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="search-overlay-input" placeholder="Search documentation..." aria-label="Search documentation" data-docsmith-search-overlay-input autocomplete="off">
+            <kbd class="search-overlay-hint">ESC</kbd>
+        </div>
+        <div class="search-overlay-results" data-docsmith-search-overlay-results></div>
+        <div class="search-overlay-empty" data-docsmith-search-overlay-empty hidden>No results found.</div>
+    </div>
+</div>
+</body>
+</html>

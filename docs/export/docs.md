@@ -1,4 +1,444 @@
+# overview
+
 # Laravel Auditor
+
+> Evidence-first audit tooling for Laravel PHP, Rust and Go applications.
+
+Laravel Auditor equips existing coding agents and developers with structured evidence, audit knowledge and a repeatable review workflow. It is an early 0.x development tool, not an autonomous scanner, production monitor or automatic fixer. The agent remains responsible for application-specific reasoning and verification.
+
+<span id="why-it-exists" aria-hidden="true"></span>
+<span id="who-is-it-for" aria-hidden="true"></span>
+
+<span id="choose-your-framework" aria-hidden="true"></span>
+## Choose your Laravel implementation
+
+<span id="what-the-package-provides" aria-hidden="true"></span>
+<span id="quick-start" aria-hidden="true"></span>
+
+| Package | Published version | Framework and toolchain | Start here |
+| --- | --- | --- | --- |
+| PHP | [v0.8.0](https://packagist.org/packages/mrpunyapal/laravel-auditor) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
+| Rust | [0.1.0](https://crates.io/crates/laravel-auditor) | Laravel Rust 0.1.5; Rust 1.99+ | [Rust installation](../rust/installation.md) |
+| Go | [v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) | Laravel Go 0.1.1; Go 1.27 | [Go installation](../go/installation.md) |
+
+Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
+
+<span id="how-it-works" aria-hidden="true"></span>
+<span id="what-the-ai-agent-provides" aria-hidden="true"></span>
+## How an audit works
+
+Discover → Scope → Investigate → Verify → Report.
+
+Collect facts from the application, scope relevant domains, investigate source and evidence, verify consequences, and report only substantiated findings. Structural observations and migration indicators are not vulnerabilities by themselves. Distinguish severity from confidence and incomplete evidence from evidence of absence.
+
+<span id="what-it-does-not-do" aria-hidden="true"></span>
+## Evidence and limitations
+
+Native packages implement portable observation v1. PHP snapshots have their own contract. Compare observations from the same application, intended environment and compatible scope; cross-framework snapshots are not interchangeable.
+
+Install only for development and audit trusted application code. Application boot can execute application-defined behavior even when Auditor itself collects read-only evidence. Review artifact contents before sharing.
+
+<span id="next" aria-hidden="true"></span>
+## Explore
+
+- [Architecture and compatibility](architecture.md)
+- [Methodology and evidence contracts](methodology.md)
+- [Roadmap](roadmap.md)
+- [Contributing](contributing.md)
+- [Release preparation](releasing.md)
+
+
+---
+
+# Architecture and compatibility
+
+> Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.
+
+# Multi-language architecture
+
+PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0). Each distribution is independently versioned and verified against its release source.
+
+| Package | Framework and toolchain | Guide |
+| --- | --- | --- |
+| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
+| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
+| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go guide](../go/index.md) |
+
+Laravel 13's [official PHP support range](https://laravel.com/php/docs/13.x/releases) is PHP 8.3–8.5; the PHP 8.6 job checks package compatibility beyond supported versions.
+
+Native integrations target the official [Laravel Rust](https://github.com/laravel/rust-framework) and [Laravel Go](https://github.com/laravel/go-framework) projects, not unrelated Laravel-inspired frameworks.
+
+## Ownership and packaging
+
+- Root composer.json, src/, config/, resources/auditor/, resources/boost/, tests/ and workbench/ retain existing PHP behavior and public interfaces.
+- contracts/ owns portable observation v1, its semantics and common methodology. Existing resources/auditor/schema/ owns canonical finding/report/baseline/change-review schemas.
+- conformance/ owns 65 comparison fixtures and 7 raw-input fixtures, plus a repository-only oracle. Native implementations test against the same expected outcomes.
+- packages/rust/ and packages/go/ own native integration, commands, collectors and skills. The deterministic packages/sync-native-resources.py script copies the explicit allowlist of shared resources into each package. Check-only mode verifies exact bytes; package runtime never reads from a repository parent directory.
+- PHP git archives exclude native packages, contracts and repository-only conformance files. Composer source installs can contain the complete repository. Native archive and clean-room consumer tests verify independent distribution.
+
+No shared executable core, FFI, cross-language subprocess bridge, telemetry or mandatory cross-language runtime is introduced.
+
+## Capabilities and differences
+
+| Evidence or workflow | PHP | Rust | Go |
+| --- | --- | --- | --- |
+| Route and middleware evidence | PHP snapshots and collectors | Portable observation | Portable observation |
+| Authorization | PHP registry and policy metadata | Selected Rust source evidence | Selected Go source evidence |
+| Database shape | Optional PHP schema snapshot | Opt-in catalog | Opt-in catalog |
+| Migrations | Structural and selected PHP source review | Registered, declared and applied evidence; selected source indicators | Registered, declared and applied evidence; selected source indicators |
+| Dependencies | Composer/npm context and advisory exports | Resolved Cargo metadata | Resolved Go module build list |
+| Findings and baselines | Existing reports and v1/v2 baselines | Native JSON reports and baseline comparison | Native reports and v1/v2 baseline comparison |
+| Unified review | PHP review, provenance, Git scope and CI gate | Portable compare and separate source/risk reports | Native portable review combining supplied evidence |
+| Agent setup | Boost, standalone skills and MCP | Native Codex and Claude skills | Native Codex, Claude Code and Copilot skills |
+
+Full PHP workflow parity is not claimed. Native commands have different flags and artifact formats. Consult each native guide for exact commands, disclosure configuration and unsupported features. PHP snapshot v1 is not portable observation v1. Compare portable observations only when producer language/framework, section scope and intended application environment match; this is not cross-framework equivalence verification.
+
+## Evidence boundaries
+
+Native capture boots trusted application code. Explicitly enable audit integration only in development/test builds, using an optional application Cargo feature or a Go build tag. Default production builds exclude Auditor when the documented registration pattern is used. Optional dependencies can remain in manifests or lockfiles without being linked.
+
+Route metadata cannot establish complete effective middleware, precedence or authorization. Source inspection is limited to selected recognizable declarations and calls, never execution of migration source. Catalogs can have restricted visibility, particularly MySQL/MariaDB; unsupported or redacted data must remain partial or unavailable. Dependencies require local resolution metadata; unknown replacement identities remain partial. Collectors exclude database rows, raw credentials and source dumps. Review disclosure policies and caller-supplied findings before sharing artifacts. A comparison of incomplete evidence is not a clean audit.
+
+## Release and validation
+
+Each package has its own release version. PHP root tags remain unchanged; Rust uses namespaced Git tags and Cargo versions, and Go uses module-directory tags. The [release preparation guide](releasing.md) defines candidate versions, registry checks, tag isolation, packaging verification and the manual approval boundary.
+
+The implementation was validated through shared fixtures, the PHP compatibility matrix, native integration and database fixtures, production exclusion, privacy regressions and clean-room package installation. Review the [combined main workflows](https://github.com/MrPunyapal/laravel-auditor/actions) for the exact tested commit and toolchains. New releases require verification of their own candidate commit.
+
+
+---
+
+# Methodology and evidence contracts
+
+> Shared audit workflow, confidence, disclosure and portable evidence boundaries.
+
+## Workflow
+
+1. Discover deterministic evidence about the application and its available collectors.
+2. Scope the relevant audit domains; explicitly record unavailable or excluded evidence.
+3. Investigate source and collected facts. Trace the actual application behavior, not assumed framework defaults.
+4. Verify suspected consequences using independent evidence where possible.
+5. Report structured findings with evidence, severity, confidence and a recommendation.
+
+## Severity and confidence
+
+Severity expresses the consequence of a finding; confidence expresses how strongly available evidence supports it. Do not inflate severity to compensate for uncertainty. A structural change, migration signal or missing observation is not sufficient to establish an exploitable defect.
+
+## Artifact contracts
+
+The repository owns canonical [portable observation contracts](https://github.com/MrPunyapal/laravel-auditor/tree/main/contracts) and [finding/report/baseline schemas](https://github.com/MrPunyapal/laravel-auditor/tree/main/resources/auditor/schema). PHP snapshots and PHP change-review artifacts are separate from native portable observation v1. Native review envelopes also differ; see [PHP findings](../php/findings.md), [Rust review](../rust/change-review.md), and [Go review](../go/change-review.md).
+
+Portable comparisons require matching producer language/framework, scope and observed sections. Use the same application and intended environment. Partial, failed, unsupported and not-requested sections cannot establish absence of changes. A comparison is not a clean audit, and an absent finding ID is not proof of remediation.
+
+## Privacy and disclosure
+
+Audit only trusted development applications. Boot may execute application code. Prefer read-only accounts or disposable fixtures where supported. Do not export credentials, application rows, raw source or raw driver errors. Application-controlled identifiers, route literals, dependency identities and caller-supplied findings can still be sensitive. Review artifacts and configured disclosure policies before sharing them.
+
+See [architecture and compatibility](architecture.md) for ownership and implementation-specific evidence boundaries.
+
+
+---
+
+# Future scope
+
+> Features that may influence architecture but are not part of V1.
+
+For the prioritized development plan and proposed release milestones, see the [development roadmap](roadmap.md). The ideas below may influence later versions; they are not commitments.
+
+## Legacy and standalone support
+
+- **F1: Legacy runner** — Audit older Laravel applications without forcing PHP or Laravel upgrades.
+- **F2: Standalone CLI** — A package-runner style command for projects whose runtime is too old for the current package.
+
+## Agent and runtime improvements
+
+- **F8: Runtime verification** — Safe, opt-in checks that turn likely findings into confirmed ones by observing actual behavior.
+
+## Remediation
+
+- **F3: Auto-fix / remediation** — Turn a verified finding into a proposed fix, tests, and a patch. Any implementation must require explicit user approval and stay read-only by default.
+
+## CI and baselines
+
+- **F4: CI policies** — Ignored findings and trend tracking. Status-aware baselines support opt-in severity increase and reopen checks.
+
+## Audit depth
+
+- **F5: More domains** — Deployment, observability, API design domains — only when they stay evidence-first.
+- **F6: Deeper ecosystem packs** — Tailwind, Passport, PHPUnit-specific packs — only when they stay evidence-first.
+
+## Reporting
+
+- **F7: Richer reporting** — HTML output, PR comments, TUI, IDE integration. SARIF and GitHub Actions annotations are already available.
+
+## Broader scope
+
+- **F9: Organization policy packs** — Multi-tenant or organization-level rule configuration.
+- **F10: Agent profiler** — Understand which agents produce the best findings.
+- **F11: Other-framework auditors** — Separate products for non-Laravel frameworks.
+
+## Constraints that survive
+
+These principles apply regardless of which features ship:
+
+- Agent-agnostic core
+- Boost optional
+- Evidence over guesses
+- Read-only by default
+- Few high-quality rules
+- Never claim more certainty than the evidence supports
+
+
+---
+
+# Contributing
+
+> How to work on Laravel Auditor locally, including documentation.
+
+Thank you for considering contributing to Laravel Auditor. Please also read [CONTRIBUTING.md](https://github.com/mrpunyapal/laravel-auditor/blob/main/.github/CONTRIBUTING.md).
+
+## Local setup
+
+```bash
+composer install
+composer build
+```
+
+The `build` command sets up the workbench with a SQLite database and runs migrations.
+
+## Run the full validation suite
+
+```bash
+composer test
+```
+
+This runs PHPStan, Pint, type coverage, and Pest in sequence.
+
+## Individual checks
+
+```bash
+composer lint          # Fix code style with Pint
+composer lint:check    # Check code style without modifying
+composer analyse       # Static analysis with PHPStan
+composer test:unit     # Run Pest tests in parallel
+composer test:types    # Type coverage (must be 100%)
+```
+
+## Documentation
+
+Markdown source lives in `md/overview/`, `md/php/`, `md/rust/` and `md/go/`. Each is an independent Docsmith hub entry. The static site is generated into `docs/` with [Docsmith](https://github.com/MrPunyapal/docsmith).
+
+```bash
+composer docs:build
+```
+
+**Do not edit `docs/` directly.** Edit the Markdown source in `md/` and rebuild.
+
+### Adding a page
+
+1. Create `md/<hub>/your-page.md` with frontmatter:
+   ```yaml
+   ---
+   title: Your Page
+   description: What this page covers.
+   og_title: Social title for the page
+   og_description: Social description for the page
+   order: 11
+   slug: your-page
+   ---
+   ```
+2. Run `composer docs:build`.
+3. Keep the slug identical to the Markdown filename (flat pages only in the current hub finalizer). The page appears in the navigation based on its `order` value.
+
+### Open Graph images
+
+One Open Graph cover image is generated for each hub; page-specific title and description metadata remain available. They need Node.js, Playwright, and capturist installed once:
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+Set `DOCS_CAPTURE_OG=0` to skip capture (for example, in environments without Node.js).
+
+Page-specific social titles and descriptions use `og_title` and `og_description` frontmatter. A capture-disabled build omits generated image metadata for missing PNG files.
+
+### Docsmith
+
+If Docsmith is missing a feature this package needs, contribute it upstream in [mrpunyapal/docsmith](https://github.com/MrPunyapal/docsmith) rather than forking the builder.
+
+## Shared multi-language foundation
+
+See [multi-language architecture](architecture.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are independently published.
+
+
+---
+
+# Development roadmap
+
+> Planned milestones for evidence-based Laravel change review, verification, and security intelligence.
+
+# Development roadmap
+
+Last reviewed: 2026-12-04. Latest published PHP release: [v0.8.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.8.0).
+
+Our goal is to help developers answer: **What changed in my Laravel application, what could break, and what evidence supports that conclusion?**
+
+The milestones below are proposals, not release commitments or delivery dates. Version numbers may change based on compatibility, feedback, and implementation evidence. Existing coding agents remain responsible for application-code reasoning; Auditor provides deterministic evidence and a repeatable review workflow.
+
+## Already shipped
+
+- [x] v0.3.0: Composer advisory exports, optional lockfile and production-only auditing, npm audit context, and additional evidence-first security rules.
+- [x] v0.4.0: Route and authorization snapshots, optional schema snapshots, structural comparisons, and GitHub Actions annotations.
+- [x] v0.5.0: Migration risk indicators, opt-in migration source review, conditional database-driver guidance, and historical findings baselines.
+- [x] v0.6.0: Read-only `auditor:review` combining saved snapshots, optional schema risks, and supplied findings/baselines in JSON. Verified PHP 8.6 compatibility with Laravel 13.
+
+Current commands and limitations are documented in [Change review](../php/change-review.md), [Findings and reports](../php/findings.md), [Context snapshots](../php/snapshots.md), and [Migration risk indicators](../php/migration-risk.md).
+
+## v0.7.0 — Practical pull request change review
+
+These features were released in PHP v0.7.0.
+
+- [x] **Regression-aware baselines.** Version 2 records lifecycle status. Opt in to CI checks for increases in severity and reopened findings, in addition to new findings. Existing baselines and the default policy remain supported.
+- [x] **Human-readable reports.** Change review supports Markdown and terminal text alongside its versioned JSON report.
+- [x] **Snapshot provenance.** Opt-in Git, route cache, and runtime metadata helps compare the conditions under which snapshots were captured. The metadata is unsigned.
+- [x] **Unified migration review.** Explicitly select registered migration source and request database guidance when both snapshots include schema evidence.
+- [x] **Git-aware artifact review.** Associate explicitly supplied clean snapshots with the local merge base and HEAD. Changed paths are reported separately from complete findings.
+- [x] **GitHub Actions example.** Consume trusted artifacts and run separate structural review and findings policy steps. Annotations are optional.
+
+See the [change review guide](../php/change-review.md) for how to capture evidence, review differences, and configure the CI gate.
+
+## Multi-language milestone — released
+
+- [x] Shared portable observation v1, methodology and 72 conformance fixtures.
+- [x] Native Go and Rust integrations, development-only registration and production exclusion.
+- [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
+- [x] Final release readiness and PHP, Rust and Go publications.
+
+PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.1.0 and Go v0.1.0 are independently released. See [architecture](architecture.md) and [release preparation](releasing.md).
+
+## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
+
+Extend the existing review contract incrementally rather than introduce unrelated scanners.
+
+- [ ] Configuration compatibility changes using allowlisted, non-secret metadata; no environment values or credentials.
+- [ ] Dependency changes using committed lockfile data, including direct/transitive version changes and available advisory context; do not confuse outdated versions with vulnerabilities.
+- [ ] Queue, event/listener, and scheduler metadata comparisons, with explicit limits for dynamic registration and runtime behavior.
+- [ ] Authorization regression evidence beyond route metadata where it is safe and reproducible; distinguish changed policies/middleware from a demonstrated authorization bypass.
+- [ ] Regression fixtures for supported Laravel patterns and database drivers, with coverage boundaries documented.
+
+Exit criteria: new sections are optional, deterministic, versioned where necessary, and distinguish unavailable or unsupported data from unchanged data.
+
+## Subsequent milestone — Optional security intelligence (version to be decided)
+
+Build on existing Composer auditing instead of duplicating Composer or npm scanners.
+
+- [ ] Evaluate advisory enrichment using GitHub Security Advisories and OSV; match and deduplicate CVE, GHSA, and ecosystem advisory identifiers.
+- [ ] Enrich applicable findings with CISA Known Exploited Vulnerabilities (KEV) and FIRST EPSS metadata. Keep exploitation probability and known exploitation separate from severity and application-specific exploitability.
+- [ ] Verify affected and patched version ranges, including transitive dependencies; offer actionable upgrade guidance without installing or updating packages.
+- [ ] Explore Laravel-specific applicability checks grounded in actual code and configuration.
+
+Before implementing any external provider, verify current terms, licensing/attribution, API limits, freshness, caching, timeout/failure behavior, and privacy implications. Network access must be explicit for new integrations, optional, and free of required paid services. Unavailable or stale intelligence must not imply a clean audit.
+
+## Proposed v1.0.0 — Mature verification workflow
+
+Treat 1.0 as a quality and compatibility milestone, not a feature-count target.
+
+- [ ] Stabilize and document public command, config, MCP, finding, snapshot, baseline, and review contracts with a migration policy.
+- [ ] Provide controlled, opt-in runtime verification in isolated test environments; no production mutations, no automatic execution of untrusted code, and no claims beyond observed behavior.
+- [ ] Evaluate representative Laravel applications using reproducible fixtures and independent expected outcomes; measure false positives, missed findings, coverage, and limitations without inventing benchmarks.
+- [ ] Validate Laravel Boost and standalone agent integrations, supported PHP/Laravel combinations, and database-driver behavior.
+- [ ] Publish practical end-to-end examples and contributor guidance.
+
+Automatic remediation remains a separate, approval-based future investigation, not a prerequisite for 1.0. See [Future scope](future.md) for other deferred ideas.
+
+## Engineering principles
+
+- Evidence over guesses; severity and confidence are distinct.
+- Read-only auditing by default. Report structural observations as observations, not confirmed vulnerabilities or deployment guarantees.
+- Agent-agnostic, with optional Laravel Boost integration. Deterministic review features should not require an AI service.
+- Free and open-source core; no mandatory paid APIs, hosted service, or telemetry.
+- Prefer existing abstractions, small atomic PRs, explicit unknown states, and backward-compatible additions.
+- Never execute untrusted migration source or silently run historical application revisions.
+- Every feature needs focused regression tests, updated source documentation, and passing applicable CI checks (PHPStan, Pint, Pest, type coverage, supported PHP/Laravel/OS combinations). Rebuild generated documentation via the existing workflow.
+- Reassess the roadmap after each milestone using real developer feedback and verified evidence.
+
+
+---
+
+# Release preparation
+
+> Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.
+
+# Release preparation
+
+This guide is a maintainer runbook for independent package releases. Published versions are recorded below; future publications still require explicit maintainer authorization.
+
+| Distribution | Published version | Tag | Notes |
+| --- | --- | --- | --- |
+| Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
+| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0 |
+| Go modules | v0.1.0 | packages/go/v0.1.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) |
+
+Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
+
+## Required preflight
+
+1. Fetch main and confirm the exact candidate SHA and clean working tree. Review all release-readiness changes. Verify that none of the intended tags already exist remotely. Do not replace any published tag.
+2. Require successful PHP, Go, Rust and conformance workflows for the candidate, including database integration, package archives, clean-room consumers and default production build exclusion. Verify documentation build and deployment on the merged tree.
+3. Verify the shared copies with python3 packages/sync-native-resources.py --check. Review package contents for embedded resources, license and changelog, and confirm no repository-parent dependencies or secret/test credentials in distributions.
+4. Run the non-publishing release preflight workflow. A registry lookup that fails, is blocked or has ambiguous results does not establish name availability. An unoccupied name is not a reservation; confirm it again immediately before publication. If the name exists, verify actual account ownership/permissions on crates.io and version availability before proceeding. The preflight fails if the proposed crate version already exists, including yanked versions. A successful lookup does not prove ownership.
+5. Confirm that the candidate Rust version matches Cargo.toml, and that Go module identity matches go.mod. Test the intended versioned Go module in a disposable local clone using a temporary local tag, not a pushed tag. Existing clean-room CI demonstrates archive behavior, not public proxy/index propagation.
+6. Review each independent changelog and exact release notes. Keep unpublished status visible until the corresponding registry version is verified.
+
+## Revalidate packages without publishing
+
+From a trusted checkout with the required toolchains and cached or approved dependencies, run the repository's existing PHP test and docs commands, native tests and package verification:
+
+~~~sh
+composer test
+composer run docs:build
+python3 packages/sync-native-resources.py --check
+git archive HEAD | tar -tf -
+cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
+~~~
+
+Run Go commands from packages/go:
+
+~~~sh
+go mod tidy -diff
+go mod verify
+go test ./...
+go vet ./...
+go test -race ./...
+~~~
+
+The Go workflow exercises a versioned nested module archive in a clean consumer, and the Rust workflow exercises the extracted crate. Follow package READMEs for disposable server database fixtures. Never run these integration tests against production data. The PHP conformance workflow inspects the root git archive. Composer source installs contain the complete repository; separately verify a real registry dist install after publication. No command above publishes a package.
+
+## Release isolation and approval
+
+The PHP changelog updater handles conventional root v-tags only and ignores namespaced native tags. Do not change that routing to make native tags fit the PHP updater. Keep native changelogs in their package directories; prepare a versioned entry before the authorized native release. Use package-specific release notes, not global auto-generated notes across unrelated tags. Keep native GitHub releases from replacing the PHP latest-release designation unless deliberately changing that convention.
+
+Once explicitly authorized, tag only the exact reviewed commit, using the relevant package tag convention. Verify crate-name ownership or availability immediately before any Cargo upload; never publish to an unrelated registry. Publication is manual, with maintainer-controlled credentials and no publishing workflow or automatic credentials. Rust's manifest restricts publication to crates.io. A package tag is itself a public release for Go consumers, even without a GitHub Release, so it requires authorization.
+
+For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.
+
+After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. The release-readiness PR contains no publishing workflow; all three distributions were published manually from the approved commit.
+
+## Package-specific release notes
+
+- PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.
+- Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.
+- Go: prepare notes from packages/go/CHANGELOG.md and its package guide.
+
+Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
+
+---
+
+# php
+
+# Laravel Auditor for PHP
 
 > Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
 
@@ -6,17 +446,9 @@ Laravel Auditor gives an existing AI coding agent the specialized knowledge, str
 
 It is an **early 0.x development tool**. It is **not** an autonomous scanner, a generic code-review prompt, or a replacement for Laravel Boost. You install it, open Claude / Codex / Cursor / Boost (or another agent), and ask it to audit. The agent remains the reasoning engine. Finding quality depends on that agent following the skill. Laravel Auditor provides the workflow, rules, finding schema, and read-only Laravel context tools.
 
-PHP package requirements: **PHP 8.3+** and **Laravel 12 or 13**. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
+PHP package requirements: **PHP 8.3+** and **Laravel 12 or 13**. See [tested combinations](../overview/architecture.md); Laravel 13 is tested with PHP 8.4–8.6, including PHP 8.6 compatibility testing beyond Laravel's published support ceiling. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
 
-## Choose your framework
-
-| Package | Status and setup |
-| --- | --- |
-| PHP | Released; [Composer installation](installation.md) for Laravel 12/13 |
-| Rust | Implemented on main, unreleased; [native Rust setup](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Implemented on main, unreleased; [native Go setup](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
-
-All three share evidence-first methodology. Native packages implement portable observation v1 and have independent distributions. See [multi-language architecture](multi-language.md) for evidence boundaries and capabilities. The following sections and existing PHP guides describe the Composer package unless stated otherwise.
+This guide describes the published PHP v0.8.0 Composer package only. See the [product overview](../overview/index.md) for Rust and Go.
 
 ## Why it exists
 
@@ -114,7 +546,7 @@ The agent follows the skill workflow, uses the context tools to gather facts, ap
 
 > Install Laravel Auditor in a Laravel application with or without Laravel Boost.
 
-This guide covers PHP. For official Laravel Rust or Go, use the [Rust guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) or [Go guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go). Rust and Go are published as independent packages and use their own registry installation and development-only integration; they are not installed through Composer or registered through Boost. See [multi-language architecture](multi-language.md).
+This guide covers PHP. For official Laravel Rust or Go, use the [Rust guide](../rust/installation.md) or [Go guide](../go/installation.md). Rust and Go are published as independent packages and use their own registry installation and development-only integration; they are not installed through Composer or registered through Boost. See [multi-language architecture](../overview/architecture.md).
 
 Laravel Auditor is an **early 0.x** development dependency. It is an engineering tool used during auditing, not a runtime requirement and not a scanner that runs on its own.
 
@@ -122,7 +554,7 @@ Laravel Auditor is an **early 0.x** development dependency. It is an engineering
 composer require --dev mrpunyapal/laravel-auditor
 ```
 
-Requirements: PHP 8.3+ and Laravel 12 or 13. After install, open your AI agent and ask it to use the `laravel-audit` skill. The agent does the reasoning; this package supplies the workflow and context.
+Requirements: PHP 8.3+ and Laravel 12 or 13. The tested matrix is PHP 8.3–8.5 with Laravel 12, and PHP 8.4–8.6 with Laravel 13; PHP 8.6 is compatibility testing beyond Laravel's published PHP 8.5 ceiling. After install, open your AI agent and ask it to use the `laravel-audit` skill. The agent does the reasoning; this package supplies the workflow and context.
 
 ## Decide your integration path
 
@@ -1176,58 +1608,6 @@ The full workflow and worker brief are defined in the `laravel-audit-dsa` skill 
 
 ---
 
-# Future scope
-
-> Features that may influence architecture but are not part of V1.
-
-For the prioritized development plan and proposed release milestones, see the [development roadmap](roadmap.md). The ideas below may influence later versions; they are not commitments.
-
-## Legacy and standalone support
-
-- **F1: Legacy runner** — Audit older Laravel applications without forcing PHP or Laravel upgrades.
-- **F2: Standalone CLI** — A package-runner style command for projects whose runtime is too old for the current package.
-
-## Agent and runtime improvements
-
-- **F8: Runtime verification** — Safe, opt-in checks that turn likely findings into confirmed ones by observing actual behavior.
-
-## Remediation
-
-- **F3: Auto-fix / remediation** — Turn a verified finding into a proposed fix, tests, and a patch. Any implementation must require explicit user approval and stay read-only by default.
-
-## CI and baselines
-
-- **F4: CI policies** — Ignored findings and trend tracking. Status-aware baselines support opt-in severity increase and reopen checks.
-
-## Audit depth
-
-- **F5: More domains** — Deployment, observability, API design domains — only when they stay evidence-first.
-- **F6: Deeper ecosystem packs** — Tailwind, Passport, PHPUnit-specific packs — only when they stay evidence-first.
-
-## Reporting
-
-- **F7: Richer reporting** — HTML output, PR comments, TUI, IDE integration. SARIF and GitHub Actions annotations are already available.
-
-## Broader scope
-
-- **F9: Organization policy packs** — Multi-tenant or organization-level rule configuration.
-- **F10: Agent profiler** — Understand which agents produce the best findings.
-- **F11: Other-framework auditors** — Separate products for non-Laravel frameworks.
-
-## Constraints that survive
-
-These principles apply regardless of which features ship:
-
-- Agent-agnostic core
-- Boost optional
-- Evidence over guesses
-- Read-only by default
-- Few high-quality rules
-- Never claim more certainty than the evidence supports
-
-
----
-
 # Context snapshots
 
 > Capture and compare reproducible Laravel route, authorization and optional database schema state.
@@ -1284,90 +1664,7 @@ Comparisons reject known route-cache mismatches and report version differences o
 
 ## Migration risk indicators
 
-Run `php artisan auditor:migration-risk before.json after.json` to review potential schema-change risks when both snapshots include `--schema`. See [Migration risk indicators](/migration-risk) for coverage and limitations. This does not execute or analyze migration PHP and does not determine deployment safety.
-
-
----
-
-# Contributing
-
-> How to work on Laravel Auditor locally, including documentation.
-
-Thank you for considering contributing to Laravel Auditor. Please also read [CONTRIBUTING.md](https://github.com/mrpunyapal/laravel-auditor/blob/main/.github/CONTRIBUTING.md).
-
-## Local setup
-
-```bash
-composer install
-composer build
-```
-
-The `build` command sets up the workbench with a SQLite database and runs migrations.
-
-## Run the full validation suite
-
-```bash
-composer test
-```
-
-This runs PHPStan, Pint, type coverage, and Pest in sequence.
-
-## Individual checks
-
-```bash
-composer lint          # Fix code style with Pint
-composer lint:check    # Check code style without modifying
-composer analyse       # Static analysis with PHPStan
-composer test:unit     # Run Pest tests in parallel
-composer test:types    # Type coverage (must be 100%)
-```
-
-## Documentation
-
-Markdown source lives in `md/`. The static site is generated into `docs/` with [Docsmith](https://github.com/MrPunyapal/docsmith).
-
-```bash
-composer docs:build
-```
-
-**Do not edit `docs/` directly.** Edit the Markdown source in `md/` and rebuild.
-
-### Adding a page
-
-1. Create `md/your-page.md` with frontmatter:
-   ```yaml
-   ---
-   title: Your Page
-   description: What this page covers.
-   og_title: Social title for the page
-   og_description: Social description for the page
-   order: 11
-   slug: your-page
-   ---
-   ```
-2. Run `composer docs:build`.
-3. The page appears in the navigation based on its `order` value.
-
-### Open Graph images
-
-OG images are generated as a single site cover. They need Node.js, Playwright, and capturist installed once:
-
-```bash
-npm install
-npx playwright install chromium
-```
-
-Set `DOCS_CAPTURE_OG=0` to skip capture (for example, in environments without Node.js).
-
-Page-specific social titles and descriptions use `og_title` and `og_description` frontmatter. The `og_image` frontmatter key overrides the generated card image.
-
-### Docsmith
-
-If Docsmith is missing a feature this package needs, contribute it upstream in [mrpunyapal/docsmith](https://github.com/MrPunyapal/docsmith) rather than forking the builder.
-
-## Shared multi-language foundation
-
-See [multi-language architecture](multi-language.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP remains the only released package.
+Run `php artisan auditor:migration-risk before.json after.json` to review potential schema-change risks when both snapshots include `--schema`. See [Migration risk indicators](migration-risk.md) for coverage and limitations. This does not execute or analyze migration PHP and does not determine deployment safety.
 
 
 ---
@@ -1584,224 +1881,375 @@ The command validates the recorded clean revisions against a unique local merge 
 
 Copy the [manual change-review workflow](https://github.com/mrpunyapal/laravel-auditor/blob/main/resources/auditor/examples/change-review.yml) into your application's `.github/workflows/` directory. Use a package version that includes Git-aware review and status-aware baselines. Follow the trusted capture and privacy requirements in [GitHub Actions annotations](github-annotations.md).
 
-
 ---
 
-# Development roadmap
+# rust
 
-> Planned milestones for evidence-based Laravel change review, verification, and security intelligence.
+# Laravel Auditor for Rust
 
-# Development roadmap
+> Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Last reviewed: 2026-12-04. Latest published PHP release: [v0.8.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.8.0).
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crates.io package `laravel-auditor` v0.1.0 targets Laravel Rust 0.1.5 and Rust 1.99 or later. The provider registers console commands only.
 
-Our goal is to help developers answer: **What changed in my Laravel application, what could break, and what evidence supports that conclusion?**
+## Start here
 
-The milestones below are proposals, not release commitments or delivery dates. Version numbers may change based on compatibility, feedback, and implementation evidence. Existing coding agents remain responsible for application-code reasoning; Auditor provides deterministic evidence and a repeatable review workflow.
+- [Installation and production exclusion](installation.md)
+- [Configuration, context and snapshots](context.md)
+- [Agent setup, findings and change review](change-review.md)
+- [Packaging and troubleshooting](validation.md)
 
-## Already shipped
-
-- [x] v0.3.0: Composer advisory exports, optional lockfile and production-only auditing, npm audit context, and additional evidence-first security rules.
-- [x] v0.4.0: Route and authorization snapshots, optional schema snapshots, structural comparisons, and GitHub Actions annotations.
-- [x] v0.5.0: Migration risk indicators, opt-in migration source review, conditional database-driver guidance, and historical findings baselines.
-- [x] v0.6.0: Read-only `auditor:review` combining saved snapshots, optional schema risks, and supplied findings/baselines in JSON. Verified PHP 8.6 compatibility with Laravel 13.
-
-Current commands and limitations are documented in [Change review](change-review.md), [Findings and reports](findings.md), [Context snapshots](snapshots.md), and [Migration risk indicators](migration-risk.md).
-
-## v0.7.0 — Practical pull request change review
-
-These features were released in PHP v0.7.0.
-
-- [x] **Regression-aware baselines.** Version 2 records lifecycle status. Opt in to CI checks for increases in severity and reopened findings, in addition to new findings. Existing baselines and the default policy remain supported.
-- [x] **Human-readable reports.** Change review supports Markdown and terminal text alongside its versioned JSON report.
-- [x] **Snapshot provenance.** Opt-in Git, route cache, and runtime metadata helps compare the conditions under which snapshots were captured. The metadata is unsigned.
-- [x] **Unified migration review.** Explicitly select registered migration source and request database guidance when both snapshots include schema evidence.
-- [x] **Git-aware artifact review.** Associate explicitly supplied clean snapshots with the local merge base and HEAD. Changed paths are reported separately from complete findings.
-- [x] **GitHub Actions example.** Consume trusted artifacts and run separate structural review and findings policy steps. Annotations are optional.
-
-See the [change review guide](change-review.md) for how to capture evidence, review differences, and configure the CI gate.
-
-## Multi-language milestone — released
-
-- [x] Shared portable observation v1, methodology and 72 conformance fixtures.
-- [x] Native Go and Rust integrations, development-only registration and production exclusion.
-- [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
-- [x] Final release readiness and PHP, Rust and Go publications.
-
-PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.1.0 and Go v0.1.0 are independently released. See [architecture](multi-language.md) and [release preparation](releasing.md).
-
-## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
-
-Extend the existing review contract incrementally rather than introduce unrelated scanners.
-
-- [ ] Configuration compatibility changes using allowlisted, non-secret metadata; no environment values or credentials.
-- [ ] Dependency changes using committed lockfile data, including direct/transitive version changes and available advisory context; do not confuse outdated versions with vulnerabilities.
-- [ ] Queue, event/listener, and scheduler metadata comparisons, with explicit limits for dynamic registration and runtime behavior.
-- [ ] Authorization regression evidence beyond route metadata where it is safe and reproducible; distinguish changed policies/middleware from a demonstrated authorization bypass.
-- [ ] Regression fixtures for supported Laravel patterns and database drivers, with coverage boundaries documented.
-
-Exit criteria: new sections are optional, deterministic, versioned where necessary, and distinguish unavailable or unsupported data from unchanged data.
-
-## Subsequent milestone — Optional security intelligence (version to be decided)
-
-Build on existing Composer auditing instead of duplicating Composer or npm scanners.
-
-- [ ] Evaluate advisory enrichment using GitHub Security Advisories and OSV; match and deduplicate CVE, GHSA, and ecosystem advisory identifiers.
-- [ ] Enrich applicable findings with CISA Known Exploited Vulnerabilities (KEV) and FIRST EPSS metadata. Keep exploitation probability and known exploitation separate from severity and application-specific exploitability.
-- [ ] Verify affected and patched version ranges, including transitive dependencies; offer actionable upgrade guidance without installing or updating packages.
-- [ ] Explore Laravel-specific applicability checks grounded in actual code and configuration.
-
-Before implementing any external provider, verify current terms, licensing/attribution, API limits, freshness, caching, timeout/failure behavior, and privacy implications. Network access must be explicit for new integrations, optional, and free of required paid services. Unavailable or stale intelligence must not imply a clean audit.
-
-## Proposed v1.0.0 — Mature verification workflow
-
-Treat 1.0 as a quality and compatibility milestone, not a feature-count target.
-
-- [ ] Stabilize and document public command, config, MCP, finding, snapshot, baseline, and review contracts with a migration policy.
-- [ ] Provide controlled, opt-in runtime verification in isolated test environments; no production mutations, no automatic execution of untrusted code, and no claims beyond observed behavior.
-- [ ] Evaluate representative Laravel applications using reproducible fixtures and independent expected outcomes; measure false positives, missed findings, coverage, and limitations without inventing benchmarks.
-- [ ] Validate Laravel Boost and standalone agent integrations, supported PHP/Laravel combinations, and database-driver behavior.
-- [ ] Publish practical end-to-end examples and contributor guidance.
-
-Automatic remediation remains a separate, approval-based future investigation, not a prerequisite for 1.0. See [Future scope](future.md) for other deferred ideas.
-
-## Engineering principles
-
-- Evidence over guesses; severity and confidence are distinct.
-- Read-only auditing by default. Report structural observations as observations, not confirmed vulnerabilities or deployment guarantees.
-- Agent-agnostic, with optional Laravel Boost integration. Deterministic review features should not require an AI service.
-- Free and open-source core; no mandatory paid APIs, hosted service, or telemetry.
-- Prefer existing abstractions, small atomic PRs, explicit unknown states, and backward-compatible additions.
-- Never execute untrusted migration source or silently run historical application revisions.
-- Every feature needs focused regression tests, updated source documentation, and passing applicable CI checks (PHPStan, Pint, Pest, type coverage, supported PHP/Laravel/OS combinations). Rebuild generated documentation via the existing workflow.
-- Reassess the roadmap after each milestone using real developer feedback and verified evidence.
+See [shared methodology](../overview/methodology.md) for evidence boundaries. PHP-specific integrations are not native features.
 
 
 ---
 
-# Multi-language architecture
+# Installation and production builds
 
-> Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.
+> Install the published crate and register it only in development builds.
 
-# Multi-language architecture
+## Install with Cargo
 
-PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0). Each distribution is independently versioned and verified against its release source.
+Add the published crate as an optional application dependency. This example uses SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
 
-| Package | Framework and toolchain | Guide |
-| --- | --- | --- |
-| PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](installation.md) |
-| Rust | Official Laravel Rust 0.1.5; Rust 1.99+ (1.99.0 and 1.100.1 tested) | [crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+```toml
+[dependencies]
+laravel-auditor = { version = "=0.1.0", optional = true, features = ["database-sqlite"] }
 
-Laravel's published Laravel 13 support range currently ends at PHP 8.5; the PHP 8.6 job checks package compatibility beyond that range.
+[features]
+auditor = ["dep:laravel-auditor"]
+```
 
-Native integrations target the official [Laravel Rust](https://github.com/laravel/rust-framework) and [Laravel Go](https://github.com/laravel/go-framework) projects, not unrelated Laravel-inspired frameworks.
+For development from a local checkout, replace the registry version with a path dependency:
 
-## Ownership and packaging
+```toml
+laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
+```
 
-- Root composer.json, src/, config/, resources/auditor/, resources/boost/, tests/ and workbench/ retain existing PHP behavior and public interfaces.
-- contracts/ owns portable observation v1, its semantics and common methodology. Existing resources/auditor/schema/ owns canonical finding/report/baseline/change-review schemas.
-- conformance/ owns 65 comparison fixtures and 7 raw-input fixtures, plus a repository-only oracle. Native implementations test against the same expected outcomes.
-- packages/rust/ and packages/go/ own native integration, commands, collectors and skills. The deterministic packages/sync-native-resources.py script copies the explicit allowlist of shared resources into each package. Check-only mode verifies exact bytes; package runtime never reads from a repository parent directory.
-- PHP git archives exclude native packages, contracts and repository-only conformance files. Composer source installs can contain the complete repository. Native archive and clean-room consumer tests verify independent distribution.
+Keep the application feature shown above so production builds can exclude Auditor.
 
-No shared executable core, FFI, cross-language subprocess bridge, telemetry or mandatory cross-language runtime is introduced.
+In the official application's `src/app.rs`, register the provider on its existing builder.
 
-## Capabilities and differences
+```rust
+let builder = laravel::Application::configure();
+#[cfg(feature = "auditor")]
+let builder = builder.with_providers(|providers| {
+    providers.add(laravel_auditor::AuditorServiceProvider);
+});
+// Continue the application's existing builder chain with `builder`.
+```
 
-| Evidence or workflow | PHP | Rust | Go |
-| --- | --- | --- | --- |
-| Route and middleware evidence | PHP snapshots and collectors | Portable observation | Portable observation |
-| Authorization | PHP registry and policy metadata | Selected Rust source evidence | Selected Go source evidence |
-| Database shape | Optional PHP schema snapshot | Opt-in catalog | Opt-in catalog |
-| Migrations | Structural and selected PHP source review | Registered, declared and applied evidence; selected source indicators | Registered, declared and applied evidence; selected source indicators |
-| Dependencies | Composer/npm context and advisory exports | Resolved Cargo metadata | Resolved Go module build list |
-| Findings and baselines | Existing reports and v1/v2 baselines | Native JSON reports and baseline comparison | Native reports and v1/v2 baseline comparison |
-| Unified review | PHP review, provenance, Git scope and CI gate | Portable compare and separate source/risk reports | Native portable review combining supplied evidence |
-| Agent setup | Boost, standalone skills and MCP | Native Codex and Claude skills | Native Codex, Claude Code and Copilot skills |
+Keep the application feature out of default and production build configurations. A dependency in `Cargo.lock` can be inactive. Check the resolved production tree with `cargo tree --edges normal,build` and check the application's `list` output with its production build flags. `--all-features` includes Auditor when the application declares it. A portable-only library consumer can use `default-features = false` without Laravel.
 
-Full PHP workflow parity is not claimed. Native commands have different flags and artifact formats. Consult each native guide for exact commands, disclosure configuration and unsupported features. PHP snapshot v1 is not portable observation v1. Compare portable observations only when producer language/framework, section scope and intended application environment match; this is not cross-framework equivalence verification.
-
-## Evidence boundaries
-
-Native capture boots trusted application code. Explicitly enable audit integration only in development/test builds, using an optional application Cargo feature or a Go build tag. Default production builds exclude Auditor when the documented registration pattern is used. Optional dependencies can remain in manifests or lockfiles without being linked.
-
-Route metadata cannot establish complete effective middleware, precedence or authorization. Source inspection is limited to selected recognizable declarations and calls, never execution of migration source. Catalogs can have restricted visibility, particularly MySQL/MariaDB; unsupported or redacted data must remain partial or unavailable. Dependencies require local resolution metadata; unknown replacement identities remain partial. Collectors exclude database rows, raw credentials and source dumps. Review disclosure policies and caller-supplied findings before sharing artifacts. A comparison of incomplete evidence is not a clean audit.
-
-## Release and validation
-
-Each package has its own release version. PHP root tags remain unchanged; Rust uses namespaced Git tags and Cargo versions, and Go uses module-directory tags. The [release preparation guide](releasing.md) defines candidate versions, registry checks, tag isolation, packaging verification and the manual approval boundary.
-
-The implementation was validated through shared fixtures, the PHP compatibility matrix, native integration and database fixtures, production exclusion, privacy regressions and clean-room package installation. Review the [combined main workflows](https://github.com/MrPunyapal/laravel-auditor/actions) for the exact tested commit and toolchains. New releases require verification of their own candidate commit.
+After registration, verify commands with `cargo run --quiet --features auditor -- list`, then [capture a first observation](context.md).
 
 
 ---
 
-# Release preparation
+# Configuration, context and snapshots
 
-> Verify and independently publish Laravel Auditor packages after explicit maintainer authorization.
+> Select Rust evidence scopes and compare saved portable observations.
 
-# Release preparation
+## Capture and compare
 
-This guide is a maintainer runbook for independent package releases. Published versions are recorded below; future publications still require explicit maintainer authorization.
+```sh
+cargo run --quiet --features auditor -- auditor:context --routes --source-root . --manifest-path Cargo.toml > before.json
+cargo run --quiet --features auditor -- auditor:snapshot --routes --source-root . --manifest-path Cargo.toml > after.json
+cargo run --quiet --features auditor -- auditor:compare before.json after.json
+cargo run --quiet --features auditor -- auditor:compare before.json after.json --section route_order
+cargo run --quiet --features auditor -- auditor:context --connection reporting
+```
 
-| Distribution | Published version | Tag | Notes |
-| --- | --- | --- | --- |
-| Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
-| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0 |
-| Go modules | v0.1.0 | packages/go/v0.1.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) |
+`auditor:context` and `auditor:snapshot` are aliases. Routes, source, dependencies and database reads are explicitly selected. A database-enabled build also reads compiled migration registrations. Use a stable lowercase connection alias for `--connection`.
 
-Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
+Compare observations from the same application and intended environment. Single-section comparison emits the portable result. All-section comparison returns a map of the six results. Exit 0 means the operation completed. Check section states for `observed`, `partial`, `failed`, `unsupported` or `not_requested`, and comparison states for `compared`, `incomplete`, `incomparable` or `not_requested`. Invalid input or a command-level error exits 1 with a sanitized diagnostic. Partial sections retain safe records for inspection. Portable comparison requires both sides to be observed.
 
-## Required preflight
+| Section | Scope and limits |
+| --- | --- |
+| Routes and order | `route-table.display` reflects the displayed native table, including retained fallback entries. It lists grouped and route-level middleware type names where representable. Laravel 0.1.5 omits fallback flags and constraints from `RouteInfo`, and GET can include framework-provided HEAD. ANY keeps its display token. Nonempty route metadata is partial. Safe, unique display identities can still yield observed order. Order describes the displayed table, with retained fallbacks at the end. Global middleware, health checks, asset serving and dispatch precedence are outside this scope. |
+| Schema | `schema.<driver>.<alias>.base-tables` describes Laravel's configured reader. SQLite reads the main schema, PostgreSQL reads base tables on the active search path, and MySQL/MariaDB read the account-visible metadata in the selected database. MySQL and MariaDB always report partial coverage because `INFORMATION_SCHEMA` can hide tables and columns. Capture works with a restricted account. The catalog includes tables, columns, native types, nullability, generated/hidden flags, ordered index keys and paired foreign keys. PostgreSQL namespaces are retained. SQLite foreign keys get a structural identity derived from their ordered source and target columns and target table. If a native SQLite index is named `primary` and a synthetic rowid primary index projects to that name, both are omitted and coverage is partial. Unsupported index forms, untyped or literal-bearing types, implicit foreign key target columns, cross-database references and redactions also make coverage partial. Compare stable catalogs on the same connection and PostgreSQL search path. |
+| Cargo dependencies | `cargo.locked.workspace.manifest-dir.default.all-targets` covers resolved workspace dependency edges from `cargo metadata --format-version 1 --frozen`. An explicit `--target x86_64-unknown-linux-gnu` gives a target-specific scope. Cargo runs in the selected manifest's canonical parent directory. A workspace manifest uses the root's configuration. A member manifest also picks up that member's configuration. Cargo applies its normal ancestor and Cargo home configuration. Use the same manifest and invocation context when comparing. Prepare a current lockfile and local Cargo cache before capture. `direct` means an incoming edge from a workspace member. `scopes` includes incoming dependency kinds and `optional` for an activated edge backed by an optional declaration. Features are Cargo's unified default-feature resolution for this invocation. Inactive optional declarations and unreferenced workspace roots are outside the resolved package list. Source aliases digest workspace-relative manifest paths or sanitized remote identities, including the immutable Git revision. Effective patched packages retain their resolved identities. Registry or Git declarations make replacement coverage partial because metadata alone cannot establish the underlying source or vendor substitution. In that case `replacement: null` leaves replacement evidence unknown. |
+| Authorization | `rust.syntax.src` scans ordinary Rust syntax under `src/` for policy attributes, ability declarations and authorization call-site candidates. The supplied application root needs `Cargo.toml` and readable Rust source under `src/`. A missing or empty source tree fails capture. Malformed files, recognized authorization aliases and opaque `include!` calls make coverage partial. References are relative paths with per-file evidence ordinals. Macro expansion, semantic name resolution, runtime registration and authorization outcomes are outside this scope. |
+| Migrations | Source scope inspects conventional Rust files under `database/migrations/`. That directory can be absent for a verified source tree. The database feature adds runtime registrations via Laravel's pinned migration registry. `--connection` reads applied names from the configured reader's migrations ledger. Proven absent ledgers contribute no applied records. Unreadable or ambiguous ledger lookups make coverage partial and preserve registered and source evidence. Duplicate applied names are omitted. Source, registered and applied records have distinct kinds and can legitimately disagree. |
 
-1. Fetch main and confirm the exact candidate SHA and clean working tree. Review all release-readiness changes. Verify that none of the intended tags already exist remotely. Do not replace any published tag.
-2. Require successful PHP, Go, Rust and conformance workflows for the candidate, including database integration, package archives, clean-room consumers and default production build exclusion. Verify documentation build and deployment on the merged tree.
-3. Verify the shared copies with python3 packages/sync-native-resources.py --check. Review package contents for embedded resources, license and changelog, and confirm no repository-parent dependencies or secret/test credentials in distributions.
-4. Run the non-publishing release preflight workflow. A registry lookup that fails, is blocked or has ambiguous results does not establish name availability. An unoccupied name is not a reservation; confirm it again immediately before publication. If the name exists, verify actual account ownership/permissions on crates.io and version availability before proceeding. The preflight fails if the proposed crate version already exists, including yanked versions. A successful lookup does not prove ownership.
-5. Confirm that the candidate Rust version matches Cargo.toml, and that Go module identity matches go.mod. Test the intended versioned Go module in a disposable local clone using a temporary local tag, not a pushed tag. Existing clean-room CI demonstrates archive behavior, not public proxy/index propagation.
-6. Review each independent changelog and exact release notes. Keep unpublished status visible until the corresponding registry version is verified.
+Use a development application and a read-only database account or a disposable database fixture. The framework can run application-defined boot or connection initialization code when it opens the configured connection. Auditor itself issues catalog reads and, when selected, reads migration names. It does not query application rows or emit defaults, comments, expressions, credentials, raw source, absolute paths or raw driver errors. Route literals, identifier names, feature names and repository-relative references are application-controlled. Review those fields before sharing an observation. The portable reader validates structure and coverage, and callers remain responsible for the sensitivity of imported data.
 
-## Revalidate packages without publishing
+Continue to [agent setup and review](change-review.md).
 
-From a trusted checkout with the required toolchains and cached or approved dependencies, run the repository's existing PHP test and docs commands, native tests and package verification:
 
-~~~sh
-composer test
-composer run docs:build
-python3 packages/sync-native-resources.py --check
-git archive HEAD | tar -tf -
+---
+
+# Agents, findings and change review
+
+> Install Rust skills, review migration indicators and produce findings reports.
+
+## Source review, reports and agent skills
+
+```sh
+cargo run --quiet --features auditor -- auditor:migration-risk --source-root .
+cargo run --quiet --features auditor -- auditor:baseline --findings findings.json --with-status > baseline.json
+cargo run --quiet --features auditor -- auditor:report --findings findings.json --baseline baseline.json --domain database > report.json
+cargo run --quiet --features auditor -- auditor:install --agent codex --dry-run
+cargo run --quiet --features auditor -- auditor:install --agent codex
+```
+
+Migration signals identify selected syntactic operations, including drops, changes and raw SQL calls. Inspect the referenced source and confirm driver behavior before assigning consequences. Portable changes and migration signals are distinct from findings.
+
+## Feature parity with the PHP package
+
+| PHP capability | Rust coverage |
+| --- | --- |
+| Context and snapshot workflows | Native provider, capture and comparison for all six portable sections. Route capture is opt-in and display-level. PHP snapshot and diff artifacts use their own schemas. |
+| Migration review | Registered, declared and applied evidence with structural operation candidates. Arbitrary Rust, helper calls, macros and transaction or locking behavior require source review and driver verification. |
+| Findings, baseline and review workflows | Shared JSON findings reports and baseline v1/v2 comparisons. The library validates the existing change-review schema. Rust does not generate PHP change-review artifacts or provide PHP's `auditor:ci` severity gate, SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion. |
+| Ecosystem context and agent tools | Cargo metadata and project-local Codex and Claude skills. Composer advisory checks, Eloquent and PHP-specific rules, Laravel Boost adapters and the PHP MCP server are PHP integrations. |
+
+`auditor:report` accepts a shared JSON findings array or an object containing one. Supply `--domain` for each domain actually audited. Optional baseline input uses the shared v1 or v2 format. Version 2 records lifecycle status and enables reopened detection. Both versions can detect severity increases. An absent finding ID only indicates absence from the current input. The Rust library exposes schema validation for findings, reports, baselines and existing change-review artifacts. Reports serialize the caller's findings, so review sensitive details in those inputs before export.
+
+`auditor:install` copies embedded skills into `.agents/skills/` for `codex` or `.claude/skills/` for `claude`. It supports a project `--root` and a no-write `--dry-run`. Repeating an installation preserves identical files. A conflicting file stops installation and preserves its content.
+
+## First audit
+
+Install the Codex or Claude skill using the commands above, capture relevant evidence in a trusted application (see [context and snapshots](context.md)), then ask your coding agent to apply the installed audit workflow, verify evidence in source, and write shared-schema findings. Render those findings with `auditor:report`. Do not interpret a successful comparison as a clean audit.
+
+
+---
+
+# Packaging and troubleshooting
+
+> Verify the Rust package and check production exclusion and evidence prerequisites.
+
+## Validation and packaging
+
+Run the following from the repository root. The packaged-crate test clones a pinned official application and installs the extracted crate from outside the repository. Its SQLite fixture runs locally by default. CI adds PostgreSQL 16, MySQL 8.4 and MariaDB 11.8 fixtures, including restricted views of catalog metadata and migration ledgers.
+
+```sh
+python3 packages/sync-native-resources.py --package rust --check
+cargo +1.99.0 fmt --manifest-path packages/rust/Cargo.toml --check
+cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --all-features
+cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --no-default-features
+cargo +1.99.0 clippy --manifest-path packages/rust/Cargo.toml --all-targets --all-features -- -D warnings
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
 python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.1.0.crate
-~~~
+```
 
-Run Go commands from packages/go:
+Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The crate manifest permits crates.io publication only; packaging and verification do not publish. See the [release preparation guide](../overview/releasing.md).
 
-~~~sh
+## Troubleshooting
+
+- Missing commands: confirm the application feature and provider registration.
+- Cargo evidence unavailable: prepare the lockfile and cache and use a consistent manifest invocation context.
+- Partial evidence: inspect scope and section state; do not treat it as unchanged.
+
+---
+
+# go
+
+# Laravel Auditor for Go
+
+> Development-only Laravel Go evidence collection and agent-assisted review.
+
+Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. It provides read-only structural evidence and workflows for reviewing saved observations and agent-supplied findings.
+
+## Start here
+
+- [Installation and production exclusion](installation.md)
+- [Configuration, context and snapshots](context.md)
+- [Agent setup, findings and change review](change-review.md)
+- [Packaging and troubleshooting](validation.md)
+
+See [shared methodology](../overview/methodology.md) for evidence boundaries. PHP-specific integrations are not native features.
+
+
+---
+
+# Installation and production builds
+
+> Install the nested Go module and register it only under the auditor build tag.
+
+From your application module, install the published version:
+
+```sh
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
+```
+
+Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
+
+`auditor_enabled.go`:
+
+```go
+//go:build auditor
+
+package main
+
+import (
+    auditor "github.com/MrPunyapal/laravel-auditor/packages/go"
+    laravel "go.laravel.com"
+)
+
+func auditorPackages() []laravel.Package {
+    return []laravel.Package{auditor.New()}
+}
+```
+
+`auditor_disabled.go`:
+
+```go
+//go:build !auditor
+
+package main
+
+import laravel "go.laravel.com"
+
+func auditorPackages() []laravel.Package {
+    return nil
+}
+```
+
+Append `auditorPackages()...` to the application's existing `laravel.Options.Packages` before boot. After the tagged import exists, run:
+
+```sh
+go mod tidy
+go mod verify
+go run -tags auditor . list
+go run . list
+```
+
+The default command list should omit Auditor commands. Check production dependencies with `go list -deps .`; do not use the `auditor` tag in production. Go can retain module requirements and checksums even when the production binary excludes Auditor.
+
+Before capture, [configure explicit evidence scopes](context.md). Laravel boots trusted application code; Auditor itself registers console commands and a registration-only router callback when routes are requested.
+
+For monorepo development, use a local replacement only temporarily:
+
+```sh
+go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=/path/to/laravel-auditor/packages/go
+go mod tidy
+```
+Remove the replacement before verifying the published version.
+
+
+---
+
+# Configuration, context and snapshots
+
+> Configure disclosure policies, select Go evidence and compare saved observations.
+
+## Configure evidence
+
+Collectors are opt-in. Configure them before app boot. Choose stable non-sensitive scope labels for the selected environment, boundary and approval policy. Change the label when the boundary changes. The callbacks approve eligible identifiers for serialization, so use application-specific allowlists.
+
+```go
+pkg := auditor.New()
+pkg.RouteScope = "public-web"
+pkg.RouteDisclosure = func(route web.Route) bool {
+    return route.Domain == "" && route.Name == "users.index"
+}
+pkg.RouteSymbolPrefixes = []string{"example.com/myapp/"}
+
+pkg.Schema = &auditor.SchemaScope{
+    Alias: "app",
+    Scope: "app-catalog",
+    AllowTable: func(schema, table string) bool {
+        return (schema == "" || schema == "public") && table == "users"
+    },
+}
+pkg.DependencyGraph = &auditor.DependencyGraph{
+    Directory: ".",
+    Scope: "app-dependencies",
+    AllowModule: func(path string) bool {
+        return path == "go.laravel.com"
+    },
+}
+pkg.Source = &auditor.SourceScope{
+    Root: ".",
+    Scope: "auth-and-migrations",
+    Files: []string{"app/policies/users.go", "database/migrations/users.go"},
+}
+options.Packages = append(options.Packages, pkg)
+```
+
+Import `go.laravel.com/web` for the route policy. The example intentionally approves a small set of records, so expect partial coverage if other records exist.
+
+| Section | Evidence and scope |
+| --- | --- |
+| Routes | `router-table-answered-methods` plus the optional `RouteScope`. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial. |
+| Route order | The router's sequence of registered routes followed by fallbacks. This is an inventory sequence. Matching precedence can differ. Redacted or duplicate identities yield partial coverage. |
+| Database schema | `go-writer-catalog:<alias>:<scope>`. Reads catalogs on the configured connection's writer, using `Connection` to select a named Laravel connection and leaving it empty for the default. PostgreSQL uses visible schemas on the search path, SQLite uses `main`, and MySQL and MariaDB use their current database. Captures tables, columns, indexes and named foreign keys. SQLite's unnamed foreign keys and indexes whose expression or partial semantics cannot be preserved yield partial coverage. MySQL and MariaDB catalogs are conservatively partial: privileges can filter table and column metadata, and MySQL settings can hide generated invisible primary keys. Successful catalog queries alone do not establish completeness. Physical MySQL database names, data, defaults and SQL expressions stay out of the observation. |
+| Dependencies | `go-resolved-build-list:module:<scope>` or `go-resolved-build-list:workspace:<scope>`. Resolves versioned dependencies with the installed Go tool and local cache. In a workspace, direct means at least one active main module declares a non-indirect requirement for the selected path. Active main modules are outside the versioned dependency inventory. Registry identities represent module path and selected version. Source URLs, checksums and filesystem paths stay out of the artifact. A `LocalAlias` can identify an approved local replacement by an opaque revision-specific label. Without an alias that record is partial. Resolution needs cached dependencies. Workspace checksum updates and Go tool telemetry settings are confined to a disposable directory. |
+| Authorization | `go-source:<scope>`. Reads explicit repository-relative Go files and records recognizable Laravel ability declarations, request `Authorize` method declarations and call sites. Syntax evidence is partial across build variants, aliases and indirect calls. Laravel Go uses typed policies, so this collector has no application-wide policy registry to enumerate. |
+| Migrations | Source scope captures `db.Migration` declarations. Set `pkg.Migrations` to a `MigrationScope` with a safe `Scope` and an `AllowName` policy to read applied identifiers from the migration ledger. Pass the host's `Registered` list to also capture registration. It can come from the same options used for boot or from `laravel.Migrations(options)` when package registrations are needed. The framework helper reruns package registration. Leave `Registered` nil when it is unavailable. The ledger can use a named `Connection`. Source declarations, registrations and applied identifiers are distinct records. |
+
+Schema inspection uses individual catalog reads. Capture against steady schema state when a consistent baseline matters. The package never invokes migrations as part of collection or risk review. Duplicate migration names in the ledger are omitted from applied evidence and mark coverage partial; invalid batch values also prevent complete coverage. Registered evidence is kept separately.
+
+A comparison evaluates only observed sections with matching scope and producer language/framework. Compare artifacts from the same application and intended environment. Incomplete or redacted coverage cannot establish an absence of changes. The comparator validates portable JSON and shared contract semantics. Share only artifacts whose contents you have approved.
+
+## Capture and compare
+
+```sh
+go run -tags auditor . auditor:snapshot > before.json
+go run -tags auditor . auditor:snapshot > after.json
+go run -tags auditor . auditor:compare before.json after.json
+```
+
+Use a trusted development application configured for auditing. Inspect scope and coverage in the saved artifacts before [reviewing changes](change-review.md).
+
+
+---
+
+# Agents, findings and change review
+
+> Install Go agent resources and combine portable observations with supplied findings.
+
+## Review changes and install agent resources
+
+Commands print JSON to standard output except for the installer, which prints the installed relative directory.
+
+| Command | Purpose |
+| --- | --- |
+| `auditor:migration-risk [driver]` | Inspect configured Go migration source for direct schema and blueprint operations and explicit non-transactional migrations. Optional driver values are `sqlite`, `pgsql`, `mysql` and `mariadb`. Indicators need verification against the actual driver and deployment conditions. |
+| `auditor:report FINDINGS` | Validate a complete JSON findings array or report and summarize counts by severity and domain. |
+| `auditor:baseline FINDINGS` | Write a deterministic version 2 finding-identity baseline to standard output. |
+| `auditor:baseline:compare BASELINE FINDINGS` | Accept version 1 and 2 baselines and report new, persistent and absent identities, as well as severity increases and reopenings. An absent finding does not establish remediation. |
+| `auditor:review [--migration-risk FILE] BEFORE AFTER [FINDINGS [BASELINE]]` | Combine a portable comparison and explicitly supplied artifacts. Optional evidence remains null when omitted. The Go review envelope references the shared finding schema and has its own schema for portable comparisons. |
+| `auditor:install AGENT` | Install the Go skill, methodology and workflow schemas from the module into the current project. Supported agent names are `codex`, `claude_code` and `copilot`. Repeating the same install is safe. Conflicting files cause an error. |
+
+Review supported findings against [the embedded methodology](https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/resources/methodology.md). The package reports structural facts and composes supplied evidence. Application-specific correctness, authorization outcomes and deployment safety require independent verification.
+
+## First audit
+
+```sh
+go run -tags auditor . auditor:install codex
+go run -tags auditor . auditor:snapshot > before.json
+```
+
+Configure the [evidence scopes](context.md) before capture. Ask the coding agent to use the installed Go audit skill, verify observations against source, and produce shared-schema findings. Use `auditor:report` and `auditor:baseline` on the supplied findings. The native review command combines explicit inputs; it does not run an autonomous source audit.
+
+
+---
+
+# Packaging and troubleshooting
+
+> Verify the Go module and diagnose setup and evidence limitations.
+
+## Verify and package
+
+From the repository root, run `python3 packages/sync-native-resources.py --package go --check` to check copies of the shared contract, schemas, license and methodology. Run the command without `--check` to refresh them. The script also supports the Rust resource mapping once its package is present.
+
+```sh
+cd packages/go
 go mod tidy -diff
 go mod verify
 go test ./...
 go vet ./...
 go test -race ./...
-~~~
+```
 
-The Go workflow exercises a versioned nested module archive in a clean consumer, and the Rust workflow exercises the extracted crate. Follow package READMEs for disposable server database fixtures. Never run these integration tests against production data. The PHP conformance workflow inspects the root git archive. Composer source installs contain the complete repository; separately verify a real registry dist install after publication. No command above publishes a package.
+SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
-## Release isolation and approval
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published first tag is `packages/go/v0.1.0`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
 
-The PHP changelog updater handles conventional root v-tags only and ignores namespaced native tags. Do not change that routing to make native tags fit the PHP updater. Keep native changelogs in their package directories; prepare a versioned entry before the authorized native release. Use package-specific release notes, not global auto-generated notes across unrelated tags. Keep native GitHub releases from replacing the PHP latest-release designation unless deliberately changing that convention.
+## Troubleshooting
 
-Once explicitly authorized, tag only the exact reviewed commit, using the relevant package tag convention. Verify crate-name ownership or availability immediately before any Cargo upload; never publish to an unrelated registry. Publication is manual, with maintainer-controlled credentials and no publishing workflow or automatic credentials. Rust's manifest restricts publication to crates.io. A package tag is itself a public release for Go consumers, even without a GitHub Release, so it requires authorization.
-
-For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.
-
-After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. The release-readiness PR contains no publishing workflow; all three distributions were published manually from the approved commit.
-
-## Package-specific release notes
-
-- PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.
-- Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.
-- Go: prepare notes from packages/go/CHANGELOG.md and its package guide.
-
-Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
-
+- Missing commands: confirm the build tag and registration.
+- If the requirement disappears, add the tagged import before tidying.
+- If resolution is incomplete, prepare the local cache and inspect workspace or local-replacement scope.
+- Check disclosure rules and catalog visibility before interpreting partial results.

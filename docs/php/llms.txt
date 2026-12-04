@@ -1,0 +1,19 @@
+# Laravel Auditor
+> Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
+
+## Docs
+
+- https://mrpunyapal.github.io/laravel-auditor/php/: Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
+- https://mrpunyapal.github.io/laravel-auditor/php/installation/: Install Laravel Auditor in a Laravel application with or without Laravel Boost.
+- https://mrpunyapal.github.io/laravel-auditor/php/usage/: Run status, context, rules, reports, and CI with Laravel Auditor.
+- https://mrpunyapal.github.io/laravel-auditor/php/agents/: Wire Laravel Auditor into Codex, Claude Code, Gemini, Cursor, Copilot, and Laravel Boost.
+- https://mrpunyapal.github.io/laravel-auditor/php/prompts/: Ready-to-use prompts for running Laravel Auditor audits, from a quick discover pass to focused verification and DSA reviews.
+- https://mrpunyapal.github.io/laravel-auditor/php/mcp/: Register the Laravel Auditor stdio MCP server and the structured context tools it exposes.
+- https://mrpunyapal.github.io/laravel-auditor/php/rules/: The evidence-first audit catalog and how applicability works.
+- https://mrpunyapal.github.io/laravel-auditor/php/findings/: Finding schema, example payloads, and how reports are rendered.
+- https://mrpunyapal.github.io/laravel-auditor/php/dsa/: Bounded, read-only subsystem audit for data structures, state, algorithms, and ownership.
+- https://mrpunyapal.github.io/laravel-auditor/php/snapshots/: Capture and compare reproducible Laravel route, authorization and optional database schema state.
+- https://mrpunyapal.github.io/laravel-auditor/php/github-annotations/: Surface structured audit findings in GitHub Actions without a hosted review bot.
+- https://mrpunyapal.github.io/laravel-auditor/php/security-monitoring/: Check Composer lockfiles for new vulnerability disclosures even when application code has not changed.
+- https://mrpunyapal.github.io/laravel-auditor/php/migration-risk/: Review structural migration risk indicators using complete before-and-after database schema snapshots.
+- https://mrpunyapal.github.io/laravel-auditor/php/change-review/: Combine saved Laravel snapshots, migration indicators, and optional audit finding baselines.

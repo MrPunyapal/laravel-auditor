@@ -1,0 +1,10 @@
+# Laravel Auditor
+> Evidence-based, agent-agnostic auditing tools and methodology for Laravel applications.
+
+## Docs
+
+- https://mrpunyapal.github.io/laravel-auditor/go/: Development-only Laravel Go evidence collection and agent-assisted review.
+- https://mrpunyapal.github.io/laravel-auditor/go/installation/: Install the nested Go module and register it only under the auditor build tag.
+- https://mrpunyapal.github.io/laravel-auditor/go/context/: Configure disclosure policies, select Go evidence and compare saved observations.
+- https://mrpunyapal.github.io/laravel-auditor/go/change-review/: Install Go agent resources and combine portable observations with supplied findings.
+- https://mrpunyapal.github.io/laravel-auditor/go/validation/: Verify the Go module and diagnose setup and evidence limitations.

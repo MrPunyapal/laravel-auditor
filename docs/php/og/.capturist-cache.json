@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "entries": {
+    "cover.png": {
+      "hash": "9558d0b04c597b01034dee60ffb5fda01bd48279aee8a215a5254245f05c5a14",
+      "output": "cover.png",
+      "label": "cover"
+    }
+  }
+}
