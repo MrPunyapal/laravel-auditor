@@ -143,9 +143,10 @@ def main():
 
     expected_html = {output_file(route) for route in pages}
     expected_html.update(output_file(old) for old in ("", *LEGACY))
-    # Docsmith may retain its generated root Open Graph preview from a prior build.
-    allowed_preview = DOCS / "og" / "preview" / "cover" / "index.html"
-    stale_html = set(DOCS.rglob("index.html")) - expected_html - {allowed_preview}
+    # Docsmith generates one Open Graph preview page for the root and each hub.
+    allowed_previews = {DOCS / "og" / "preview" / "cover" / "index.html"}
+    allowed_previews.update(DOCS / hub / "og" / "preview" / "cover" / "index.html" for hub in HUBS)
+    stale_html = set(DOCS.rglob("index.html")) - expected_html - allowed_previews
     check(not stale_html, "Stale generated HTML: " + ", ".join(
         str(path.relative_to(DOCS)).replace(os.sep, "/")
         for path in sorted(stale_html, key=str)
