@@ -50,7 +50,7 @@ Markdown source lives in the four independent hub directories under `md/`: `over
 composer docs:build
 ```
 
-The docs build also generates per-page Open Graph cards within each hub. These need Node.js,
+The docs build also generates one Open Graph cover image per hub. These need Node.js,
 Playwright, and capturist installed once:
 
 ```bash

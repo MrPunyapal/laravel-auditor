@@ -86,9 +86,12 @@ def main():
             check(page.meta.get("og:url") == url, f"OG URL: {route}")
             for key in ("og:image", "twitter:image"):
                 image = page.meta.get(key)
-                if image and image.startswith(SITE.rstrip("/") + "/"):
-                    check((DOCS / image[len(SITE.rstrip("/")) + 1:]).is_file(),
-                          f"Missing image: {route} {image}")
+                cover = SITE.rstrip("/") + "/" + hub + "/og/cover.png"
+                if os.environ.get("DOCS_CAPTURE_OG") == "1":
+                    check(image == cover, f"Missing or incorrect captured cover: {route} {key}")
+                if image:
+                    check(image == cover and (DOCS / hub / "og/cover.png").is_file(),
+                          f"Missing or incorrect image: {route} {image}")
             expected_options = {BASE + "/" + item + "/" for item in HUBS}
             check(expected_options.issubset(set(page.options)), f"Switcher: {route}")
             edit = f"https://github.com/mrpunyapal/laravel-auditor/edit/{quote(BRANCH, safe='')}/md/{hub}/{source.name}"

@@ -31,7 +31,7 @@ it('has a Docsmith build entry point', function () {
     expect((string) file_get_contents(dirname(__DIR__, 2).'/build-docs.php'))->toContain('Docsmith::make()');
 });
 
-it('configures per-page Open Graph cards in the hub', function () {
+it('configures a single Open Graph cover per hub', function () {
     $build = (string) file_get_contents(dirname(__DIR__, 2).'/build-docs.php');
 
     expect($build)

@@ -134,13 +134,14 @@ HTML);
             $html = str_replace('</head>', '    <link rel="canonical" href="'.$escape($url).'">'."\n</head>", $html);
             $html = (string) preg_replace_callback(
                 '~<meta (property="og:image"|name="twitter:image") content="[^"]*">~',
-                static function (array $match) use ($dir, $site, $hub, $name, $escape): string {
+                static function (array $match) use ($dir, $site, $hub, $escape): string {
+                    // The existing scope: all configuration generates one cover per hub.
                     // Do not advertise an image that was not captured.
-                    if (! is_file($dir.'/og/'.$name.'.png')) {
+                    if (! is_file($dir.'/og/cover.png')) {
                         return '';
                     }
 
-                    return '<meta '.$match[1].' content="'.$escape($site.'/'.$hub.'/og/'.$name.'.png').'">';
+                    return '<meta '.$match[1].' content="'.$escape($site.'/'.$hub.'/og/cover.png').'">';
                 },
                 $html,
             );

@@ -64,7 +64,7 @@ composer docs:build
 
 ### Open Graph images
 
-OG images are generated per page within each hub. They need Node.js, Playwright, and capturist installed once:
+One Open Graph cover image is generated for each hub; page-specific title and description metadata remain available. They need Node.js, Playwright, and capturist installed once:
 
 ```bash
 npm install

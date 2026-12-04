@@ -97,7 +97,7 @@ jobs:
           composer docs:build
           python3 resources/docs/validate-hub.py
           for hub in overview php rust go; do
-            test -s "docs/$hub/og/index.png"
+            test -s "docs/$hub/og/cover.png"
           done
       - name: Upload evidence
         if: always()
@@ -106,6 +106,6 @@ jobs:
           name: docs-hub-${{ matrix.name }}
           path: |
             build/docs-browser/
-            docs/*/og/index.png
+            docs/*/og/cover.png
             ${{ runner.temp }}/docs-*.sha256
             ${{ runner.temp }}/docs-server.log
