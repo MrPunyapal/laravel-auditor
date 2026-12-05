@@ -67,7 +67,7 @@ func (c jsonCommand) Run(ctx context.Context, con *console.Console) error {
 }
 
 func workflowCommands(source *SourceScope) []laravel.Command {
-	findings := laravel.Argument{Name: "findings", Description: "Complete findings array or report JSON file", Required: true}
+	findings := laravel.Argument{Name: "findings", Description: "Findings array, findings wrapper, or report JSON file", Required: true}
 	baseline := laravel.Argument{Name: "baseline", Description: "Findings baseline JSON file", Required: true}
 	return []laravel.Command{
 		jsonCommand{"auditor:report", "Summarize explicitly supplied findings", []laravel.Argument{findings}, findingsReport},
@@ -240,7 +240,7 @@ func (*reviewCommand) Arguments() []laravel.Argument {
 	return []laravel.Argument{
 		{Name: "before", Description: "Previous observation JSON file", Required: true},
 		{Name: "after", Description: "Current observation JSON file", Required: true},
-		{Name: "findings", Description: "Complete findings array or report JSON file"},
+		{Name: "findings", Description: "Findings array, findings wrapper, or report JSON file"},
 		{Name: "baseline", Description: "Findings baseline JSON file"},
 	}
 }
