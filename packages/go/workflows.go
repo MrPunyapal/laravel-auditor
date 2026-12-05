@@ -67,7 +67,7 @@ func (c jsonCommand) Run(ctx context.Context, con *console.Console) error {
 }
 
 func workflowCommands(source *SourceScope) []laravel.Command {
-	findings := laravel.Argument{Name: "findings", Description: "Complete findings array or report JSON file", Required: true}
+	findings := laravel.Argument{Name: "findings", Description: "Findings array, findings wrapper, or report JSON file", Required: true}
 	baseline := laravel.Argument{Name: "baseline", Description: "Findings baseline JSON file", Required: true}
 	return []laravel.Command{
 		jsonCommand{"auditor:report", "Summarize explicitly supplied findings", []laravel.Argument{findings}, findingsReport},
@@ -100,12 +100,14 @@ func readFindings(ctx context.Context, path string) ([]record, error) {
 	if err != nil {
 		return nil, err
 	}
-	if report, ok := raw.(map[string]any); ok && validArtifact(report, "report") {
-		raw = report["findings"]
+	if wrapper, ok := raw.(map[string]any); ok {
+		if findings, ok := wrapper["findings"].([]any); ok {
+			raw = findings
+		}
 	}
 	list, ok := raw.([]any)
 	if !ok {
-		return nil, errors.New("findings must be a JSON array or a valid report")
+		return nil, errors.New("findings must be a JSON array or an object with a findings array")
 	}
 	result := make([]record, 0, len(list))
 	seen := map[string]bool{}
@@ -115,7 +117,7 @@ func readFindings(ctx context.Context, path string) ([]record, error) {
 		}
 		finding := entry.(map[string]any)
 		id := finding["id"].(string)
-		if strings.TrimSpace(id) == "" || id != strings.TrimSpace(id) || seen[id] {
+		if strings.TrimSpace(id) == "" || seen[id] {
 			return nil, errors.New("findings must have unique non-empty IDs")
 		}
 		seen[id] = true
@@ -175,7 +177,7 @@ func readBaseline(ctx context.Context, path string) (map[string]record, error) {
 	for _, entry := range raw.(map[string]any)["findings"].([]any) {
 		finding := entry.(map[string]any)
 		id := finding["id"].(string)
-		if id != strings.TrimSpace(id) || result[id] != nil {
+		if strings.TrimSpace(id) == "" || result[id] != nil {
 			return nil, errors.New("baseline findings must have unique non-empty IDs")
 		}
 		result[id] = finding
@@ -238,7 +240,7 @@ func (*reviewCommand) Arguments() []laravel.Argument {
 	return []laravel.Argument{
 		{Name: "before", Description: "Previous observation JSON file", Required: true},
 		{Name: "after", Description: "Current observation JSON file", Required: true},
-		{Name: "findings", Description: "Complete findings array or report JSON file"},
+		{Name: "findings", Description: "Findings array, findings wrapper, or report JSON file"},
 		{Name: "baseline", Description: "Findings baseline JSON file"},
 	}
 }

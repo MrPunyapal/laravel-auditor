@@ -162,7 +162,7 @@ Commands print JSON to standard output except for the installer, which prints th
 | Command | Purpose |
 | --- | --- |
 | `auditor:migration-risk [driver]` | Inspect configured Go migration source for direct schema and blueprint operations and explicit non-transactional migrations. Optional driver values are `sqlite`, `pgsql`, `mysql` and `mariadb`. Indicators need verification against the actual driver and deployment conditions. |
-| `auditor:report FINDINGS` | Validate a complete JSON findings array or report and summarize counts by severity and domain. |
+| `auditor:report FINDINGS` | Validate a JSON findings array, an object with a `findings` array, or a report; summarize counts by severity and domain. |
 | `auditor:baseline FINDINGS` | Write a deterministic version 2 finding-identity baseline to standard output. |
 | `auditor:baseline:compare BASELINE FINDINGS` | Accept version 1 and 2 baselines and report new, persistent and absent identities, as well as severity increases and reopenings. An absent finding does not establish remediation. |
 | `auditor:review [--migration-risk FILE] BEFORE AFTER [FINDINGS [BASELINE]]` | Combine a portable comparison and explicitly supplied artifacts. Optional evidence remains null when omitted. The Go review envelope references the shared finding schema and has its own schema for portable comparisons. |
