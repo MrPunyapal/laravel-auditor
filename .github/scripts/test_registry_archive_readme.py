@@ -77,7 +77,7 @@ class RegistryReadmeTest(unittest.TestCase):
 
     def test_rejects_local_only_primary_installation(self):
         local_rust = RUST.replace('version = "=0.2.1"', 'path = "../packages/rust"')
-        with self.assertRaisesRegex(ValueError, "local path"):
+        with self.assertRaisesRegex(ValueError, "local or alternate source"):
             validate_rust_readme(local_rust, "0.2.1")
         local_go = GO.replace("go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1", "go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=../packages/go")
         with self.assertRaisesRegex(ValueError, "local replacement"):
