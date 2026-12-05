@@ -127,6 +127,7 @@ impl Findings {
     }
 
     /// Return validated findings in deterministic ID order.
+    #[cfg(feature = "framework")]
     pub(crate) fn values(&self) -> Vec<Value> {
         self.0.values().cloned().collect()
     }
