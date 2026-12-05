@@ -127,7 +127,7 @@ impl Findings {
     }
 
     /// Return validated findings in deterministic ID order.
-    pub fn values(&self) -> Vec<Value> {
+    pub(crate) fn values(&self) -> Vec<Value> {
         self.0.values().cloned().collect()
     }
 }
