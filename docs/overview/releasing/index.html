@@ -85,13 +85,32 @@
 <p>Rust 0.2.0 raises the framework minimum from Laravel Rust 0.1.5 to the 0.2.x line; Cargo treats these pre-1.0 framework lines as distinct crate types. Go v0.2.0 raises its minimum from Laravel Go v0.1.1 to v0.2.0. PHP remains v0.8.0.</p>
 <h2 id="required-preflight">Required preflight</h2>
 <ol>
-<li>Fetch main and confirm the exact candidate SHA and clean working tree. Review all release-readiness changes. Verify that none of the intended tags already exist remotely. Do not replace any published tag.</li>
-<li>Require successful PHP, Go, Rust and conformance workflows for the candidate, including database integration, package archives, clean-room consumers and default production build exclusion. Verify documentation build and deployment on the merged tree.</li>
-<li>Before packaging, finalize each registry-facing README and changelog for the candidate version. Use that version's registry installation command as the primary example, with local source replacement only as secondary development guidance. Avoid publication-status claims in registry READMEs; keep actual availability in this runbook and the website. Build each package, inspect its real archive README, and run the archive README regression check before approving a tag.</li>
-<li>Verify the shared copies with python3 packages/sync-native-resources.py --check. Review package contents for embedded resources, license and changelog, and confirm no repository-parent dependencies or secret/test credentials in distributions.</li>
-<li>Run the non-publishing release preflight workflow. A registry lookup that fails, is blocked or has ambiguous results does not establish name availability. An unoccupied name is not a reservation; confirm it again immediately before publication. If the name exists, verify actual account ownership/permissions on crates.io and version availability before proceeding. The preflight fails if the proposed crate version already exists, including yanked versions. A successful lookup does not prove ownership.</li>
-<li>Confirm that the candidate Rust version matches Cargo.toml, and that Go module identity matches go.mod. Test the intended versioned Go module in a disposable local clone using a temporary local tag, not a pushed tag. Existing clean-room CI demonstrates archive behavior, not public proxy/index propagation.</li>
-<li>Review each independent changelog and exact release notes. Keep publication availability in website and release-status documentation; do not encode temporary publication state in registry README content.</li>
+<li>
+<p>Fetch main and confirm the exact candidate SHA and clean working tree. Review all release-readiness changes. Verify that none of the intended tags already exist remotely. Do not replace any published tag.</p>
+</li>
+<li>
+<p>Require successful PHP, Go, Rust and conformance workflows for the candidate, including database integration, package archives, clean-room consumers and default production build exclusion. Verify documentation build and deployment on the merged tree.</p>
+</li>
+<li>
+<p>Before packaging, finalize each registry-facing README and changelog for the candidate version. Use that version's registry installation command as the primary example, with local source replacement only as secondary development guidance. Avoid publication-status claims in registry READMEs; keep actual availability in this runbook and the website. Build each package, inspect its real archive README, and run the archive README regression check before approving a tag.</p>
+</li>
+<li>
+<p>Verify the shared copies with python3 packages/sync-native-resources.py --check. Review package contents for embedded resources, license and changelog, and confirm no repository-parent dependencies or secret/test credentials in distributions.</p>
+</li>
+<li>
+<p>Run both non-publishing release preflight workflows on the exact candidate ref, supplying its full SHA as <code>candidate_sha</code>:</p>
+<ul>
+<li><strong>Release preflight</strong> checks crates.io version availability, rejects an existing <code>rust/v&lt;version&gt;</code> tag, inspects the actual crate archive README, and runs <code>cargo publish --dry-run</code> without uploading.</li>
+<li><strong>Go release preflight</strong> rejects an existing <code>packages/go/&lt;version&gt;</code> tag or a version already resolved by the public Go proxy, then installs the exact version from a disposable local tag and verifies the module archive and consumer builds. The local tag is confined to the temporary checkout.</li>
+</ul>
+<p>Both workflows use read-only repository permissions, do not persist checkout credentials, and do not publish or create remote tags. A registry or proxy lookup that fails, is blocked or has an ambiguous response does not establish availability. An unoccupied name is not a reservation; verify it again immediately before publication. If the crate name exists, confirm actual crates.io account ownership and publishing permissions before proceeding. The Rust preflight rejects an existing proposed crate version, including yanked versions. A successful lookup does not prove ownership.</p>
+</li>
+<li>
+<p>Confirm that the candidate Rust version matches Cargo.toml, and that Go module identity matches go.mod. Test the intended versioned Go module in a disposable local clone using a temporary local tag, not a pushed tag. Existing clean-room CI demonstrates archive behavior, not public proxy/index propagation.</p>
+</li>
+<li>
+<p>Review each independent changelog and exact release notes. Keep publication availability in website and release-status documentation; do not encode temporary publication state in registry README content.</p>
+</li>
 </ol>
 <h2 id="revalidate-packages-without-publishing">Revalidate packages without publishing</h2>
 <p>From a trusted checkout with the required toolchains and cached or approved dependencies, run the repository's existing PHP test and docs commands, native tests and package verification:</p>

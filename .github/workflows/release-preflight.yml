@@ -2,6 +2,11 @@ name: Release preflight
 
 on:
   workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: 'Optional exact candidate commit SHA; fail if the selected ref differs'
+        required: false
+        type: string
   pull_request:
     paths:
       - 'packages/rust/Cargo.toml'
@@ -21,8 +26,73 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify checked-out candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.candidate_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ -n "$EXPECTED_SHA" ]; then
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+            test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          fi
+          test -z "$(git status --porcelain)"
+          echo "Candidate: $GITHUB_SHA"
       - name: Test registry preflight
         run: python3 -m unittest discover -s .github/scripts -p 'test_release_preflight.py' -v
       - name: Inspect proposed crate identity (read only)
         shell: bash
         run: python3 .github/scripts/release_preflight.py
+
+      - name: Verify Rust release tag is absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("packages/rust/Cargo.toml", "rb"))["package"]["version"])')"
+          tag="refs/tags/rust/v$version"
+          git check-ref-format "$tag"
+          if git ls-remote --exit-code --refs origin "$tag"; then
+            echo "Release tag already exists; refusing candidate: $tag" >&2
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "Unable to verify remote tag absence" >&2
+              exit "$status"
+            fi
+          fi
+          echo "No remote release tag: $tag"
+
+  cargo-dry-run:
+    needs: registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify candidate and shared resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          python3 packages/sync-native-resources.py --package rust --check
+      - name: Install minimum Rust toolchain
+        run: rustup toolchain install 1.99.0 --profile minimal
+      - name: Build inspectable package archive
+        # Cargo publish --dry-run verifies the package but can remove its archive.
+        # The separate package step retains the archive for inspection.
+        run: cargo +1.99.0 package --no-verify --manifest-path packages/rust/Cargo.toml
+      - name: Verify actual release archive README
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("packages/rust/Cargo.toml", "rb"))["package"]["version"])')"
+          python3 .github/scripts/test_registry_archive_readme.py
+          python3 .github/scripts/check_registry_archive_readme.py rust "$version" "packages/rust/target/package/laravel-auditor-$version.crate"
+      - name: Verify crates.io publish dry run (no upload)
+        run: cargo +1.99.0 publish --dry-run --registry crates-io --manifest-path packages/rust/Cargo.toml
