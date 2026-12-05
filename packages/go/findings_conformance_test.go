@@ -104,8 +104,8 @@ func TestFindingsConformanceFixtureInputCompatibility(t *testing.T) {
 	expected := compatibility["expected"].(map[string]any)
 	lifecycle := fixture["lifecycle"].(map[string]any)
 	shapes := map[string]any{
-		"bare_array": lifecycle["current"],
-		"valid_report": compatibility["valid_report"],
+		"bare_array":            lifecycle["current"],
+		"valid_report":          compatibility["valid_report"],
 		"findings_only_wrapper": compatibility["findings_only_wrapper"],
 	}
 	for name, input := range shapes {
