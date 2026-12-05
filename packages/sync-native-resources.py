@@ -20,7 +20,7 @@ PACKAGES = {
         "contracts/methodology.md": "resources/methodology.md",
         **{
             f"resources/auditor/schema/{name}.schema.json": f"resources/schema/{name}.schema.json"
-            for name in ("change-review", "finding", "findings-baseline", "report")
+            for name in ("change-review", "finding", "findings-baseline", "report", "rust-change-review")
         },
         "conformance/findings-v1.json": "tests/fixtures/findings-v1.json",
     },

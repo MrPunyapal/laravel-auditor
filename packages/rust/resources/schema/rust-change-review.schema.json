@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mrpunyapal/laravel-auditor/schema/rust-change-review.schema.json",
+  "title": "Laravel Auditor Rust Change Review",
+  "description": "A review of explicitly supplied portable observations and optional Rust findings artifacts. It does not verify exploitability or deployment safety.",
+  "type": "object",
+  "required": ["format", "version", "scope", "comparison", "findings_count", "findings", "baseline", "migration_risk", "limitations"],
+  "properties": {
+    "format": { "const": "laravel-auditor-rust-change-review" },
+    "version": { "const": 1 },
+    "scope": { "const": "explicit_saved_observations" },
+    "comparison": {
+      "type": "object",
+      "required": ["routes", "route_order", "schema", "dependencies", "authorization", "migrations"],
+      "properties": {
+        "routes": { "$ref": "#/$defs/comparison" },
+        "route_order": { "$ref": "#/$defs/comparison" },
+        "schema": { "$ref": "#/$defs/comparison" },
+        "dependencies": { "$ref": "#/$defs/comparison" },
+        "authorization": { "$ref": "#/$defs/comparison" },
+        "migrations": { "$ref": "#/$defs/comparison" }
+      },
+      "additionalProperties": false
+    },
+    "findings_count": { "type": ["integer", "null"], "minimum": 0 },
+    "findings": { "type": ["array", "null"], "items": { "$ref": "finding.schema.json" } },
+    "baseline": {
+      "type": ["object", "null"],
+      "required": ["new", "persistent", "absent", "regressions"],
+      "properties": {
+        "new": { "$ref": "#/$defs/strings" },
+        "persistent": { "$ref": "#/$defs/strings" },
+        "absent": { "$ref": "#/$defs/strings" },
+        "regressions": { "type": "array", "items": { "type": "object" } }
+      },
+      "additionalProperties": false
+    },
+    "migration_risk": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["scope", "status", "signals"],
+          "properties": {
+            "scope": { "const": "rust.syntax.database.migrations" },
+            "status": { "enum": ["observed", "partial"] },
+            "signals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["kind", "reference"],
+                "properties": { "kind": { "type": "string" }, "reference": { "type": "string" } },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "limitations": { "$ref": "#/$defs/strings" }
+  },
+  "$defs": {
+    "strings": { "type": "array", "items": { "type": "string" } },
+    "comparison": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["status"],
+          "properties": { "status": { "enum": ["not_requested", "incomplete", "incomparable"] } },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["status", "added", "removed", "modified", "order_changed"],
+          "properties": {
+            "status": { "const": "compared" },
+            "added": { "$ref": "#/$defs/identities" },
+            "removed": { "$ref": "#/$defs/identities" },
+            "modified": { "$ref": "#/$defs/identities" },
+            "order_changed": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "identities": { "type": "array", "items": { "type": "array", "minItems": 2 } }
+  },
+  "additionalProperties": false
+}
