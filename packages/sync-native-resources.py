@@ -12,6 +12,7 @@ PACKAGES = {
             f"resources/auditor/schema/{name}.schema.json": f"resources/schema/{name}.schema.json"
             for name in ("finding", "findings-baseline", "report")
         },
+        "conformance/findings-v1.json": "testdata/findings-v1.json",
     },
     "rust": {
         "LICENSE.md": "LICENSE.md",
@@ -21,6 +22,7 @@ PACKAGES = {
             f"resources/auditor/schema/{name}.schema.json": f"resources/schema/{name}.schema.json"
             for name in ("change-review", "finding", "findings-baseline", "report")
         },
+        "conformance/findings-v1.json": "tests/fixtures/findings-v1.json",
     },
 }
 

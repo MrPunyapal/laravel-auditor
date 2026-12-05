@@ -1,0 +1,55 @@
+{
+  "format": "laravel-auditor.findings-conformance",
+  "version": 1,
+  "lifecycle": {
+    "current": [
+      {"id":"reopened","rule_id":"AUD-SEC-001","title":"Previously fixed issue","domain":"security","severity":"low","confidence":"high","status":"open","summary":"synthetic","why_it_matters":"synthetic"},
+      {"id":"new","rule_id":"AUD-DB-001","title":"New issue","domain":"database","severity":"info","confidence":"medium","status":"open","summary":"synthetic","why_it_matters":"synthetic"},
+      {"id":"raised","rule_id":"AUD-SEC-002","title":"Raised issue","domain":"security","severity":"high","confidence":"confirmed","status":"open","summary":"synthetic","why_it_matters":"synthetic"}
+    ],
+    "baseline_v1": {
+      "format":"laravel-auditor.findings-baseline",
+      "version":1,
+      "findings":[
+        {"id":"absent","rule_id":"AUD-PERF-001","title":"No longer present","domain":"performance","severity":"medium"},
+        {"id":"raised","rule_id":"AUD-SEC-002","title":"Raised issue","domain":"security","severity":"low"},
+        {"id":"reopened","rule_id":"AUD-SEC-001","title":"Previously fixed issue","domain":"security","severity":"low"}
+      ]
+    },
+    "baseline_v2": {
+      "format":"laravel-auditor.findings-baseline",
+      "version":2,
+      "findings":[
+        {"id":"absent","rule_id":"AUD-PERF-001","title":"No longer present","domain":"performance","severity":"medium","status":"open"},
+        {"id":"raised","rule_id":"AUD-SEC-002","title":"Raised issue","domain":"security","severity":"low","status":"open"},
+        {"id":"reopened","rule_id":"AUD-SEC-001","title":"Previously fixed issue","domain":"security","severity":"low","status":"fixed"}
+      ]
+    },
+    "expected": {
+      "summary":{"new":1,"persistent":2,"absent":1},
+      "new_ids":["new"],
+      "persistent_ids":["raised","reopened"],
+      "absent_ids":["absent"],
+      "v1_regression_ids":["raised"],
+      "v2_regression_ids":["raised","reopened"],
+      "v2_reopened_ids":["reopened"],
+      "v1_status_history_available":false,
+      "v2_status_history_available":true
+    }
+  },
+  "identity": {
+    "blank":{"id":"  ","rule_id":"AUD-SEC-003","title":"Blank identity","domain":"security","severity":"low","confidence":"low","summary":"synthetic","why_it_matters":"synthetic"},
+    "duplicate":{"id":"duplicate","rule_id":"AUD-SEC-003","title":"Duplicate identity","domain":"security","severity":"low","confidence":"low","summary":"synthetic","why_it_matters":"synthetic"},
+    "padded":{"id":" padded ","rule_id":"AUD-SEC-003","title":"Padded identity","domain":"security","severity":"low","confidence":"low","summary":"synthetic","why_it_matters":"synthetic"}
+  },
+  "compatibility": {
+    "findings_only_wrapper":{"findings":[{"id":"wrapped","rule_id":"AUD-SEC-004","title":"Wrapped finding","domain":"security","severity":"low","confidence":"low","summary":"synthetic","why_it_matters":"synthetic"}]},
+    "valid_report":{"project":{},"domains_run":["security"],"summary":{"total_findings":1},"findings":[{"id":"reported","rule_id":"AUD-SEC-005","title":"Reported finding","domain":"security","severity":"low","confidence":"low","summary":"synthetic","why_it_matters":"synthetic"}]},
+    "expected": {
+      "bare_array":["php","rust","go"],
+      "valid_report":["php","rust","go"],
+      "findings_only_wrapper":["php","rust"],
+      "padded_id":["php","rust"]
+    }
+  }
+}

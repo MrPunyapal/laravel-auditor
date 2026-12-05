@@ -218,6 +218,8 @@ fn summary(finding: &Value, with_status: bool) -> Value {
 mod tests {
     use super::*;
 
+    const CONFORMANCE: &str = include_str!("../tests/fixtures/findings-v1.json");
+
     fn fixture(id: &str, severity: &str, status: &str) -> Value {
         json!({"id": id, "title": "Fixture", "domain": "database", "severity": severity,
             "status": status, "confidence": "high", "summary": "evidence-canary", "why_it_matters": "fixture",
@@ -284,5 +286,94 @@ mod tests {
             .unwrap_err(),
             Error::Json
         );
+    }
+
+    #[test]
+    fn shared_findings_fixture_matches_lifecycle_and_compatibility_expectations() {
+        let fixture: Value = serde_json::from_str(CONFORMANCE).unwrap();
+        let current = Findings::read(&fixture["lifecycle"]["current"].to_string()).unwrap();
+        let expected = &fixture["lifecycle"]["expected"];
+
+        for (version, history_available) in [("v1", false), ("v2", true)] {
+            let baseline =
+                Baseline::read(&fixture["lifecycle"][format!("baseline_{version}")].to_string())
+                    .unwrap();
+            let comparison = baseline.compare(&current);
+            assert_eq!(comparison["summary"], expected["summary"]);
+            assert_eq!(comparison["status_history_available"], history_available);
+
+            for (field, expected_field) in [
+                ("new", "new_ids"),
+                ("persistent", "persistent_ids"),
+                ("absent", "absent_ids"),
+            ] {
+                let actual_ids: Vec<_> = comparison[field]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|finding| finding["id"].as_str().unwrap())
+                    .collect();
+                let expected_ids: Vec<_> = expected[expected_field]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|id| id.as_str().unwrap())
+                    .collect();
+                assert_eq!(actual_ids, expected_ids);
+            }
+
+            let regression_ids: Vec<_> = comparison["regressions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|regression| regression["id"].as_str().unwrap())
+                .collect();
+            let expected_key = format!("{version}_regression_ids");
+            let expected_ids: Vec<_> = expected[&expected_key]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|id| id.as_str().unwrap())
+                .collect();
+            assert_eq!(regression_ids, expected_ids);
+
+            let reopened: Vec<_> = comparison["regressions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|regression| regression["reopened"] == true)
+                .map(|regression| regression["id"].as_str().unwrap())
+                .collect();
+            let expected_reopened: Vec<_> = expected["v2_reopened_ids"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|id| id.as_str().unwrap())
+                .collect();
+            assert_eq!(reopened.is_empty(), !history_available);
+            if history_available {
+                assert_eq!(reopened, expected_reopened);
+            }
+        }
+
+        assert!(Findings::read(&fixture["compatibility"]["valid_report"].to_string()).is_ok());
+        assert!(
+            Findings::read(&fixture["compatibility"]["findings_only_wrapper"].to_string()).is_ok()
+        );
+
+        for identity in ["blank", "duplicate"] {
+            let input = if identity == "duplicate" {
+                json!([
+                    fixture["identity"][identity].clone(),
+                    fixture["identity"][identity].clone()
+                ])
+            } else {
+                json!([fixture["identity"][identity].clone()])
+            };
+            assert!(Findings::read(&input.to_string()).is_err());
+        }
+
+        let padded = json!([fixture["identity"]["padded"].clone()]);
+        assert!(Findings::read(&padded.to_string()).is_ok());
     }
 }
