@@ -12,12 +12,12 @@ This guide is a maintainer runbook for independent package releases. Published v
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
 | Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
-| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0; requires Laravel Rust `=0.1.5` |
+| Cargo | 0.2.0 | rust/v0.2.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor/0.2.0); requires Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99+ |
 | Go modules | v0.2.0 | packages/go/v0.2.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0); targets Laravel Go v0.2.0 and Go 1.27+ |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
 
-The published Go v0.2.0 raises its minimum framework version from Laravel Go v0.1.1 to v0.2.0. Rust 0.2.0 remains an unpublished candidate and requires Laravel Rust `>=0.2.0, <0.3.0`; it is a breaking move from the prior exact framework requirement `=0.1.5`. Do not present the Rust 0.2.0 crate as registry-installable until crates.io publication is verified. PHP remains v0.8.0.
+Rust 0.2.0 raises the framework minimum from Laravel Rust 0.1.5 to the 0.2.x line; Cargo treats these pre-1.0 framework lines as distinct crate types. Go v0.2.0 raises its minimum from Laravel Go v0.1.1 to v0.2.0. PHP remains v0.8.0.
 
 ## Required preflight
 
@@ -76,6 +76,6 @@ git tag -a packages/go/v0.3.0 <approved-candidate-sha> -m "Laravel Auditor Go v0
 git push origin refs/tags/packages/go/v0.3.0
 ~~~
 
-Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0` without a local replacement. The v0.2.0 Go module is published and resolves through the public proxy. For Rust, run the read-only release preflight and Cargo publish dry run; publish and create `rust/v0.2.0` only after explicit authorization, registry availability and owner permission checks.
+Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0` without a local replacement. The v0.2.0 Go module is published and resolves through the public proxy. Rust v0.2.0 was published to crates.io from the reviewed release commit and tagged `rust/v0.2.0`. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
