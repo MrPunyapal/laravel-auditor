@@ -6,10 +6,14 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import sys
 import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / ".github" / "scripts"))
+from check_registry_archive_readme import check_archive
+
 FRAMEWORK_FIXTURES = {
     "0.2.0": ("46f28287150d7de2e8f39238d78473f697d6ed86", "0.2", "    Application::configure()\n        .with_migrations"),
 }
@@ -27,11 +31,15 @@ def run(args, cwd, *, expected=0):
 
 
 def verify_archive(archive, directory):
+    match = re.fullmatch(r"laravel-auditor-(\d+\.\d+\.\d+)\.crate", archive.name)
+    assert match, f"unexpected crate archive name: {archive.name}"
+    package_version = match.group(1)
+    check_archive("rust", package_version, archive)
     with tarfile.open(archive, "r:gz") as package:
         members = package.getmembers()
         assert all(member.isfile() or member.isdir() for member in members)
         names = {member.name for member in members}
-        top = "laravel-auditor-0.2.0/"
+        top = f"laravel-auditor-{package_version}/"
         assert top + "Cargo.toml" in names
         assert top + "tests/conformance.rs" not in names
         assert top + "tests/consumer.py" not in names

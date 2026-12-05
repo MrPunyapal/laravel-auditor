@@ -1,5 +1,11 @@
 # Laravel Auditor for Rust — Changelog
 
+## [0.2.1]
+
+- Correct the crate README to describe this package version and use its registry installation requirement.
+- Add archive checks that reject stale publication notices and incorrect or local-only installation instructions.
+- No runtime behavior, framework requirements or public APIs changed.
+
 ## [0.2.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.2.0) — 2026-12-05
 
 - Support Laravel Rust 0.2.x with a compatible dependency range (`>=0.2.0, <0.3.0`). The previous Auditor 0.1.0 requires exactly Laravel Rust 0.1.5; this is a breaking framework compatibility change because Cargo treats the pre-1.0 framework lines as distinct crate types.

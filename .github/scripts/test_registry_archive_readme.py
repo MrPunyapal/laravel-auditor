@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Regression tests for native registry README installation instructions."""
+
+import unittest
+
+from check_registry_archive_readme import validate_go_readme, validate_rust_readme
+
+
+RUST = """## Install with Cargo
+```toml
+[dependencies]
+laravel-auditor = { version = \"=0.2.1\", optional = true }
+```
+For monorepo development, use a path dependency in place of the version requirement.
+"""
+GO = """## Install the module
+```sh
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
+```
+For development, use a local replacement.
+"""
+
+
+class RegistryReadmeTest(unittest.TestCase):
+    def test_correct_registry_installation_examples(self):
+        validate_rust_readme(RUST, "0.2.1")
+        validate_go_readme(GO, "0.2.1")
+
+    def test_rejects_wrong_installation_versions(self):
+        with self.assertRaisesRegex(ValueError, "registry version"):
+            validate_rust_readme(RUST.replace("=0.2.1", "=0.2.0"), "0.2.1")
+        with self.assertRaisesRegex(ValueError, "registry version"):
+            validate_go_readme(GO.replace("@v0.2.1", "@v0.2.0"), "0.2.1")
+
+    def test_rejects_stale_publication_status(self):
+        with self.assertRaisesRegex(ValueError, "publication status"):
+            validate_rust_readme(RUST + "This release is not published yet.", "0.2.1")
+        with self.assertRaisesRegex(ValueError, "publication status"):
+            validate_go_readme(GO + "This is an unpublished candidate.", "0.2.1")
+        with self.assertRaisesRegex(ValueError, "publication status"):
+            validate_go_readme(GO + "This release is not yet available.", "0.2.1")
+
+    def test_rejects_local_only_primary_installation(self):
+        local_rust = RUST.replace('version = "=0.2.1"', 'path = "../packages/rust"')
+        with self.assertRaisesRegex(ValueError, "local path"):
+            validate_rust_readme(local_rust, "0.2.1")
+        local_go = GO.replace("go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1", "go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=../packages/go")
+        with self.assertRaisesRegex(ValueError, "local replacement"):
+            validate_go_readme(local_go, "0.2.1")
+
+
+if __name__ == "__main__":
+    unittest.main()
