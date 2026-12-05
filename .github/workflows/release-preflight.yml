@@ -83,8 +83,10 @@ jobs:
           python3 packages/sync-native-resources.py --package rust --check
       - name: Install minimum Rust toolchain
         run: rustup toolchain install 1.99.0 --profile minimal
-      - name: Verify crates.io publish dry run (no upload)
-        run: cargo +1.99.0 publish --dry-run --registry crates-io --manifest-path packages/rust/Cargo.toml
+      - name: Build inspectable package archive
+        # Cargo publish --dry-run verifies the package but can remove its archive.
+        # The separate package step retains the archive for inspection.
+        run: cargo +1.99.0 package --no-verify --manifest-path packages/rust/Cargo.toml
       - name: Verify actual release archive README
         shell: bash
         run: |
@@ -92,3 +94,5 @@ jobs:
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("packages/rust/Cargo.toml", "rb"))["package"]["version"])')"
           python3 .github/scripts/test_registry_archive_readme.py
           python3 .github/scripts/check_registry_archive_readme.py rust "$version" "packages/rust/target/package/laravel-auditor-$version.crate"
+      - name: Verify crates.io publish dry run (no upload)
+        run: cargo +1.99.0 publish --dry-run --registry crates-io --manifest-path packages/rust/Cargo.toml
