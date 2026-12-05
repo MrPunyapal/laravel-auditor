@@ -47,6 +47,8 @@ def validate_rust_readme(text: str, version: str) -> None:
         source = {}
     if any(key in source for key in ("path", "git", "registry", "registry-index")):
         raise ValueError("Rust primary install example must use the crates.io registry, not a local or alternate source")
+    if source.get("package", "laravel-auditor") != "laravel-auditor":
+        raise ValueError("Rust Cargo install example must use the laravel-auditor package name")
     if requirement != f"={version}":
         raise ValueError(f"Rust Cargo install example must use registry version {version}")
 
@@ -60,9 +62,10 @@ def validate_go_readme(text: str, version: str) -> None:
     first_go = re.search(r"```(?:sh|shell|bash)\s*(.*?)```", install_section, re.DOTALL)
     if first_go is not None and re.search(r"-replace\b", first_go.group(1)):
         raise ValueError("Go primary install example must use the registry, not a local replacement")
-    command = rf"go\s+get\s+{re.escape(GO_MODULE)}@v{re.escape(version)}(?:\s|$)"
-    if first_go is None or re.search(command, first_go.group(1)) is None:
-        raise ValueError(f"Go install example must use registry version v{version}")
+    # Keep the primary example a single command, not an arbitrary shell script.
+    command = rf"go[ \t]+get[ \t]+{re.escape(GO_MODULE)}@v{re.escape(version)}"
+    if first_go is None or re.fullmatch(command, first_go.group(1).strip()) is None:
+        raise ValueError(f"Go install example must use registry version v{version} in a standalone command")
 
 
 def check_archive(kind: str, version: str, archive_path: Path) -> None:

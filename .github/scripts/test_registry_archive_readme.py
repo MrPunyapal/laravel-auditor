@@ -51,6 +51,32 @@ class RegistryReadmeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "registry version"):
             validate_go_readme(later_install, "0.2.1")
 
+    def test_go_primary_install_requires_a_standalone_command(self):
+        command = "go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1"
+        wrong = command.replace("@v0.2.1", "@v0.2.0")
+        examples = (
+            f"# {command}",
+            f'echo "{command}"',
+            f"{wrong}\n# {command}",
+            f'{wrong}\necho "{command}"',
+            f"{wrong}\n{command}",
+            f"{command}\n{wrong}",
+            f"{command} && false",
+            command.replace("go get", "go\nget"),
+        )
+        for example in examples:
+            with self.subTest(example=example), self.assertRaisesRegex(ValueError, "registry version"):
+                validate_go_readme(GO.replace(command, example), "0.2.1")
+
+    def test_go_primary_install_allows_horizontal_whitespace(self):
+        validate_go_readme(GO.replace("go get ", "  go\tget  "), "0.2.1")
+
+    def test_rust_primary_dependency_must_name_the_auditor_crate(self):
+        for package in ("unrelated-crate", ""):
+            with self.subTest(package=package), self.assertRaisesRegex(ValueError, "package name"):
+                validate_rust_readme(RUST.replace("optional = true", f'package = "{package}", optional = true'), "0.2.1")
+        validate_rust_readme(RUST.replace("optional = true", 'package = "laravel-auditor", optional = true'), "0.2.1")
+
     def test_rust_primary_dependency_rejects_non_crates_io_sources(self):
         examples = (
             'version = "=0.2.1", path = "../packages/rust"',
