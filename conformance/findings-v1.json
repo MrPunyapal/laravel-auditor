@@ -44,11 +44,13 @@
   },
   "compatibility": {
     "findings_only_wrapper":{"findings":[{"id":"wrapped","rule_id":"AUD-SEC-004","title":"Wrapped finding","domain":"security","severity":"low","confidence":"low","summary":"synthetic","why_it_matters":"synthetic"}]},
+    "invalid_wrapper":{"findings":"not-an-array"},
     "valid_report":{"project":{},"domains_run":["security"],"summary":{"total_findings":1},"findings":[{"id":"reported","rule_id":"AUD-SEC-005","title":"Reported finding","domain":"security","severity":"low","confidence":"low","summary":"synthetic","why_it_matters":"synthetic"}]},
     "expected": {
       "bare_array":["php","rust","go"],
       "valid_report":["php","rust","go"],
       "findings_only_wrapper":["php","rust","go"],
+      "invalid_wrapper":[],
       "padded_id":["php","rust","go"]
     }
   }

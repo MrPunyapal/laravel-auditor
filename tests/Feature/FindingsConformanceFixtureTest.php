@@ -74,6 +74,9 @@ it('preserves findings input compatibility and baseline identity behavior from t
         expect($load($input))->toHaveCount($expectedCount);
     }
 
+    expect(fn () => $load($fixture['compatibility']['invalid_wrapper']))
+        ->toThrow(RuntimeException::class);
+
     $padded = Finding::fromArray($fixture['identity']['padded']);
     $baseline = FindingBaseline::fromFindings(new FindingCollection($padded));
 

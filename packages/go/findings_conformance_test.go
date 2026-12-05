@@ -107,6 +107,7 @@ func TestFindingsConformanceFixtureInputCompatibility(t *testing.T) {
 		"bare_array":            lifecycle["current"],
 		"valid_report":          compatibility["valid_report"],
 		"findings_only_wrapper": compatibility["findings_only_wrapper"],
+		"invalid_wrapper":       compatibility["invalid_wrapper"],
 	}
 	for name, input := range shapes {
 		_, err := readFindings(context.Background(), writeFindingFixture(t, input))

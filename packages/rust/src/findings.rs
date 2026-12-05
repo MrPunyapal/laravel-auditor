@@ -360,6 +360,7 @@ mod tests {
         assert!(
             Findings::read(&fixture["compatibility"]["findings_only_wrapper"].to_string()).is_ok()
         );
+        assert!(Findings::read(&fixture["compatibility"]["invalid_wrapper"].to_string()).is_err());
 
         for identity in ["blank", "duplicate"] {
             let input = if identity == "duplicate" {
