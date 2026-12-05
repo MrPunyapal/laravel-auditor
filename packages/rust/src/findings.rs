@@ -10,6 +10,7 @@ const FINDING: &str = include_str!("../resources/schema/finding.schema.json");
 const BASELINE: &str = include_str!("../resources/schema/findings-baseline.schema.json");
 const REPORT: &str = include_str!("../resources/schema/report.schema.json");
 const CHANGE_REVIEW: &str = include_str!("../resources/schema/change-review.schema.json");
+const RUST_CHANGE_REVIEW: &str = include_str!("../resources/schema/rust-change-review.schema.json");
 const FINDING_URI: &str =
     "https://github.com/mrpunyapal/laravel-auditor/schema/finding.schema.json";
 const SEVERITIES: [&str; 5] = ["info", "low", "medium", "high", "critical"];
@@ -20,6 +21,7 @@ pub enum Artifact {
     Report,
     Baseline,
     ChangeReview,
+    RustChangeReview,
 }
 
 impl Artifact {
@@ -31,13 +33,14 @@ impl Artifact {
     }
 
     fn validate(self, value: &Value) -> Result<(), Error> {
-        static VALIDATORS: [OnceLock<Result<jsonschema::Validator, Error>>; 4] =
-            [const { OnceLock::new() }; 4];
+        static VALIDATORS: [OnceLock<Result<jsonschema::Validator, Error>>; 5] =
+            [const { OnceLock::new() }; 5];
         let source = match self {
             Self::Finding => FINDING,
             Self::Report => REPORT,
             Self::Baseline => BASELINE,
             Self::ChangeReview => CHANGE_REVIEW,
+            Self::RustChangeReview => RUST_CHANGE_REVIEW,
         };
         let validator = VALIDATORS[self as usize]
             .get_or_init(|| {
@@ -121,6 +124,11 @@ impl Findings {
         }
         report.sort_all_objects();
         report
+    }
+
+    /// Return validated findings in deterministic ID order.
+    pub fn values(&self) -> Vec<Value> {
+        self.0.values().cloned().collect()
     }
 }
 
@@ -285,6 +293,38 @@ mod tests {
             )
             .unwrap_err(),
             Error::Json
+        );
+    }
+
+    #[test]
+    fn native_rust_change_review_schema_is_independent_and_strict() {
+        let review = json!({
+            "format": "laravel-auditor-rust-change-review",
+            "version": 1,
+            "scope": "explicit_saved_observations",
+            "comparison": {
+                "routes": {"status": "not_requested"},
+                "route_order": {"status": "incomplete"},
+                "schema": {"status": "incomparable"},
+                "dependencies": {"status": "not_requested"},
+                "authorization": {"status": "not_requested"},
+                "migrations": {"status": "incomplete"}
+            },
+            "findings_count": null,
+            "findings": null,
+            "baseline": null,
+            "migration_risk": null,
+            "limitations": ["Explicit input only"]
+        });
+        assert!(Artifact::RustChangeReview.read(&review.to_string()).is_ok());
+
+        let mut invalid = review;
+        invalid["format"] = json!("laravel-auditor-change-review");
+        assert_eq!(
+            Artifact::RustChangeReview
+                .read(&invalid.to_string())
+                .unwrap_err(),
+            Error::Schema
         );
     }
 

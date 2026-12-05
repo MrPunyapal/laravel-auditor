@@ -12,7 +12,7 @@ use serde_json::Value;
 ))]
 use serde_json::json;
 
-use crate::findings::{Baseline as SavedBaseline, Findings};
+use crate::findings::{Artifact, Baseline as SavedBaseline, Findings};
 use crate::{Observation, Section};
 
 use super::{
@@ -264,6 +264,121 @@ fn compare_files(before: &Path, after: &Path, section: Option<&str>) -> Result<S
         .collect::<Result<BTreeMap<_, _>, _>>()
         .map_err(|error| error.to_string())?;
     serde_json::to_string(&results).map_err(|_| "could not encode comparison".to_owned())
+}
+
+/// Review explicitly saved observations and optional findings artifacts.
+#[derive(clap::Parser)]
+#[command(name = "auditor:review")]
+pub(super) struct Review {
+    /// The earlier portable observation.
+    before: PathBuf,
+    /// The later portable observation.
+    after: PathBuf,
+    /// Optional validated findings JSON.
+    #[arg(long)]
+    findings: Option<PathBuf>,
+    /// Optional findings baseline; requires --findings.
+    #[arg(long, requires = "findings")]
+    baseline: Option<PathBuf>,
+    /// Optional Rust migration-risk output from auditor:migration-risk.
+    #[arg(long)]
+    migration_risk: Option<PathBuf>,
+}
+
+#[laravel::console::command]
+impl Review {
+    async fn handle(self, console: &mut Console) -> laravel::Result<u8> {
+        match self.render() {
+            Ok(value) => {
+                console.line(value.to_string());
+                Ok(0)
+            }
+            Err(message) => {
+                console.error(message);
+                Ok(1)
+            }
+        }
+    }
+}
+
+impl Review {
+    fn render(self) -> Result<Value, &'static str> {
+        let before = read_observation(&self.before, "before")
+            .map_err(|_| "could not read or validate before observation")?;
+        let after = read_observation(&self.after, "after")
+            .map_err(|_| "could not read or validate after observation")?;
+        let comparison = Section::ALL
+            .into_iter()
+            .map(|section| {
+                before
+                    .compare(&after, section)
+                    .and_then(|result| serde_json::to_value(result).map_err(|_| crate::Error::Json))
+                    .map(|result| (section.as_str(), result))
+            })
+            .collect::<Result<BTreeMap<_, _>, _>>()
+            .map_err(|_| "could not compare observations")?;
+
+        let findings = self
+            .findings
+            .map(|path| read_findings(&path).map_err(|_| "could not read or validate findings"))
+            .transpose()?;
+        let baseline = self
+            .baseline
+            .map(|path| {
+                let input = std::fs::read_to_string(path).map_err(|_| "could not read baseline")?;
+                SavedBaseline::read(&input).map_err(|_| "invalid baseline document")
+            })
+            .transpose()?;
+        let baseline_result = match (&findings, baseline) {
+            (Some(findings), Some(baseline)) => {
+                let compared = baseline.compare(findings);
+                Some(json!({
+                    "new": finding_ids(&compared["new"]),
+                    "persistent": finding_ids(&compared["persistent"]),
+                    "absent": finding_ids(&compared["absent"]),
+                    "regressions": compared["regressions"]
+                }))
+            }
+            _ => None,
+        };
+        let migration_risk = self
+            .migration_risk
+            .map(|path| {
+                let input = std::fs::read_to_string(path)
+                    .map_err(|_| "could not read migration-risk artifact")?;
+                crate::parse_portable_json(&input).map_err(|_| "invalid migration-risk artifact")
+            })
+            .transpose()?;
+        let values = findings.as_ref().map(Findings::values);
+        let value = json!({
+            "format": "laravel-auditor-rust-change-review",
+            "version": 1,
+            "scope": "explicit_saved_observations",
+            "comparison": comparison,
+            "findings_count": values.as_ref().map(Vec::len),
+            "findings": values,
+            "baseline": baseline_result,
+            "migration_risk": migration_risk,
+            "limitations": [
+                "Compare observations from the same application and intended scope.",
+                "Structural changes require human verification and do not prove exploitability or deployment safety.",
+                "An absent baseline finding is not proof of remediation."
+            ]
+        });
+        Artifact::RustChangeReview
+            .read(&value.to_string())
+            .map_err(|_| "could not validate change-review output")?;
+        Ok(value)
+    }
+}
+
+fn finding_ids(findings: &Value) -> Vec<String> {
+    findings
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|finding| finding["id"].as_str().map(str::to_owned))
+        .collect()
 }
 
 /// Render a shared JSON report from explicit findings.
