@@ -2,7 +2,7 @@
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. It provides read-only structural evidence and workflows for reviewing saved observations and agent-supplied findings.
+The published Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. The proposed v0.2.0 release candidate raises the minimum framework version to Laravel Go v0.2.0 to follow its breaking context-aware authorization APIs. The candidate has not been published; use the v0.1.0 installation instructions only for the released module.
 
 ## Start here
 
@@ -25,6 +25,8 @@ From your application module, install the published version:
 ```sh
 go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
 ```
+
+The published v0.1.0 targets Laravel Go v0.1.1. A proposed Auditor v0.2.0 candidate targets Laravel Go v0.2.0 and is not yet published. Validate that candidate with the documented local replacement; do not expect the future versioned install to resolve until its package release is authorized and published.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
@@ -200,6 +202,8 @@ go test -race ./...
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
 Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published first tag is `packages/go/v0.1.0`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+
+The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published `go.laravel.com` module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in `go.mod`. The normal compatibility matrix defines the supported floor.
 
 ## Troubleshooting
 
