@@ -48,8 +48,8 @@
     "expected": {
       "bare_array":["php","rust","go"],
       "valid_report":["php","rust","go"],
-      "findings_only_wrapper":["php","rust"],
-      "padded_id":["php","rust"]
+      "findings_only_wrapper":["php","rust","go"],
+      "padded_id":["php","rust","go"]
     }
   }
 }

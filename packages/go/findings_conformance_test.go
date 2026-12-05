@@ -125,10 +125,20 @@ func TestFindingsConformanceFixtureInputCompatibility(t *testing.T) {
 	for _, value := range []any{
 		[]any{identity["blank"]},
 		[]any{identity["duplicate"], identity["duplicate"]},
-		[]any{identity["padded"]},
 	} {
 		if _, err := readFindings(context.Background(), writeFindingFixture(t, value)); err == nil {
-			t.Fatal("Go accepted a blank, duplicate, or whitespace-padded finding ID")
+			t.Fatal("Go accepted a blank or duplicate finding ID")
 		}
+	}
+
+	if _, err := readFindings(context.Background(), writeFindingFixture(t, []any{identity["padded"]})); err != nil {
+		t.Fatalf("Go rejected the schema-valid whitespace-padded finding ID: %v", err)
+	}
+
+	baseline := lifecycle["baseline_v1"].(map[string]any)
+	baselineFinding := baseline["findings"].([]any)[0].(map[string]any)
+	baselineFinding["id"] = identity["padded"].(map[string]any)["id"]
+	if _, err := readBaseline(context.Background(), writeFindingFixture(t, baseline)); err != nil {
+		t.Fatalf("Go rejected the schema-valid whitespace-padded baseline ID: %v", err)
 	}
 }
