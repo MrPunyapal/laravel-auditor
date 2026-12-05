@@ -92,7 +92,14 @@ jobs:
           set -euo pipefail
           module=github.com/MrPunyapal/laravel-auditor/packages/go
           scratch="$(mktemp -d)"
-          trap 'rm -rf "$scratch"' EXIT
+          cleanup() {
+            cd "$GITHUB_WORKSPACE"
+            if [ -d "$scratch/modcache" ]; then
+              GOMODCACHE="$scratch/modcache" go clean -modcache
+            fi
+            rm -rf -- "$scratch"
+          }
+          trap cleanup EXIT
           git clone --no-hardlinks --no-tags "$GITHUB_WORKSPACE" "$scratch/source"
           test "$(git -C "$scratch/source" rev-parse HEAD)" = "$GITHUB_SHA"
           git -C "$scratch/source" tag "packages/go/$VERSION"
