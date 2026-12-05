@@ -6,11 +6,11 @@ Laravel Auditor captures structural evidence from a booted Laravel Rust applicat
 
 ## Install with Cargo
 
-The published crate is `laravel-auditor` 0.2.0. It supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. The previous 0.1.0 release requires exactly Laravel Rust 0.1.5 (`=0.1.5`). Add the crate as an optional dependency; this example enables SQLite. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
+Laravel Auditor 0.2.1 supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. The earlier 0.1.0 release requires exactly Laravel Rust 0.1.5 (`=0.1.5`). Add the crate as an optional dependency; this example enables SQLite. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.2.0", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { version = "=0.2.1", optional = true, features = ["database-sqlite"] }
 
 [features]
 auditor = ["dep:laravel-auditor"]
@@ -91,7 +91,7 @@ cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --all-features
 cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --no-default-features
 cargo +1.99.0 clippy --manifest-path packages/rust/Cargo.toml --all-targets --all-features -- -D warnings
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.1.crate --framework-version 0.2.0
 ```
 
 Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The crate manifest permits crates.io publication only; packaging and verification do not publish. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/overview/releasing.md).

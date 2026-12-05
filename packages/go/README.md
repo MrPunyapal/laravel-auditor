@@ -1,15 +1,15 @@
 # Laravel Auditor for Go
 
-The current published Laravel Auditor for Go is v0.2.0. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's breaking context-aware authorization API changes. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1.
+Laravel Auditor for Go v0.2.1 targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's breaking context-aware authorization API changes. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1.
 
 [Full Go documentation](https://mrpunyapal.github.io/laravel-auditor/go/).
 
-## Install the published module
+## Install the module
 
-From your application module, install the published version:
+From your application module, install this version:
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
 ```
 
 Add the build-tagged import and registration described below before running `go mod tidy` and `go mod verify`.
@@ -21,7 +21,7 @@ go mod edit -require=github.com/MrPunyapal/laravel-auditor/packages/go@v0.0.0
 go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=/path/to/laravel-auditor/packages/go
 ```
 
-Remove the local replacement before verifying the published module version.
+Remove the local replacement before verifying the registry version.
 
 Register `auditor.New()` through `laravel.Options.Packages` in a file guarded by `//go:build auditor`. See [examples/consumer](examples/consumer) for the corresponding default build. With this build-tag pattern, the default binary excludes the Auditor module, code and commands. Go may retain the requirement and checksums in the source checkout.
 
@@ -121,4 +121,4 @@ go test -race ./...
 
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
-Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published v0.2.0 module is tagged `packages/go/v0.2.0`; earlier v0.1.0 is tagged `packages/go/v0.1.0`. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/overview/releasing.md) for the nested module tag format. Major versions v2 and above also require the major version in the module path.

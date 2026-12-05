@@ -41,6 +41,8 @@ jobs:
         run: go vet ./...
       - name: Portable race tests
         run: go test -race ./...
+      - name: Registry README regression checks
+        run: python3 ../../.github/scripts/test_registry_archive_readme.py
       - name: Development-only exclusion in external consumer
         shell: bash
         run: |
@@ -97,9 +99,13 @@ jobs:
           go mod download -json "$module@$version" > download.json
           python3 - <<'PY'
           import json
+          import os
+          import subprocess
           import zipfile
           from pathlib import Path
           data = json.loads(Path("download.json").read_text())
+          checker = Path(os.environ["GITHUB_WORKSPACE"]) / ".github/scripts/check_registry_archive_readme.py"
+          subprocess.run(["python3", str(checker), "go", "0.2.1", data["Zip"]], check=True)
           prefix = data["Path"] + "@" + data["Version"] + "/"
           with zipfile.ZipFile(data["Zip"]) as archive:
               names = set(archive.namelist())

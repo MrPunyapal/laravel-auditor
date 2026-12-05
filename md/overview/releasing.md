@@ -23,10 +23,11 @@ Rust 0.2.0 raises the framework minimum from Laravel Rust 0.1.5 to the 0.2.x lin
 
 1. Fetch main and confirm the exact candidate SHA and clean working tree. Review all release-readiness changes. Verify that none of the intended tags already exist remotely. Do not replace any published tag.
 2. Require successful PHP, Go, Rust and conformance workflows for the candidate, including database integration, package archives, clean-room consumers and default production build exclusion. Verify documentation build and deployment on the merged tree.
-3. Verify the shared copies with python3 packages/sync-native-resources.py --check. Review package contents for embedded resources, license and changelog, and confirm no repository-parent dependencies or secret/test credentials in distributions.
-4. Run the non-publishing release preflight workflow. A registry lookup that fails, is blocked or has ambiguous results does not establish name availability. An unoccupied name is not a reservation; confirm it again immediately before publication. If the name exists, verify actual account ownership/permissions on crates.io and version availability before proceeding. The preflight fails if the proposed crate version already exists, including yanked versions. A successful lookup does not prove ownership.
-5. Confirm that the candidate Rust version matches Cargo.toml, and that Go module identity matches go.mod. Test the intended versioned Go module in a disposable local clone using a temporary local tag, not a pushed tag. Existing clean-room CI demonstrates archive behavior, not public proxy/index propagation.
-6. Review each independent changelog and exact release notes. Keep unpublished status visible until the corresponding registry version is verified.
+3. Before packaging, finalize each registry-facing README and changelog for the candidate version. Use that version's registry installation command as the primary example, with local source replacement only as secondary development guidance. Avoid publication-status claims in registry READMEs; keep actual availability in this runbook and the website. Build each package, inspect its real archive README, and run the archive README regression check before approving a tag.
+4. Verify the shared copies with python3 packages/sync-native-resources.py --check. Review package contents for embedded resources, license and changelog, and confirm no repository-parent dependencies or secret/test credentials in distributions.
+5. Run the non-publishing release preflight workflow. A registry lookup that fails, is blocked or has ambiguous results does not establish name availability. An unoccupied name is not a reservation; confirm it again immediately before publication. If the name exists, verify actual account ownership/permissions on crates.io and version availability before proceeding. The preflight fails if the proposed crate version already exists, including yanked versions. A successful lookup does not prove ownership.
+6. Confirm that the candidate Rust version matches Cargo.toml, and that Go module identity matches go.mod. Test the intended versioned Go module in a disposable local clone using a temporary local tag, not a pushed tag. Existing clean-room CI demonstrates archive behavior, not public proxy/index propagation.
+7. Review each independent changelog and exact release notes. Keep publication availability in website and release-status documentation; do not encode temporary publication state in registry README content.
 
 ## Revalidate packages without publishing
 
@@ -38,7 +39,7 @@ composer run docs:build
 python3 packages/sync-native-resources.py --check
 git archive HEAD | tar -tf -
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.0.crate --framework-version 0.2.0 --expected-framework-version 0.2.0
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.1.crate --framework-version 0.2.0 --expected-framework-version 0.2.0
 ~~~
 
 Run Go commands from packages/go:

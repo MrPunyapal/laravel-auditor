@@ -1,5 +1,11 @@
 # Laravel Auditor for Go — Changelog
 
+## [v0.2.1]
+
+- Correct the module README to describe this package version and use its registry installation command.
+- Add archive checks that reject stale publication notices and incorrect or local-only installation instructions.
+- No runtime behavior, framework requirements or public APIs changed.
+
 ## [v0.2.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.2.0) — 2026-12-05
 
 - Require Laravel Go v0.2.0, including context-aware authorization abilities and typed private/presence channel callbacks.
