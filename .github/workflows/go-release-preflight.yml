@@ -1,0 +1,138 @@
+name: Go release preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: 'Optional exact candidate commit SHA; fail if the selected ref differs'
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - 'packages/go/CHANGELOG.md'
+      - 'packages/go/go.mod'
+      - '.github/workflows/go-release-preflight.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  go-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify candidate identity
+        id: candidate
+        env:
+          EXPECTED_SHA: ${{ inputs.candidate_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [ -n "$EXPECTED_SHA" ]; then
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+            test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          fi
+          test -z "$(git status --porcelain)"
+          python3 packages/sync-native-resources.py --package go --check
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          module = Path("packages/go/go.mod").read_text().splitlines()[0]
+          if module != "module github.com/MrPunyapal/laravel-auditor/packages/go":
+              raise SystemExit("Unexpected Go module identity")
+          heading = next((line for line in Path("packages/go/CHANGELOG.md").read_text().splitlines()
+                          if line.startswith("## ")), "")
+          version = re.match(r"^## \[(v0\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\](?:$|[ (])", heading)
+          if version is None:
+              raise SystemExit("First Go changelog entry must identify a stable v0 release")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print("version=" + version[1], file=output)
+          print("Candidate: " + os.environ["GITHUB_SHA"] + " " + version[1])
+          PY
+      - name: Verify remote tag and public proxy availability
+        env:
+          VERSION: ${{ steps.candidate.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="refs/tags/packages/go/$VERSION"
+          git check-ref-format "$tag"
+          if git ls-remote --exit-code --refs origin "$tag"; then
+            echo "Release tag already exists; refusing candidate: $tag" >&2
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "Unable to verify remote tag absence" >&2
+              exit "$status"
+            fi
+          fi
+          status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' "https://proxy.golang.org/github.com/!mr!punyapal/laravel-auditor/packages/go/@v/$VERSION.info")"
+          case "$status" in
+            404|410) echo "Public proxy does not currently resolve $VERSION; this is not a reservation." ;;
+            200) echo "Version already resolves through public proxy; publication blocked." >&2; exit 1 ;;
+            *) echo "Ambiguous proxy response: HTTP $status; publication blocked." >&2; exit 1 ;;
+          esac
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: packages/go/go.mod
+          cache: false
+      - name: Verify exact version from a disposable local tag
+        env:
+          VERSION: ${{ steps.candidate.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          module=github.com/MrPunyapal/laravel-auditor/packages/go
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          git clone --no-hardlinks --no-tags "$GITHUB_WORKSPACE" "$scratch/source"
+          test "$(git -C "$scratch/source" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C "$scratch/source" tag "packages/go/$VERSION"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="url.file://$scratch/source.insteadOf"
+          export GIT_CONFIG_VALUE_0=https://github.com/MrPunyapal/laravel-auditor
+          export GOPROXY=https://proxy.golang.org,direct
+          export GONOPROXY="$module"
+          export GONOSUMDB="$module"
+          export GIT_ALLOW_PROTOCOL=file:https
+          export GOMODCACHE="$scratch/modcache"
+          export GOWORK=off
+          mkdir "$scratch/consumer"
+          cp packages/go/examples/consumer/*.go "$scratch/consumer/"
+          cd "$scratch/consumer"
+          go mod init example.com/release-auditor-consumer
+          go mod edit -require="$module@$VERSION"
+          go mod download -json "$module@$VERSION" > download.json
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+          data = json.loads(Path("download.json").read_text())
+          if data.get("Path") != "github.com/MrPunyapal/laravel-auditor/packages/go" or data.get("Version") != os.environ["VERSION"]:
+              raise SystemExit("Unexpected downloaded module identity")
+          checker = Path(os.environ["GITHUB_WORKSPACE"]) / ".github/scripts/check_registry_archive_readme.py"
+          subprocess.run(["python3", str(checker), "go", os.environ["VERSION"][1:], data["Zip"]], check=True)
+          PY
+          go mod tidy
+          go mod verify
+          go build -tags auditor -o enabled .
+          go build -o default .
+          go version -m enabled > enabled.modules
+          go version -m default > default.modules
+          grep -F "$module" enabled.modules
+          if grep -F "$module" default.modules; then
+            echo "Auditor module linked in default binary" >&2
+            exit 1
+          fi
+          ./enabled auditor:snapshot > snapshot.json
+          ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
+          echo "Local candidate archive verified; no public release was created."
