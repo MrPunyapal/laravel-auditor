@@ -42,7 +42,7 @@ def validate_go_readme(text: str, version: str) -> None:
         raise ValueError("Go README is missing its module installation section")
     install_section = install[1].split("## ", 1)[0]
     first_go = re.search(r"```(?:sh|shell|bash)\s*(.*?)```", install_section, re.DOTALL)
-    if first_go is not None and re.search(r"\b-replace\b", first_go.group(1)):
+    if first_go is not None and re.search(r"-replace\b", first_go.group(1)):
         raise ValueError("Go primary install example must use the registry, not a local replacement")
     command = rf"go\s+get\s+{re.escape(GO_MODULE)}@v{re.escape(version)}(?:\s|$)"
     if re.search(command, install_section) is None:
