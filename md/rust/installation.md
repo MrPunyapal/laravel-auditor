@@ -7,7 +7,7 @@ slug: installation
 
 ## Install with Cargo
 
-The published crate is `laravel-auditor` 0.1.0 and supports Laravel Rust 0.1.x. The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
+The published crate is `laravel-auditor` 0.1.0 and requires exactly Laravel Rust 0.1.5 (`=0.1.5`). The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
 
 For the released 0.1.0 package, add it as an optional dependency:
 

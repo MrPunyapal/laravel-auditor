@@ -1,8 +1,8 @@
 # Laravel Auditor for Rust — Changelog
 
-## Unreleased
+## Unreleased (proposed 0.2.0)
 
-- Support Laravel Rust 0.2.x with a compatible dependency range. The minimum framework line moves from 0.1.x to 0.2.x because Cargo treats those pre-1.0 framework APIs as distinct crate types; applications on 0.1.x must remain on the previous Auditor release.
+- Support Laravel Rust 0.2.x with a compatible dependency range (`>=0.2.0, <0.3.0`). The previous Auditor 0.1.0 requires exactly Laravel Rust 0.1.5; the new candidate is a breaking framework compatibility change because Cargo treats the pre-1.0 framework lines as distinct crate types.
 - Validate the packaged crate against the official Laravel Rust 0.2.0 application and run a weekly latest-compatible framework check.
 
 ## [0.1.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.1.0) — 2026-12-03

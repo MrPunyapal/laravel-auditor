@@ -61,6 +61,7 @@
 </span></span></code></pre>
 <p>SQLite runs in memory by default. To run the server driver tests, set <code>AUDITOR_TEST_POSTGRES</code>, <code>AUDITOR_TEST_MYSQL</code> or <code>AUDITOR_TEST_MARIADB</code> to a connection URL for an <strong>empty disposable database</strong>. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.</p>
 <p>Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published first tag is <code>packages/go/v0.1.0</code>. See the <a href="../../overview/releasing/">release preparation guide</a>. Major versions v2 and above also require the major version in the module path.</p>
+<p>The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published <code>go.laravel.com</code> module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in <code>go.mod</code>. The normal compatibility matrix defines the supported floor.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
 <li>Missing commands: confirm the build tag and registration.</li>

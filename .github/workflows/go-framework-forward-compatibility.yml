@@ -1,0 +1,42 @@
+name: Experimental Go framework forward compatibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 8 * * 1'
+  pull_request:
+    paths:
+      - 'packages/go/**'
+      - '.github/workflows/go-framework-forward-compatibility.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  latest-framework:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/go
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - name: Resolve latest published Laravel Go module (experimental)
+        run: |
+          go get go.laravel.com@latest
+          go mod tidy
+          go list -m go.laravel.com
+      - name: Test against latest framework
+        run: go test ./...
+      - name: Vet against latest framework
+        run: go vet ./...
+      - name: Build enabled and default consumers
+        run: |
+          go build -tags auditor ./examples/consumer
+          go build ./examples/consumer

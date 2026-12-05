@@ -19,8 +19,8 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 | Package | Published version | Framework and toolchain | Start here |
 | --- | --- | --- | --- |
 | PHP | [v0.8.0](https://packagist.org/packages/mrpunyapal/laravel-auditor) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
-| Rust | Published 0.1.0; unpublished draft 0.2.0 candidate | Published 0.1.0 supports Laravel Rust 0.1.x; candidate supports 0.2.x; Rust 1.99+ | [Rust installation](../rust/installation.md) |
-| Go | [v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) | Laravel Go 0.1.1; Go 1.27 | [Go installation](../go/installation.md) |
+| Rust | [0.1.0](https://crates.io/crates/laravel-auditor/0.1.0); unpublished 0.2.0 candidate | Published crate requires Laravel Rust `=0.1.5`; candidate requires `>=0.2.0, <0.3.0`; Rust 1.99+ | [Rust installation](../rust/installation.md) |
+| Go | [v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0); unpublished v0.2.0 candidate | Published module targets Laravel Go v0.1.1; candidate requires v0.2.0; Go 1.27 | [Go installation](../go/installation.md) |
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
 

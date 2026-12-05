@@ -11,6 +11,8 @@ From your application module, install the published version:
 go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
 ```
 
+The published v0.1.0 targets Laravel Go v0.1.1. A proposed Auditor v0.2.0 candidate targets Laravel Go v0.2.0 and is not yet published. Validate that candidate with the documented local replacement; do not expect the future versioned install to resolve until its package release is authorized and published.
+
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
 `auditor_enabled.go`:

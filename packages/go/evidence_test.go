@@ -1,6 +1,7 @@
 package auditor
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"os"
@@ -8,7 +9,20 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"go.laravel.com/auth"
 )
+
+func contextAwareAuthorizationAPIUsage(ctx context.Context, user *int, ability auth.Ability[int], guest auth.GuestAbility[int]) {
+	_ = auth.Authorize(ctx, ability)
+	_, _ = auth.Can(ctx, ability)
+	_, _ = auth.Allows(ctx, user, guest)
+	_ = auth.AuthorizeFor(ctx, user, guest)
+	_ = auth.Authorize[int](ctx, ability)
+	_, _ = auth.Can[int](ctx, ability)
+	_, _ = auth.Allows[int](ctx, user, guest)
+	_ = auth.AuthorizeFor[int](ctx, user, guest)
+}
 
 func writeFixture(t *testing.T, root, name, text string) string {
 	t.Helper()
@@ -96,6 +110,7 @@ func TestSelectedSource(t *testing.T) {
 	writeFixture(t, root, "migrations/fixture.go", `package migrations
 
 import (
+	"context"
 	gate "go.laravel.com/auth"
 	"go.laravel.com/db"
 	s "go.laravel.com/schema"
@@ -103,9 +118,23 @@ import (
 )
 
 //line /synthetic-private-source/file.go:999
-func Check() gate.Ability[int] { return nil }
+func Check() gate.Ability[int] {
+	return func(context.Context, *int) error { return nil }
+}
+func GuestCheck() gate.GuestAbility[int] {
+	return func(context.Context, *int) error { return nil }
+}
 
-func authorize() { _ = gate.Authorize[int](nil, Check()) }
+func authorize(ctx context.Context, user *int) {
+	_ = gate.Authorize(ctx, Check())
+	_, _ = gate.Can(ctx, Check())
+	_, _ = gate.Allows(ctx, user, GuestCheck())
+	_ = gate.AuthorizeFor(ctx, user, GuestCheck())
+	_ = gate.Authorize[int](ctx, Check())
+	_, _ = gate.Can[int](ctx, Check())
+	_, _ = gate.Allows[int](ctx, user, GuestCheck())
+	_ = gate.AuthorizeFor[int](ctx, user, GuestCheck())
+}
 func shadow(gate struct{ Authorize func() }) { gate.Authorize() }
 type Form struct{}
 func (Form) Authorize(*web.Request) error { return nil }
@@ -121,8 +150,15 @@ func change() error {
 `)
 	source := SourceScope{Root: root, Scope: "fixture", Files: []string{"migrations/fixture.go"}}
 	auth, migrations := source.collect(t.Context())
-	if auth.Status != "partial" || len(auth.Records) != 3 || migrations.Status != "partial" || len(migrations.Records) != 1 {
+	if auth.Status != "partial" || len(auth.Records) != 11 || migrations.Status != "partial" || len(migrations.Records) != 1 {
 		t.Fatalf("unexpected source evidence: %#v %#v", auth, migrations)
+	}
+	authKinds := map[string]int{}
+	for _, item := range auth.Records {
+		authKinds[item["kind"].(string)]++
+	}
+	if authKinds["ability_declaration"] != 2 || authKinds["call_site"] != 8 || authKinds["policy_declaration"] != 1 {
+		t.Fatalf("context-aware authorization forms were not all recorded: %#v", authKinds)
 	}
 	result, err := migrationRisk(&source)(t.Context(), []string{"pgsql"})
 	if err != nil {

@@ -18,8 +18,8 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 | Package | Published version | Framework and toolchain | Start here |
 | --- | --- | --- | --- |
 | PHP | [v0.8.0](https://packagist.org/packages/mrpunyapal/laravel-auditor) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
-| Rust | Published 0.1.0; unpublished draft 0.2.0 candidate | Published 0.1.0 supports Laravel Rust 0.1.x; candidate supports 0.2.x; Rust 1.99+ | [Rust installation](../rust/installation.md) |
-| Go | [v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) | Laravel Go 0.1.1; Go 1.27 | [Go installation](../go/installation.md) |
+| Rust | [0.1.0](https://crates.io/crates/laravel-auditor/0.1.0); unpublished 0.2.0 candidate | Published crate requires Laravel Rust `=0.1.5`; candidate requires `>=0.2.0, <0.3.0`; Rust 1.99+ | [Rust installation](../rust/installation.md) |
+| Go | [v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0); unpublished v0.2.0 candidate | Published module targets Laravel Go v0.1.1; candidate requires v0.2.0; Go 1.27 | [Go installation](../go/installation.md) |
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
 
@@ -61,8 +61,8 @@ PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are published. Install Rust from [crates.io
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
-| Rust | Published crate 0.1.0 supports Laravel Rust 0.1.x. Unpublished 0.2.0 draft candidate supports Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). | [published crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
-| Go | Official Laravel Go 0.1.1; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go guide](../go/index.md) |
+| Rust | Published crate 0.1.0 requires Laravel Rust `=0.1.5`. Unpublished 0.2.0 candidate requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). | [published crate 0.1.0](https://crates.io/crates/laravel-auditor) · [Rust guide](../rust/index.md) |
+| Go | Published module v0.1.0 targets Laravel Go v0.1.1. Unpublished v0.2.0 candidate requires v0.2.0 because of breaking authorization callback changes; Go 1.27 (1.27.0 and 1.27.4 tested) | [module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go guide](../go/index.md) |
 
 Laravel 13's [official PHP support range](https://laravel.com/php/docs/13.x/releases) is PHP 8.3–8.5; the PHP 8.6 job checks package compatibility beyond supported versions.
 
@@ -377,12 +377,12 @@ This guide is a maintainer runbook for independent package releases. Published v
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
 | Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
-| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0; supports Laravel Rust 0.1.x |
+| Cargo | 0.1.0 | rust/v0.1.0 | Published on [crates.io](https://crates.io/crates/laravel-auditor) as laravel-auditor 0.1.0; requires Laravel Rust `=0.1.5` |
 | Go modules | v0.1.0 | packages/go/v0.1.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
 
-The draft Rust 0.2.0 candidate is unpublished and supports Laravel Rust `>=0.2.0, <0.3.0`. Its version proposal reflects the breaking removal of Laravel Rust 0.1.x support. Use the local path installation documented in the [Rust installation guide](../rust/installation.md) to validate this candidate; do not present `=0.2.0` as a registry installable version until a crates.io release is verified.
+The Rust 0.2.0 candidate is unpublished and requires Laravel Rust `>=0.2.0, <0.3.0`. Its version proposal reflects the breaking move from the previous exact framework requirement `=0.1.5` to the 0.2.x line. The Go v0.2.0 candidate is also unpublished and raises the framework minimum from v0.1.1 to v0.2.0. Future tags are `rust/v0.2.0` and `packages/go/v0.2.0`; PHP remains v0.8.0. Use the local path installation documented in the [Rust installation guide](../rust/installation.md) to validate this candidate; do not present `=0.2.0` as a registry installable version until a crates.io release is verified.
 
 ## Required preflight
 
@@ -433,6 +433,15 @@ After each successful publication, update the corresponding release-status docum
 - PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.
 - Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.
 - Go: prepare notes from packages/go/CHANGELOG.md and its package guide.
+
+For the proposed Go v0.2.0 release, only after separate maintainer authorization and approval of the exact candidate commit, create and push the nested-module tag (never a root `v0.2.0` tag):
+
+~~~sh
+git tag -a packages/go/v0.2.0 <approved-candidate-sha> -m "Laravel Auditor Go v0.2.0"
+git push origin refs/tags/packages/go/v0.2.0
+~~~
+
+Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0` without a local replacement. The candidate remains unpublished until the public module resolution is confirmed. For Rust, run the read-only release preflight, then the Cargo publish dry run; publish and create `rust/v0.2.0` only after explicit authorization and registry permission checks.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
 
@@ -1891,7 +1900,7 @@ Copy the [manual change-review workflow](https://github.com/mrpunyapal/laravel-a
 
 > Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The package supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. Laravel Rust 0.1.x is outside this compatibility range because Cargo treats the two framework lines as separate pre-1.0 APIs. The provider registers console commands only.
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crate 0.1.0 requires Laravel Rust `=0.1.5`. The unpublished 0.2.0 candidate supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. Laravel Rust 0.1.x is outside this compatibility range because Cargo treats the two framework lines as separate pre-1.0 APIs. The provider registers console commands only.
 
 ## Start here
 
@@ -1911,7 +1920,7 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 ## Install with Cargo
 
-The published crate is `laravel-auditor` 0.1.0 and supports Laravel Rust 0.1.x. The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
+The published crate is `laravel-auditor` 0.1.0 and requires exactly Laravel Rust 0.1.5 (`=0.1.5`). The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
 
 For the released 0.1.0 package, add it as an optional dependency:
 
@@ -2053,7 +2062,7 @@ Repository integration tests read canonical fixtures directly. The archive embed
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. It provides read-only structural evidence and workflows for reviewing saved observations and agent-supplied findings.
+The published Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. The proposed v0.2.0 release candidate raises the minimum framework version to Laravel Go v0.2.0 to follow its breaking context-aware authorization APIs. The candidate has not been published; use the v0.1.0 installation instructions only for the released module.
 
 ## Start here
 
@@ -2076,6 +2085,8 @@ From your application module, install the published version:
 ```sh
 go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
 ```
+
+The published v0.1.0 targets Laravel Go v0.1.1. A proposed Auditor v0.2.0 candidate targets Laravel Go v0.2.0 and is not yet published. Validate that candidate with the documented local replacement; do not expect the future versioned install to resolve until its package release is authorized and published.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
@@ -2251,6 +2262,8 @@ go test -race ./...
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
 Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published first tag is `packages/go/v0.1.0`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+
+The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published `go.laravel.com` module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in `go.mod`. The normal compatibility matrix defines the supported floor.
 
 ## Troubleshooting
 

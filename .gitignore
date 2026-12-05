@@ -16,3 +16,6 @@ composer.lock
 /docs/og/preview/
 /docs/capturist.config.json
 /docs/og/.capturist-cache.json
+/docs/*/capturist.config.json
+/docs/*/og/preview/
+__pycache__/

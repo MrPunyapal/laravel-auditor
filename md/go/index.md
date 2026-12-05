@@ -5,7 +5,7 @@ order: 1
 slug: index
 ---
 
-Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. It provides read-only structural evidence and workflows for reviewing saved observations and agent-supplied findings.
+The published Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. The proposed v0.2.0 release candidate raises the minimum framework version to Laravel Go v0.2.0 to follow its breaking context-aware authorization APIs. The candidate has not been published; use the v0.1.0 installation instructions only for the released module.
 
 ## Start here
 

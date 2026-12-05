@@ -2,7 +2,7 @@
 
 > Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The package supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. Laravel Rust 0.1.x is outside this compatibility range because Cargo treats the two framework lines as separate pre-1.0 APIs. The provider registers console commands only.
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crate 0.1.0 requires Laravel Rust `=0.1.5`. The unpublished 0.2.0 candidate supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. Laravel Rust 0.1.x is outside this compatibility range because Cargo treats the two framework lines as separate pre-1.0 APIs. The provider registers console commands only.
 
 ## Start here
 
@@ -22,7 +22,7 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 ## Install with Cargo
 
-The published crate is `laravel-auditor` 0.1.0 and supports Laravel Rust 0.1.x. The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
+The published crate is `laravel-auditor` 0.1.0 and requires exactly Laravel Rust 0.1.5 (`=0.1.5`). The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
 
 For the released 0.1.0 package, add it as an optional dependency:
 

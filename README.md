@@ -25,8 +25,8 @@ PHP package requirements: **PHP 8.3+**, **Laravel 12 or 13**. Documented command
 | Package | Compatibility | Setup |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13 | [Composer](https://packagist.org/packages/mrpunyapal/laravel-auditor) · [PHP setup](#installation) · [PHP docs](https://mrpunyapal.github.io/laravel-auditor/php/) |
-| Rust | Auditor 0.2.0 candidate; official Laravel Rust `>=0.2.0, <0.3.0`, Rust 1.99+ | [crates.io package page](https://crates.io/crates/laravel-auditor) · [Rust docs](https://mrpunyapal.github.io/laravel-auditor/rust/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Official Laravel Go 0.1.1, Go 1.27 | [Go module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go docs](https://mrpunyapal.github.io/laravel-auditor/go/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+| Rust | Published Auditor 0.1.0 requires Laravel Rust `=0.1.5`; unpublished 0.2.0 candidate requires `>=0.2.0, <0.3.0`; Rust 1.99+ | [crates.io package page](https://crates.io/crates/laravel-auditor) · [Rust docs](https://mrpunyapal.github.io/laravel-auditor/rust/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
+| Go | Published Auditor v0.1.0 targets Laravel Go v0.1.1; unpublished v0.2.0 candidate requires v0.2.0; Go 1.27 | [Go module v0.1.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0) · [Go docs](https://mrpunyapal.github.io/laravel-auditor/go/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
 
 The native implementations are published independently: Rust 0.1.0 on crates.io and Go v0.1.0 as the nested Go module. Each package is independently distributed; the native packages share portable observation v1, without a common executable or cross-language runtime. See [multi-language architecture](md/overview/architecture.md) for coverage, compatibility and release status.
 

@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
-	go.laravel.com v0.1.1
+	go.laravel.com v0.2.0
 	golang.org/x/mod v0.42.0
 )
 
