@@ -4,13 +4,7 @@ use std::path::{Path, PathBuf};
 use laravel::Application;
 use laravel::console::{Console, clap};
 
-use serde_json::Value;
-#[cfg(any(
-    feature = "database-sqlite",
-    feature = "database-postgres",
-    feature = "database-mysql"
-))]
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::findings::{Artifact, Baseline as SavedBaseline, Findings};
 use crate::{Observation, Section};
