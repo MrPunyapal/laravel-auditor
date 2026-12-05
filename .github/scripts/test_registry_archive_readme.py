@@ -19,6 +19,17 @@ go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
 ```
 For development, use a local replacement.
 """
+RUST_LOCAL_DEV = """For monorepo development, use a path dependency:
+```toml
+[dependencies]
+laravel-auditor = { path = "../packages/rust" }
+```
+"""
+GO_LOCAL_DEV = """For monorepo development, use a local replacement:
+```sh
+go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=../packages/go
+```
+"""
 
 
 class RegistryReadmeTest(unittest.TestCase):
@@ -32,9 +43,33 @@ class RegistryReadmeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "registry version"):
             validate_go_readme(GO.replace("@v0.2.1", "@v0.2.0"), "0.2.1")
 
+    def test_go_install_must_be_in_the_first_shell_block(self):
+        later_install = GO.replace(
+            "go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1",
+            "go mod tidy",
+        ) + "\n```sh\ngo get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1\n```\n"
+        with self.assertRaisesRegex(ValueError, "registry version"):
+            validate_go_readme(later_install, "0.2.1")
+
+    def test_rust_primary_dependency_rejects_non_crates_io_sources(self):
+        examples = (
+            'version = "=0.2.1", path = "../packages/rust"',
+            'version = "=0.2.1", git = "https://example.invalid/laravel-auditor"',
+            'version = "=0.2.1", registry = "private-registry"',
+            'version = "=0.2.1", registry-index = "https://example.invalid/index"',
+        )
+        for source in examples:
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "alternate source"):
+                validate_rust_readme(
+                    RUST.replace('version = "=0.2.1", optional = true', f"{source}, optional = true"),
+                    "0.2.1",
+                )
+
     def test_rejects_stale_publication_status(self):
         with self.assertRaisesRegex(ValueError, "publication status"):
             validate_rust_readme(RUST + "This release is not published yet.", "0.2.1")
+        with self.assertRaisesRegex(ValueError, "publication status"):
+            validate_rust_readme(RUST + "This release is not published to crates.io.", "0.2.1")
         with self.assertRaisesRegex(ValueError, "publication status"):
             validate_go_readme(GO + "This is an unpublished candidate.", "0.2.1")
         with self.assertRaisesRegex(ValueError, "publication status"):
@@ -47,6 +82,10 @@ class RegistryReadmeTest(unittest.TestCase):
         local_go = GO.replace("go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1", "go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go=../packages/go")
         with self.assertRaisesRegex(ValueError, "local replacement"):
             validate_go_readme(local_go, "0.2.1")
+
+    def test_secondary_local_development_instructions_remain_allowed(self):
+        validate_rust_readme(RUST + RUST_LOCAL_DEV, "0.2.1")
+        validate_go_readme(GO + GO_LOCAL_DEV, "0.2.1")
 
 
 if __name__ == "__main__":
