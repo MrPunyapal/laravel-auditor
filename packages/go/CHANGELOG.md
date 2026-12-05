@@ -1,6 +1,6 @@
 # Laravel Auditor for Go — Changelog
 
-## Unreleased (proposed v0.2.0)
+## [v0.2.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.2.0) — 2026-12-05
 
 - Require Laravel Go v0.2.0, including context-aware authorization abilities and typed private/presence channel callbacks.
 - Update source-evidence conformance for context-aware `auth.Can`, `auth.Allows`, `auth.Authorize` and `auth.AuthorizeFor` calls.
@@ -8,7 +8,7 @@
 - Add an experimental scheduled check against the latest published Laravel Go module; passing it does not automatically expand the supported framework range.
 - Document that broadcast channel callback authorization is inspected by the agent but is not collected as a portable Auditor authorization record.
 
-The framework minimum increases from v0.1.1 to v0.2.0. This intentionally drops support for Laravel Go v0.1.1 and is a breaking compatibility change; the next Auditor Go version is v0.2.0.
+The framework minimum increases from v0.1.1 to v0.2.0. This intentionally drops support for Laravel Go v0.1.1 and is a breaking compatibility change. Go 1.27+. Published through the Go module proxy on 2026-12-05 as v0.2.0.
 
 ## [0.1.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.1.0) — 2026-12-03
 

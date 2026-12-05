@@ -2,7 +2,7 @@
 
 > Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crate 0.1.0 requires Laravel Rust `=0.1.5`. The unpublished 0.2.0 candidate supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. Laravel Rust 0.1.x is outside this compatibility range because Cargo treats the two framework lines as separate pre-1.0 APIs. The provider registers console commands only.
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crate 0.2.0 supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. The previous crate 0.1.0 requires exactly Laravel Rust `=0.1.5`. Laravel Rust 0.1.x is outside this compatibility range because Cargo treats the two framework lines as separate pre-1.0 APIs. The provider registers console commands only.
 
 ## Start here
 
@@ -18,30 +18,32 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 # Installation and production builds
 
-> Install the released crate or test the unpublished 0.2.0 candidate, and register it only in development builds.
+> Install Laravel Auditor for Rust and keep its provider out of production builds.
 
 ## Install with Cargo
 
-The published crate is `laravel-auditor` 0.1.0 and requires exactly Laravel Rust 0.1.5 (`=0.1.5`). The 0.2.0 candidate supports Laravel Rust 0.2.x and is not published to crates.io. Do not use the candidate registry version until a release is authorized and verified.
+The published crate is `laravel-auditor` 0.2.0. It supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
 
-For the released 0.1.0 package, add it as an optional dependency:
+Add the crate as an optional dependency and enable the SQLite collector when needed. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only:
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.1.0", optional = true }
+laravel-auditor = { version = "=0.2.0", optional = true, features = ["database-sqlite"] }
 ```
 
-To test the unpublished 0.2.0 candidate from a local Auditor checkout, use a path dependency. This example enables SQLite; choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only.
+For monorepo development, use this path dependency in place of the crates.io version requirement:
 
 ```toml
 [dependencies]
 laravel-auditor = { path = "../laravel-auditor/packages/rust", optional = true, features = ["database-sqlite"] }
+```
 
+Keep the application feature so production builds can exclude Auditor:
+
+```toml
 [features]
 auditor = ["dep:laravel-auditor"]
 ```
-
-Keep the application feature shown above so production builds can exclude Auditor.
 
 In the official application's `src/app.rs`, register the provider on its existing builder.
 

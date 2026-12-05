@@ -1,6 +1,6 @@
 # Laravel Auditor for Go
 
-The published Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. The proposed Auditor Go v0.2.0 release updates the minimum framework version to Laravel Go v0.2.0, which has breaking authorization API changes. It is not published yet; use the published installation below only with the released v0.1.0 module.
+The current published Laravel Auditor for Go is v0.2.0. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's breaking context-aware authorization API changes. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1.
 
 [Full Go documentation](https://mrpunyapal.github.io/laravel-auditor/go/).
 
@@ -9,7 +9,7 @@ The published Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.2
 From your application module, install the published version:
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.1.0
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0
 ```
 
 Add the build-tagged import and registration described below before running `go mod tidy` and `go mod verify`.
@@ -121,4 +121,4 @@ go test -race ./...
 
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
-Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published first tag is `packages/go/v0.1.0`. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published v0.2.0 module is tagged `packages/go/v0.2.0`; earlier v0.1.0 is tagged `packages/go/v0.1.0`. See the [release preparation guide](https://github.com/MrPunyapal/laravel-auditor/blob/main/md/overview/releasing.md). Major versions v2 and above also require the major version in the module path.

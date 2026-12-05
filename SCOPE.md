@@ -8,7 +8,7 @@ Laravel Auditor provides an AI coding agent with a repeatable, evidence-based au
 
 ## Multi-language scope
 
-The default branch contains native Rust and Go packages implementing portable observation v1, opt-in route/middleware, catalog, dependency, authorization and migration evidence, structural comparisons, migration indicators, findings/baseline workflows and native agent resources. Rust 0.1.0 is available on crates.io and Go v0.1.0 is available through the nested Go module. Partial observations cannot establish effective authorization, complete catalog visibility or deployment safety. No shared executable or cross-language runtime is required. See [architecture](md/overview/architecture.md), [Rust](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) and [Go](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) for scope and differences.
+The default branch contains native Rust and Go packages implementing portable observation v1, opt-in route/middleware, catalog, dependency, authorization and migration evidence, structural comparisons, migration indicators, findings/baseline workflows and native agent resources. Rust 0.2.0 is available on crates.io and Go v0.2.0 is available through the nested Go module. Partial observations cannot establish effective authorization, complete catalog visibility or deployment safety. No shared executable or cross-language runtime is required. See [architecture](md/overview/architecture.md), [Rust](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) and [Go](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) for scope and differences.
 
 ## Current PHP scope
 
