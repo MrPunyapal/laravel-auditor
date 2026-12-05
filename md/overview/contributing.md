@@ -81,4 +81,4 @@ If Docsmith is missing a feature this package needs, contribute it upstream in [
 
 ## Shared multi-language foundation
 
-See [multi-language architecture](architecture.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP v0.8.0, Rust 0.1.0 and Go v0.1.0 are independently published.
+See [multi-language architecture](architecture.md) for native-package scope and ownership. Run the repository-only [conformance check](https://github.com/MrPunyapal/laravel-auditor/tree/main/conformance) when updating shared contracts or fixtures. PHP v0.8.0, Rust 0.1.0 and Go v0.2.0 are independently published.

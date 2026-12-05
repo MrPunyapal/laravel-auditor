@@ -5,7 +5,7 @@ order: 1
 slug: index
 ---
 
-The published Laravel Auditor for Go v0.1.0 targets Laravel Go v0.1.1 and Go 1.27. The proposed v0.2.0 release candidate raises the minimum framework version to Laravel Go v0.2.0 to follow its breaking context-aware authorization APIs. The candidate has not been published; use the v0.1.0 installation instructions only for the released module.
+The current published Laravel Auditor for Go is v0.2.0. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.0 using the versioned Go module instructions.
 
 ## Start here
 
