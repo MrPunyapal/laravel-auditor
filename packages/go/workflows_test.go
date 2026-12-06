@@ -1,11 +1,148 @@
 package auditor_test
 
 import (
+	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"go.laravel.com/console"
 )
+
+func writeCiFixture(t *testing.T, value any) string {
+	t.Helper()
+	raw, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "artifact.json")
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestCiCommandSeverityThresholdsAndStatuses(t *testing.T) {
+	app := boot(t, true)
+	findings := []any{
+		map[string]any{"id": "critical", "title": "Critical", "domain": "security", "severity": "critical", "confidence": "confirmed", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "high", "title": "High", "domain": "security", "severity": "high", "confidence": "high", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "medium", "title": "Medium", "domain": "security", "severity": "medium", "confidence": "medium", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "low", "title": "Low", "domain": "security", "severity": "low", "confidence": "low", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "info", "title": "Info", "domain": "security", "severity": "info", "confidence": "low", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "fixed", "title": "Fixed", "domain": "security", "severity": "critical", "confidence": "high", "status": "fixed", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "accepted", "title": "Accepted", "domain": "security", "severity": "critical", "confidence": "high", "status": "accepted", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "dismissed", "title": "Dismissed", "domain": "security", "severity": "critical", "confidence": "high", "status": "dismissed", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+	}
+	path := writeCiFixture(t, findings)
+
+	for _, test := range []struct {
+		name      string
+		threshold string
+		want      string
+	}{
+		{name: "default high", threshold: "high", want: "2 open findings at or above high"},
+		{name: "critical", threshold: "critical", want: "1 open finding at or above critical"},
+		{name: "medium", threshold: "medium", want: "3 open findings at or above medium"},
+		{name: "low", threshold: "low", want: "4 open findings at or above low"},
+		{name: "info", threshold: "info", want: "5 open findings at or above info"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			args := []string{"auditor:ci", path}
+			if test.threshold != "high" {
+				args = append(args, "--fail-on", test.threshold)
+			}
+			stdout, stderr, err := callWithStreams(t, app, args...)
+			var exit *console.ExitError
+			if !errors.As(err, &exit) || exit.Code != 1 {
+				t.Fatalf("expected exit 1, got stdout=%q stderr=%q err=%v", stdout, stderr, err)
+			}
+			if stdout != "" || !strings.Contains(stderr, test.want) {
+				t.Fatalf("unexpected result stdout=%q stderr=%q", stdout, stderr)
+			}
+			if strings.Contains(stderr, path) || strings.Contains(stderr, "Synthetic") {
+				t.Fatalf("CI output disclosed input details: %q", stderr)
+			}
+		})
+	}
+}
+
+func TestCiCommandBaselineAndRegressionPolicies(t *testing.T) {
+	app := boot(t, true)
+	current := []any{
+		map[string]any{"id": "new", "title": "New", "domain": "security", "severity": "high", "confidence": "high", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "raised", "title": "Raised", "domain": "security", "severity": "high", "confidence": "high", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "reopened", "title": "Reopened", "domain": "security", "severity": "high", "confidence": "high", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "persistent", "title": "Persistent", "domain": "security", "severity": "high", "confidence": "high", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+		map[string]any{"id": "fixed", "title": "Fixed", "domain": "security", "severity": "high", "confidence": "high", "status": "fixed", "summary": "Synthetic", "why_it_matters": "Synthetic"},
+	}
+	findingsPath := writeCiFixture(t, current)
+	baselineV2 := writeCiFixture(t, map[string]any{
+		"format": "laravel-auditor.findings-baseline", "version": 2,
+		"findings": []any{
+			map[string]any{"id": "raised", "rule_id": "rule", "title": "Raised", "domain": "security", "severity": "low", "status": "open"},
+			map[string]any{"id": "reopened", "rule_id": "rule", "title": "Reopened", "domain": "security", "severity": "high", "status": "fixed"},
+			map[string]any{"id": "persistent", "rule_id": "rule", "title": "Persistent", "domain": "security", "severity": "high", "status": "open"},
+			map[string]any{"id": "fixed", "rule_id": "rule", "title": "Fixed", "domain": "security", "severity": "high", "status": "open"},
+		},
+	})
+
+	stdout, stderr, err := callWithStreams(t, app, "auditor:ci", findingsPath, "--baseline", baselineV2)
+	var exit *console.ExitError
+	if !errors.As(err, &exit) || exit.Code != 1 || !strings.Contains(stderr, "CI failed: 1 new open finding at or above high") || stdout != "" {
+		t.Fatalf("new-only policy stdout=%q stderr=%q err=%v", stdout, stderr, err)
+	}
+	stdout, stderr, err = callWithStreams(t, app, "auditor:ci", findingsPath, "--baseline", baselineV2, "--fail-on-regression")
+	if !errors.As(err, &exit) || exit.Code != 1 || stdout != "" ||
+		!strings.Contains(stderr, "CI failed: 3 new or regressed open findings at or above high") {
+		t.Fatalf("regression policy stdout=%q stderr=%q err=%v", stdout, stderr, err)
+	}
+
+	baselineV1 := writeCiFixture(t, map[string]any{
+		"format": "laravel-auditor.findings-baseline", "version": 1,
+		"findings": []any{
+			map[string]any{"id": "new", "rule_id": "rule", "title": "New", "domain": "security", "severity": "high"},
+			map[string]any{"id": "raised", "rule_id": "rule", "title": "Raised", "domain": "security", "severity": "low"},
+			map[string]any{"id": "reopened", "rule_id": "rule", "title": "Reopened", "domain": "security", "severity": "high"},
+			map[string]any{"id": "persistent", "rule_id": "rule", "title": "Persistent", "domain": "security", "severity": "high"},
+			map[string]any{"id": "fixed", "rule_id": "rule", "title": "Fixed", "domain": "security", "severity": "high"},
+		},
+	})
+	if stdout, _, err := callWithStreams(t, app, "auditor:ci", findingsPath, "--baseline", baselineV1); err != nil || stdout != "" {
+		t.Fatalf("version 1 new-only policy: stdout=%q err=%v", stdout, err)
+	}
+	if _, _, err := callWithStreams(t, app, "auditor:ci", findingsPath, "--baseline", baselineV1, "--fail-on-regression"); err == nil || !strings.Contains(err.Error(), "version 2") {
+		t.Fatalf("version 1 regression policy should fail closed: %v", err)
+	}
+}
+
+func TestCiCommandInvalidInputFailsClosed(t *testing.T) {
+	app := boot(t, true)
+	valid := writeCiFixture(t, []any{})
+	missing := filepath.Join(t.TempDir(), "private-missing-findings.json")
+	if stdout, _, err := callWithStreams(t, app, "auditor:ci", missing); err == nil || stdout != "" || strings.Contains(err.Error(), missing) {
+		t.Fatalf("missing findings were not rejected safely: stdout=%q err=%v", stdout, err)
+	}
+	malformed := writeCiFixture(t, map[string]any{"findings": "not-an-array"})
+	if stdout, _, err := callWithStreams(t, app, "auditor:ci", malformed); err == nil || stdout != "" || strings.Contains(err.Error(), malformed) {
+		t.Fatalf("malformed findings were not rejected safely: stdout=%q err=%v", stdout, err)
+	}
+	baseline := writeCiFixture(t, []any{})
+	if stdout, _, err := callWithStreams(t, app, "auditor:ci", valid, "--baseline", baseline); err == nil || stdout != "" || strings.Contains(err.Error(), baseline) {
+		t.Fatalf("malformed baseline was not rejected safely: stdout=%q err=%v", stdout, err)
+	}
+	if _, _, err := callWithStreams(t, app, "auditor:ci", valid, "--fail-on", "urgent"); err == nil || !strings.Contains(err.Error(), "--fail-on") {
+		t.Fatalf("invalid threshold should be a usage error: %v", err)
+	}
+	if _, _, err := callWithStreams(t, app, "auditor:ci", valid, "--fail-on-regression"); err == nil || !strings.Contains(err.Error(), "--fail-on-regression") {
+		t.Fatalf("regression mode without baseline should be a usage error: %v", err)
+	}
+	if _, _, err := callWithStreams(t, app, "auditor:ci", valid, "--baseline="); err == nil || !strings.Contains(err.Error(), "--baseline") {
+		t.Fatalf("empty baseline path should be a usage error: %v", err)
+	}
+}
 
 func TestFindingWorkflowsAndSkillInstallation(t *testing.T) {
 	app := boot(t, true)

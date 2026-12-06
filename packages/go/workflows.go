@@ -73,6 +73,7 @@ func workflowCommands(source *SourceScope) []laravel.Command {
 		jsonCommand{"auditor:report", "Summarize explicitly supplied findings", []laravel.Argument{findings}, findingsReport},
 		jsonCommand{"auditor:baseline", "Generate a deterministic findings baseline", []laravel.Argument{findings}, baselineSnapshot},
 		jsonCommand{"auditor:baseline:compare", "Review finding changes against a baseline", []laravel.Argument{baseline, findings}, baselineComparison},
+		&ciCommand{},
 		&reviewCommand{},
 		jsonCommand{"auditor:migration-risk", "Inspect selected Go migration source for structural review indicators",
 			[]laravel.Argument{{Name: "driver", Description: "Optional engine guidance: sqlite, pgsql, mysql, mariadb"}}, migrationRisk(source)},
@@ -166,23 +167,29 @@ func findingStatus(finding record) string {
 }
 
 func readBaseline(ctx context.Context, path string) (map[string]record, error) {
+	result, _, err := readBaselineDocument(ctx, path)
+	return result, err
+}
+
+func readBaselineDocument(ctx context.Context, path string) (map[string]record, json.Number, error) {
 	raw, err := readArtifact(ctx, path)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if !validArtifact(raw, "findings-baseline") {
-		return nil, errors.New("invalid findings baseline")
+		return nil, "", errors.New("invalid findings baseline")
 	}
+	document := raw.(map[string]any)
 	result := map[string]record{}
-	for _, entry := range raw.(map[string]any)["findings"].([]any) {
+	for _, entry := range document["findings"].([]any) {
 		finding := entry.(map[string]any)
 		id := finding["id"].(string)
 		if strings.TrimSpace(id) == "" || result[id] != nil {
-			return nil, errors.New("baseline findings must have unique non-empty IDs")
+			return nil, "", errors.New("baseline findings must have unique non-empty IDs")
 		}
 		result[id] = finding
 	}
-	return result, nil
+	return result, document["version"].(json.Number), nil
 }
 
 func baselineComparison(ctx context.Context, args []string) (any, error) {
@@ -228,6 +235,109 @@ func compareFindings(previous map[string]record, current []record) record {
 	}
 	slices.Sort(absent)
 	return record{"new": added, "persistent": persistent, "absent": absent, "regressions": regressions}
+}
+
+type stringOption struct {
+	value string
+	set   bool
+}
+
+func (o *stringOption) String() string { return o.value }
+func (o *stringOption) Set(value string) error {
+	o.value, o.set = value, true
+	return nil
+}
+
+type ciCommand struct {
+	failOn           string
+	baseline         stringOption
+	failOnRegression bool
+}
+
+func (*ciCommand) Name() string { return "auditor:ci" }
+func (*ciCommand) Description() string {
+	return "Fail CI when supplied findings meet a severity policy"
+}
+func (*ciCommand) Arguments() []laravel.Argument {
+	return []laravel.Argument{{Name: "findings", Description: "Findings array, findings wrapper, or report JSON file", Required: true}}
+}
+func (c *ciCommand) Flags(flags *flag.FlagSet) {
+	flags.StringVar(&c.failOn, "fail-on", "high", "Minimum severity that fails CI: critical, high, medium, low, or info")
+	flags.Var(&c.baseline, "baseline", "Optional same-scope findings baseline JSON file")
+	flags.BoolVar(&c.failOnRegression, "fail-on-regression", false, "Also fail on severity increases or reopened findings; requires a version 2 baseline")
+}
+
+func (c *ciCommand) Run(ctx context.Context, con *console.Console) error {
+	if len(con.Args) != 1 {
+		return console.Usagef("pass one findings JSON file")
+	}
+	if slices.Index(severityOrder, c.failOn) < 0 {
+		return console.Usagef("`--fail-on` must be `critical`, `high`, `medium`, `low`, or `info`")
+	}
+	if c.baseline.set && c.baseline.value == "" {
+		return console.Usagef("`--baseline` requires a non-empty file path")
+	}
+	if c.failOnRegression && !c.baseline.set {
+		return console.Usagef("`--fail-on-regression` requires `--baseline`")
+	}
+
+	findings, err := readFindings(ctx, con.Args[0])
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return errors.New("could not read or validate findings")
+	}
+	candidates := map[string]bool{}
+	policy := "open findings"
+	if c.baseline.set {
+		previous, version, err := readBaselineDocument(ctx, c.baseline.value)
+		if err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			return errors.New("could not read or validate baseline")
+		}
+		if c.failOnRegression && version != "2" {
+			return errors.New("`--fail-on-regression` requires a version 2 status-aware baseline")
+		}
+		comparison := compareFindings(previous, findings)
+		for _, id := range comparison["new"].([]string) {
+			candidates[id] = true
+		}
+		policy = "new open findings"
+		if c.failOnRegression {
+			for _, regression := range comparison["regressions"].([]record) {
+				candidates[regression["id"].(string)] = true
+			}
+			policy = "new or regressed open findings"
+		}
+	} else {
+		for _, finding := range findings {
+			candidates[finding["id"].(string)] = true
+		}
+	}
+
+	threshold := slices.Index(severityOrder, c.failOn)
+	blocking := 0
+	for _, finding := range findings {
+		if !candidates[finding["id"].(string)] || findingStatus(finding) != "open" {
+			continue
+		}
+		if slices.Index(severityOrder, finding["severity"].(string)) >= threshold {
+			blocking++
+		}
+	}
+	if blocking == 0 {
+		con.Successf("CI passed: no %s at or above %s.", policy, c.failOn)
+		return nil
+	}
+	label := strings.TrimSuffix(policy, "s")
+	if blocking != 1 {
+		label += "s"
+	}
+	con.Errorf("CI failed: %d %s at or above %s.", blocking, label, c.failOn)
+	return console.Exit(1)
 }
 
 type reviewCommand struct{ migrationRiskFile string }

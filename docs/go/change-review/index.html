@@ -51,7 +51,7 @@
                 </header>
                 <div class="doc-body">
                     <h2 id="review-changes-and-install-agent-resources">Review changes and install agent resources</h2>
-<p>Commands print JSON to standard output except for the installer, which prints the installed relative directory.</p>
+<p>Commands print JSON to standard output except for the installer and CI policy gate. The installer prints its installed relative directory; <code>auditor:ci</code> writes a concise status to standard error and uses its exit status for the gate result.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -77,6 +77,10 @@
 <td>Accept version 1 and 2 baselines and report new, persistent and absent identities, as well as severity increases and reopenings. An absent finding does not establish remediation.</td>
 </tr>
 <tr>
+<td><code>auditor:ci FINDINGS [--fail-on LEVEL] [--baseline FILE] [--fail-on-regression]</code></td>
+<td>Fail with exit status 1 when open findings meet the threshold (default <code>high</code>). A baseline checks only new open findings; regression mode also checks severity increases and reopened findings and requires a version 2 status-aware baseline. Invalid input fails closed; usage errors exit 2. This checks only the supplied findings and scope and does not infer Git changes.</td>
+</tr>
+<tr>
 <td><code>auditor:review [--migration-risk FILE] BEFORE AFTER [FINDINGS [BASELINE]]</code></td>
 <td>Combine a portable comparison and explicitly supplied artifacts. Optional evidence remains null when omitted. The Go review envelope references the shared finding schema and has its own schema for portable comparisons.</td>
 </tr>
@@ -91,7 +95,7 @@
 <pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">tags</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">.</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:install</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">codex</span><span class="token">
 </span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">go</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">run</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">tags</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">.</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">auditor:snapshot</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&gt;</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">before.json</span><span class="token">
 </span></span></code></pre>
-<p>Configure the <a href="../context/">evidence scopes</a> before capture. Ask the coding agent to use the installed Go audit skill, verify observations against source, and produce shared-schema findings. Use <code>auditor:report</code> and <code>auditor:baseline</code> on the supplied findings. The native review command combines explicit inputs; it does not run an autonomous source audit.</p>
+<p>Configure the <a href="../context/">evidence scopes</a> before capture. Ask the coding agent to use the installed Go audit skill, verify observations against source, and produce shared-schema findings. Use <code>auditor:report</code> and <code>auditor:baseline</code> on the supplied findings. <code>auditor:ci</code> is an opt-in policy gate for that explicit findings file; it does not inspect the source or infer audit scope. The native review command combines explicit inputs; it does not run an autonomous source audit.</p>
 
                 </div>
                 <footer class="doc-meta">
