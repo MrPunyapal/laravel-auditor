@@ -17,7 +17,7 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 | --- | --- | --- | --- |
 | PHP | [v0.8.0](https://packagist.org/packages/mrpunyapal/laravel-auditor) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
 | Rust | [0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) | Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+. Historical 0.1.0 requires Laravel Rust `=0.1.5` | [Rust installation](../rust/installation.md) |
-| Go | [v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) | Laravel Go v0.2.0; Go 1.27+ | [Go installation](../go/installation.md) |
+| Go | [v0.2.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0) | Laravel Go v0.2.0; Go 1.27+ | [Go installation](../go/installation.md) |
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
 
@@ -313,7 +313,7 @@ See the [change review guide](../php/change-review.md) for how to capture eviden
 - [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
 - [x] Final release readiness and PHP, Rust and Go publications.
 
-PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.2.1 and Go v0.2.1 are independently released; the native packages remain independently versioned and have distinct framework compatibility ranges. See [architecture](architecture.md) and [release preparation](releasing.md).
+PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.2.1 is released; Go v0.2.1 is tagged and awaiting public proxy availability; the native packages remain independently versioned and have distinct framework compatibility ranges. See [architecture](architecture.md) and [release preparation](releasing.md).
 
 ## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
 
@@ -376,7 +376,7 @@ This guide is a maintainer runbook for independent package releases. Published v
 | --- | --- | --- | --- |
 | Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
 | Cargo | 0.2.1 | rust/v0.2.1 | Published on [crates.io](https://crates.io/crates/laravel-auditor/0.2.1); requires Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99+ |
-| Go modules | v0.2.1 | packages/go/v0.2.1 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1); targets Laravel Go v0.2.0 and Go 1.27+ |
+| Go modules | v0.2.0 | packages/go/v0.2.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0); targets Laravel Go v0.2.0 and Go 1.27+ |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
 

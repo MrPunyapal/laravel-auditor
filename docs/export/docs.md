@@ -19,7 +19,7 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 | --- | --- | --- | --- |
 | PHP | [v0.8.0](https://packagist.org/packages/mrpunyapal/laravel-auditor) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
 | Rust | [0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) | Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+. Historical 0.1.0 requires Laravel Rust `=0.1.5` | [Rust installation](../rust/installation.md) |
-| Go | [v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) | Laravel Go v0.2.0; Go 1.27+ | [Go installation](../go/installation.md) |
+| Go | [v0.2.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0) | Laravel Go v0.2.0; Go 1.27+ | [Go installation](../go/installation.md) |
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
 
@@ -315,7 +315,7 @@ See the [change review guide](../php/change-review.md) for how to capture eviden
 - [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
 - [x] Final release readiness and PHP, Rust and Go publications.
 
-PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.2.1 and Go v0.2.1 are independently released; the native packages remain independently versioned and have distinct framework compatibility ranges. See [architecture](architecture.md) and [release preparation](releasing.md).
+PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.2.1 is released; Go v0.2.1 is tagged and awaiting public proxy availability; the native packages remain independently versioned and have distinct framework compatibility ranges. See [architecture](architecture.md) and [release preparation](releasing.md).
 
 ## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
 
@@ -378,7 +378,7 @@ This guide is a maintainer runbook for independent package releases. Published v
 | --- | --- | --- | --- |
 | Composer | v0.8.0 | v0.8.0 | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor) as v0.8.0; existing package name and public contracts remain unchanged |
 | Cargo | 0.2.1 | rust/v0.2.1 | Published on [crates.io](https://crates.io/crates/laravel-auditor/0.2.1); requires Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99+ |
-| Go modules | v0.2.1 | packages/go/v0.2.1 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1); targets Laravel Go v0.2.0 and Go 1.27+ |
+| Go modules | v0.2.0 | packages/go/v0.2.0 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0); targets Laravel Go v0.2.0 and Go 1.27+ |
 
 Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the [Go module reference](https://go.dev/ref/mod#vcs-version) and [Cargo publishing guide](https://doc.rust-lang.org/cargo/reference/publishing.html).
 
@@ -2074,7 +2074,7 @@ Repository integration tests read canonical fixtures directly. The archive embed
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-The current published Laravel Auditor for Go is v0.2.1. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.1 using the versioned Go module instructions.
+The current Laravel Auditor for Go version verified through the public proxy is v0.2.0. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.0 using the versioned Go module instructions.
 
 ## Start here
 
@@ -2095,10 +2095,10 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 From your application module, install the published version:
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0
 ```
 
-Auditor Go v0.2.1 is published and targets Laravel Go v0.2.0 and Go 1.27 or later. Auditor v0.1.0 remains available for applications on Laravel Go v0.1.1. For monorepo development, use the optional local replacement below instead of the published module.
+Auditor Go v0.2.0 is the latest version verified through the public proxy. v0.2.1 is tagged; proxy availability is pending. and targets Laravel Go v0.2.0 and Go 1.27 or later. Auditor v0.1.0 remains available for applications on Laravel Go v0.1.1. For monorepo development, use the optional local replacement below instead of the published module.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
@@ -2274,7 +2274,7 @@ go test -race ./...
 
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
-Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published Go module uses the versioned nested tag `packages/go/v0.2.1`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published Go module uses the versioned nested tag `packages/go/v0.2.0`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
 
 The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published `go.laravel.com` module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in `go.mod`. The normal compatibility matrix defines the supported floor.
 
