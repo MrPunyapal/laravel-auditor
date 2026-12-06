@@ -5,7 +5,7 @@ order: 1
 slug: index
 ---
 
-The current Laravel Auditor for Go version verified through the public proxy is v0.2.0. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.0 using the versioned Go module instructions.
+The current published Laravel Auditor for Go is v0.2.1. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.1 using the versioned Go module instructions.
 
 ## Start here
 
