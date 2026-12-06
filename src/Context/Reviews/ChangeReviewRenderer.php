@@ -99,6 +99,26 @@ final class ChangeReviewRenderer
 
         $lines[] = 'Route registration order changed: '.($changes['route_order']['changed'] ? 'yes' : 'no');
 
+        if (isset($changes['configuration'])) {
+            $configuration = $changes['configuration'];
+            $lines[] = '';
+            $lines[] = self::heading('Configuration compatibility', $markdown);
+
+            if ($configuration['status'] === 'omitted') {
+                $lines[] = 'Not compared: configuration evidence was omitted from one or both snapshots.';
+            } else {
+                foreach ($configuration['changed'] as $change) {
+                    $lines[] = '- Changed '.self::value($change['key'], $markdown).': '.self::value($change['before'], $markdown).' → '.self::value($change['after'], $markdown);
+                }
+                foreach ($configuration['unchanged'] as $key) {
+                    $lines[] = '- Unchanged '.self::value($key, $markdown);
+                }
+                foreach ($configuration['evidence'] as $item) {
+                    $lines[] = '- Evidence '.self::value($item['key'], $markdown).': '.self::value($item['before_status'], $markdown).' → '.self::value($item['after_status'], $markdown);
+                }
+            }
+        }
+
         if ($changes['route_order']['changed']) {
             $lines[] = '- Before: '.self::value($changes['route_order']['before'], $markdown);
             $lines[] = '- After: '.self::value($changes['route_order']['after'], $markdown);

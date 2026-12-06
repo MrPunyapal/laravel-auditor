@@ -25,7 +25,7 @@ final class SnapshotBuilder
     /**
      * @return array<string, mixed>
      */
-    public function capture(bool $withSchema = false, bool $withProvenance = false): array
+    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false): array
     {
         $provenance = $withProvenance ? SnapshotProvenance::capture() : null;
         $routes = $this->context->get('routes')->collect();
@@ -100,6 +100,10 @@ final class SnapshotBuilder
 
         if ($withSchema) {
             $sections['schema'] = $this->schema();
+        }
+
+        if ($withConfiguration) {
+            $sections['configuration'] = ConfigurationSnapshot::capture();
         }
 
         return [
