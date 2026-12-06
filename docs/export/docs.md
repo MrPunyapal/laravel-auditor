@@ -56,13 +56,13 @@ Install only for development and audit trusted application code. Application boo
 
 # Multi-language architecture
 
-PHP v0.8.0, Rust 0.2.0 and Go v0.2.0 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0). Each distribution is independently versioned and verified against its release source.
+PHP v0.8.0, Rust 0.2.1 and Go v0.2.1 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1). Each distribution is independently versioned and verified against its release source.
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
-| Rust | Published crate 0.2.0 requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). Historical 0.1.0 requires Laravel Rust `=0.1.5`. | [crate 0.2.0](https://crates.io/crates/laravel-auditor/0.2.0) · [Rust guide](../rust/index.md) |
-| Go | Published module v0.2.0 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27 (1.27.0 and 1.27.4 tested). Historical v0.1.0 targets Laravel Go v0.1.1. | [module v0.2.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0) · [Go guide](../go/index.md) |
+| Rust | Published crate 0.2.1 requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). Historical 0.1.0 requires Laravel Rust `=0.1.5`. | [crate 0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) · [Rust guide](../rust/index.md) |
+| Go | Published module v0.2.1 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27 (1.27.0 and 1.27.4 tested). Historical v0.1.0 targets Laravel Go v0.1.1. | [module v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) · [Go guide](../go/index.md) |
 
 Laravel 13's [official PHP support range](https://laravel.com/php/docs/13.x/releases) is PHP 8.3–8.5; the PHP 8.6 job checks package compatibility beyond supported versions.
 
@@ -88,7 +88,7 @@ No shared executable core, FFI, cross-language subprocess bridge, telemetry or m
 | Migrations | Structural and selected PHP source review | Registered, declared and applied evidence; selected source indicators | Registered, declared and applied evidence; selected source indicators |
 | Dependencies | Composer/npm context and advisory exports | Resolved Cargo metadata | Resolved Go module build list |
 | Findings and baselines | Existing reports and v1/v2 baselines | Native JSON reports and baseline comparison | Native reports and v1/v2 baseline comparison |
-| Unified review | PHP review, provenance, Git scope and CI gate | Portable compare and separate source/risk reports | Native portable review combining supplied evidence |
+| Unified review | PHP review, provenance, Git scope and CI gate | Native review combines portable comparison and supplied findings/artifacts; migration source and risk indicators remain separate | Native portable review combining supplied evidence |
 | Agent setup | Boost, standalone skills and MCP | Native Codex and Claude skills | Native Codex, Claude Code and Copilot skills |
 
 Full PHP workflow parity is not claimed. Native commands have different flags and artifact formats. Consult each native guide for exact commands, disclosure configuration and unsupported features. PHP snapshot v1 is not portable observation v1. Compare portable observations only when producer language/framework, section scope and intended application environment match; this is not cross-framework equivalence verification.
@@ -1641,6 +1641,16 @@ php artisan auditor:compare before.json after.json
 
 Snapshots include route metadata, registered gates, policy mappings, policy filenames, and middleware aliases, without environment variables or application source.
 
+Configuration compatibility metadata is separately opt-in with `--configuration`:
+
+~~~bash
+php artisan auditor:snapshot --configuration --output=before.json
+php artisan auditor:snapshot --configuration --output=after.json
+php artisan auditor:compare before.json after.json
+~~~
+
+This records only a fixed set of normalized categories: app environment, debug mode, and database, cache, queue and session drivers. Unknown custom values are omitted; missing and unsupported values are marked without recording their contents. Connection/store names, application names, raw values, URLs, credentials, arbitrary environment strings and secret hashes are never serialized. This is compatibility evidence, not a full configuration dump or a claim that two environments are equivalent. A comparison is `complete` only when all categories have comparable evidence, `partial` when one or more categories are omitted, unavailable or unsupported, and `omitted` when either snapshot lacks the optional section. Partial results still report changes for categories that could be compared.
+
 To include **live database schema shape**, explicitly enable the read-only schema collector on both sides:
 
 ~~~bash
@@ -1863,6 +1873,8 @@ These views include coverage, route and authorization changes, schema changes, m
 The two inputs are snapshots previously created with `auditor:snapshot` in comparable application environments. The command does **not** switch Git revisions, execute migrations, run an AI coding agent, or collect live state. Review snapshots with the same route-cache state.
 
 The report includes route and authorization changes from the existing snapshot comparator. When **both** snapshots include complete optional database schema sections, it also includes structural migration risk indicators. If neither snapshot includes a schema, the report explicitly marks schema review as not covered. A mismatch or incomplete snapshot fails rather than producing a clean result.
+
+When both snapshots were captured with `--configuration`, the review also compares the fixed, privacy-preserving configuration categories documented in [Context snapshots](snapshots.md). Configuration comparison coverage is explicitly `complete` or `partial`; a missing section in either snapshot is `omitted`, not unchanged. Partial comparisons retain changes supported by observed evidence and identify categories without comparable evidence. Configuration values outside the reviewed allowlists are never included.
 
 To include a complete current audit's findings and compare them with a historical baseline:
 

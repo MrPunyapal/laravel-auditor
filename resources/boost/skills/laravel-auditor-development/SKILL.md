@@ -62,6 +62,8 @@ php artisan auditor:context --list
 php artisan auditor:context project_info
 ```
 
+For explicitly requested compatibility comparisons, capture snapshots with `php artisan auditor:snapshot --configuration`. This includes only allowlisted normalized categories and never stores raw values, configured names, URLs, credentials, or secret hashes. Compare snapshots using `php artisan auditor:compare before.json after.json`.
+
 ### 5. Run an audit
 
 Ask the agent to use the `laravel-audit` skill to perform a structured, evidence-based audit of the application.

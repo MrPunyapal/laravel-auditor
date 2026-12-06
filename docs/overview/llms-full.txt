@@ -10,7 +10,7 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 
 Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.
 
-# Multi-language architecture PHP v0.8.0, Rust 0.2.0 and Go v0.2.0 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0). Each distribution is independently versioned and verified against its release source. | Package | Framework and toolchain | Guide | | --- | --- | --- | | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) | | Rust | Published crate 0.2.0 requires Laravel Rust `>=0.2.0,
+# Multi-language architecture PHP v0.8.0, Rust 0.2.1 and Go v0.2.1 are published. Install Rust from [crates.io](https://crates.io/crates/laravel-auditor) and Go from the [versioned module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1). Each distribution is independently versioned and verified against its release source. | Package | Framework and toolchain | Guide | | --- | --- | --- | | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) | | Rust | Published crate 0.2.1 requires Laravel Rust `>=0.2.0,
 
 ---
 

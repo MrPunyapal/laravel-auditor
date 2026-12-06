@@ -97,23 +97,38 @@ final class SnapshotComparator
             $schemaChanged = $schema['added'] !== [] || $schema['removed'] !== [] || $schema['modified'] !== [];
         }
 
+        $configurationChanges = [];
+        $configurationSummary = [];
+        $configurationChanged = false;
+
+        if (array_key_exists('configuration', $before['sections']) || array_key_exists('configuration', $after['sections'])) {
+            $configuration = isset($before['sections']['configuration'], $after['sections']['configuration'])
+                ? ConfigurationSnapshot::compare($before['sections']['configuration'], $after['sections']['configuration'])
+                : ['status' => 'omitted', 'complete' => false, 'changed' => [], 'unchanged' => [], 'evidence' => []];
+            $configurationChanges = ['configuration' => $configuration];
+            $configurationSummary = ['configuration_changed' => count($configuration['changed'])];
+            $configurationChanged = $configuration['changed'] !== [];
+        }
+
         return [
             'format' => 'laravel-auditor-snapshot-diff',
             'version' => SnapshotBuilder::VERSION,
             'complete' => true,
             'provenance' => $provenance,
-            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged,
+            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged,
             'summary' => [
                 'routes_added' => count($added),
                 'routes_removed' => count($removed),
                 'routes_modified' => count($modified),
                 'route_order_changed' => $orderChanged,
                 ...$schemaSummary,
+                ...$configurationSummary,
             ],
             'changes' => [
                 'routes' => ['added' => $added, 'removed' => $removed, 'modified' => $modified],
                 'authorization' => $authorization,
                 ...$schemaChanges,
+                ...$configurationChanges,
                 'route_order' => [
                     'changed' => $orderChanged,
                     'before' => $orderChanged ? $this->routesInOrder($beforeShared, $oldRoutes) : [],
@@ -167,6 +182,10 @@ final class SnapshotComparator
             if (! is_string($model) || ! is_string($policy)) {
                 throw new RuntimeException('Snapshot contains an invalid policy mapping.');
             }
+        }
+
+        if (array_key_exists('configuration', $sections)) {
+            ConfigurationSnapshot::validate(is_array($sections['configuration']) ? $sections['configuration'] : []);
         }
     }
 
