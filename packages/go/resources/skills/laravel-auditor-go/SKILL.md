@@ -10,6 +10,7 @@ Run the application with its development-only Auditor build tag. See the package
 3. Review migration declarations, registered and applied names separately. Run `auditor:migration-risk DRIVER` for selected source. Verify locking, transaction behavior and data handling against a representative database fixture.
 4. Read the resolved Go module list with its workspace and replacements in mind. Confirm the deployment build tags and package imports separately.
 5. Write evidence-backed findings using `finding.schema.json`. Use `auditor:report`, `auditor:baseline` and `auditor:review` on complete, explicitly selected artifacts. Keep IDs stable and distinguish a missing finding from a verified fix.
+6. Use `auditor:ci FINDINGS` as an opt-in threshold gate (default `high`). Baseline mode checks new open findings; regression mode requires a version 2 status-aware baseline and also checks severity increases or reopenings. Invalid findings and baselines fail closed. A passing result applies only to the findings and scope you supplied; the command does not infer Git changes.
 
 See [methodology.md](methodology.md) for severity, confidence and verification. Limit collected data to approved structural metadata. Keep credentials, database values, SQL expressions, private paths and raw source out of shared artifacts.
 

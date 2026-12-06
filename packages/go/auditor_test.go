@@ -65,9 +65,15 @@ func fixtureGlobal(r *web.Request, next web.Next) *web.Response { return next(r)
 
 func call(t *testing.T, app *laravel.App, args ...string) (string, error) {
 	t.Helper()
+	stdout, _, err := callWithStreams(t, app, args...)
+	return stdout, err
+}
+
+func callWithStreams(t *testing.T, app *laravel.App, args ...string) (string, string, error) {
+	t.Helper()
 	var stdout, stderr bytes.Buffer
 	err := app.Call(t.Context(), console.New(nil, &stdout, &stderr), args...)
-	return stdout.String(), err
+	return stdout.String(), stderr.String(), err
 }
 
 const emptyObservation = `{
