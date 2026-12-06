@@ -3,6 +3,7 @@
 </div>
 
 <p align="center">
+    <strong>PHP</strong><br>
     <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor"><img src="https://img.shields.io/packagist/v/mrpunyapal/laravel-auditor.svg?style=flat-square" alt="Packagist"></a>
     <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor"><img src="https://img.shields.io/packagist/php-v/mrpunyapal/laravel-auditor.svg?style=flat-square" alt="PHP from Packagist"></a>
     <a href="https://github.com/mrpunyapal/laravel-auditor/actions"><img alt="GitHub Workflow Status (main)" src="https://img.shields.io/github/actions/workflow/status/mrpunyapal/laravel-auditor/tests.yml?branch=main&label=Tests&style=flat-square"></a>
@@ -10,6 +11,24 @@
     <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor"><img src="https://badge.laravel.cloud/badge/mrpunyapal/laravel-auditor?style=flat-square" alt="Laravel Version Compatibility"></a>
     <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor"><img src="https://badge.laravel.cloud/php-badge/mrpunyapal/laravel-auditor?style=flat-square" alt="PHP Version Compatibility"></a>
     <a href="https://laravel.com/docs/boost#third-party-package-skills"><img src="https://badge.laravel.cloud/boost-badge.svg?style=flat-square" alt="Laravel Boost Skill"></a>
+</p>
+
+<p align="center">
+    <strong>Rust</strong><br>
+    <a href="https://crates.io/crates/laravel-auditor"><img src="https://img.shields.io/crates/v/laravel-auditor?style=flat-square" alt="Crates.io version"></a>
+    <a href="https://crates.io/crates/laravel-auditor"><img src="https://img.shields.io/crates/msrv/laravel-auditor?label=Rust%20MSRV&style=flat-square" alt="Minimum supported Rust version"></a>
+    <a href="https://crates.io/crates/laravel-auditor"><img src="https://img.shields.io/crates/d/laravel-auditor?style=flat-square" alt="Crates.io total downloads"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/rust/Cargo.toml"><img src="https://img.shields.io/badge/Laravel%20Rust-0.2.x-FF2D20?style=flat-square" alt="Laravel Rust compatibility: 0.2.x"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/actions/workflows/rust.yml"><img src="https://img.shields.io/github/actions/workflow/status/MrPunyapal/laravel-auditor/rust.yml?branch=main&label=Rust%20CI&style=flat-square" alt="Rust CI (main)"></a>
+</p>
+
+<p align="center">
+    <strong>Go</strong><br>
+    <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1"><img src="https://img.shields.io/badge/Go%20module-v0.2.1-007D9C?style=flat-square" alt="Go module version v0.2.1"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/go.mod"><img src="https://img.shields.io/github/go-mod/go-version/MrPunyapal/laravel-auditor/main?filename=packages%2Fgo%2Fgo.mod&label=Go%20minimum&style=flat-square" alt="Minimum Go version"></a>
+    <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go"><img src="https://pkg.go.dev/badge/github.com/MrPunyapal/laravel-auditor/packages/go.svg" alt="Go Reference"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/go.mod"><img src="https://img.shields.io/badge/Laravel%20Go-v0.2.0-FF2D20?style=flat-square" alt="Laravel Go compatibility: v0.2.0"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/actions/workflows/go.yml"><img src="https://img.shields.io/github/actions/workflow/status/MrPunyapal/laravel-auditor/go.yml?branch=main&label=Go%20CI&style=flat-square" alt="Go CI (main)"></a>
 </p>
 
 Laravel Auditor equips an existing AI coding agent with a specialized, evidence-based methodology and toolset for auditing Laravel applications.
@@ -25,10 +44,10 @@ PHP package requirements: **PHP 8.3+**, **Laravel 12 or 13**. Documented command
 | Package | Compatibility | Setup |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13 | [Composer](https://packagist.org/packages/mrpunyapal/laravel-auditor) · [PHP setup](#installation) · [PHP docs](https://mrpunyapal.github.io/laravel-auditor/php/) |
-| Rust | Published Auditor 0.2.0 requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+. Historical 0.1.0 requires exactly Laravel Rust `=0.1.5`. | [crates.io 0.2.0](https://crates.io/crates/laravel-auditor/0.2.0) · [Rust docs](https://mrpunyapal.github.io/laravel-auditor/rust/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
-| Go | Published Auditor v0.2.0 targets Laravel Go v0.2.0 and Go 1.27+. Historical v0.1.0 targets Laravel Go v0.1.1. | [Go module v0.2.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0) · [Go docs](https://mrpunyapal.github.io/laravel-auditor/go/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
+| Rust | Published Auditor 0.2.1 requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+. Historical 0.1.0 requires exactly Laravel Rust `=0.1.5`. | [crates.io 0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) · [Rust docs](https://mrpunyapal.github.io/laravel-auditor/rust/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/rust) |
+| Go | Published Auditor v0.2.1 targets Laravel Go v0.2.0 and Go 1.27+. Historical v0.1.0 targets Laravel Go v0.1.1. | [Go module v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) · [Go docs](https://mrpunyapal.github.io/laravel-auditor/go/) · [Package guide](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go) |
 
-The native implementations are published independently: Rust 0.2.0 on crates.io and Go v0.2.0 as the nested Go module. Each package is independently distributed; the native packages share portable observation v1, without a common executable or cross-language runtime. See [multi-language architecture](md/overview/architecture.md) for coverage, compatibility and release status.
+The native implementations are published independently: Rust 0.2.1 on crates.io and Go v0.2.1 as the nested Go module. Each package is independently distributed; the native packages share portable observation v1, without a common executable or cross-language runtime. See [multi-language architecture](md/overview/architecture.md) for coverage, compatibility and release status.
 
 The remainder of this README describes the **PHP package** (including Boost, Artisan and MCP). Native commands and capabilities differ.
 

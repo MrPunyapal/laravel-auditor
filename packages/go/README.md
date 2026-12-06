@@ -1,5 +1,13 @@
 # Laravel Auditor for Go
 
+<p align="center">
+    <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1"><img src="https://img.shields.io/badge/Go%20module-v0.2.1-007D9C?style=flat-square" alt="Go module version v0.2.1"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/go.mod"><img src="https://img.shields.io/github/go-mod/go-version/MrPunyapal/laravel-auditor/main?filename=packages%2Fgo%2Fgo.mod&label=Go%20minimum&style=flat-square" alt="Minimum Go version"></a>
+    <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go"><img src="https://pkg.go.dev/badge/github.com/MrPunyapal/laravel-auditor/packages/go.svg" alt="Go Reference"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/go.mod"><img src="https://img.shields.io/badge/Laravel%20Go-v0.2.0-FF2D20?style=flat-square" alt="Laravel Go compatibility: v0.2.0"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/actions/workflows/go.yml"><img src="https://img.shields.io/github/actions/workflow/status/MrPunyapal/laravel-auditor/go.yml?branch=main&label=Go%20CI&style=flat-square" alt="Go CI (main)"></a>
+</p>
+
 Laravel Auditor for Go v0.2.1 targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's breaking context-aware authorization API changes. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1.
 
 [Full Go documentation](https://mrpunyapal.github.io/laravel-auditor/go/).
