@@ -39,6 +39,9 @@
                 "database_schema": {
                     "type": "boolean"
                 },
+                "configuration": {
+                    "type": "boolean"
+                },
                 "migration_source": {
                     "type": "boolean"
                 },
@@ -144,6 +147,9 @@
                                 "route_order_changed": {
                                     "type": "boolean"
                                 },
+                                "configuration_changed": {
+                                    "$ref": "#/$defs/count"
+                                },
                                 "tables_added": {
                                     "$ref": "#/$defs/count"
                                 },
@@ -190,6 +196,16 @@
                                 },
                                 "schema": {
                                     "$ref": "#/$defs/diffLists"
+                                },
+                                "configuration": {
+                                    "type": "object",
+                                    "required": ["status", "changed", "unchanged", "evidence"],
+                                    "properties": {
+                                        "status": {"enum": ["compared", "omitted"]},
+                                        "changed": {"type": "array"},
+                                        "unchanged": {"type": "array", "items": {"type": "string"}},
+                                        "evidence": {"type": "array"}
+                                    }
                                 }
                             }
                         },
