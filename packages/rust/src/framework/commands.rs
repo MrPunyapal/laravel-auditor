@@ -375,6 +375,122 @@ fn finding_ids(findings: &Value) -> Vec<String> {
         .collect()
 }
 
+/// Apply a fail-closed severity policy to explicitly supplied findings.
+#[derive(clap::Parser)]
+#[command(name = "auditor:ci")]
+pub(super) struct Ci {
+    /// JSON findings array, findings wrapper, or report produced by an audit agent.
+    #[arg(long)]
+    findings: PathBuf,
+    /// Minimum severity that fails CI.
+    #[arg(long = "fail-on", default_value = "high", value_parser = ["critical", "high", "medium", "low", "info"])]
+    fail_on: String,
+    /// Optional same-scope findings baseline.
+    #[arg(long)]
+    baseline: Option<PathBuf>,
+    /// Fail for new or regressed open findings; requires a v2 status-aware baseline.
+    #[arg(long, requires = "baseline")]
+    fail_on_regression: bool,
+}
+
+#[laravel::console::command]
+impl Ci {
+    async fn handle(self, console: &mut Console) -> laravel::Result<u8> {
+        let finding_scope = match (self.baseline.is_some(), self.fail_on_regression) {
+            (false, _) => "open findings",
+            (true, false) => "new open findings",
+            (true, true) => "new or regressed open findings",
+        };
+        match self.evaluate() {
+            Ok(blocking) if blocking.is_empty() => {
+                console.line(format!(
+                    "CI passed: no {finding_scope} at or above {}.",
+                    self.fail_on,
+                ));
+                Ok(0)
+            }
+            Ok(blocking) => {
+                console.error(format!(
+                    "CI failed: {} {finding_scope} at or above {}: {}",
+                    blocking.len(),
+                    self.fail_on,
+                    blocking.join(", ")
+                ));
+                Ok(1)
+            }
+            Err(message) => {
+                console.error(message);
+                Ok(1)
+            }
+        }
+    }
+}
+
+impl Ci {
+    fn evaluate(&self) -> Result<Vec<String>, &'static str> {
+        let findings =
+            read_findings(&self.findings).map_err(|_| "could not read or validate findings")?;
+        let baseline = self
+            .baseline
+            .as_ref()
+            .map(|path| {
+                let input = std::fs::read_to_string(path).map_err(|_| "could not read baseline")?;
+                SavedBaseline::read(&input).map_err(|_| "invalid baseline document")
+            })
+            .transpose()?;
+        if self.fail_on_regression
+            && !baseline
+                .as_ref()
+                .is_some_and(SavedBaseline::has_status_history)
+        {
+            return Err("--fail-on-regression requires a version 2 status-aware --baseline");
+        }
+        let values = findings.values();
+
+        let candidates = match &baseline {
+            Some(baseline) => {
+                let comparison = baseline.compare(&findings);
+                let mut ids = finding_ids(&comparison["new"])
+                    .into_iter()
+                    .collect::<std::collections::BTreeSet<_>>();
+                if self.fail_on_regression {
+                    ids.extend(
+                        comparison["regressions"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(|entry| entry["id"].as_str().map(str::to_owned)),
+                    );
+                }
+                ids
+            }
+            None => values
+                .iter()
+                .filter_map(|finding| finding["id"].as_str().map(str::to_owned))
+                .collect(),
+        };
+        let threshold = severity_rank(&self.fail_on).ok_or("unknown severity threshold")?;
+        Ok(values
+            .iter()
+            .filter(|finding| {
+                candidates.contains(finding["id"].as_str().unwrap_or_default())
+                    && finding["status"].as_str().unwrap_or("open") == "open"
+                    && finding["severity"]
+                        .as_str()
+                        .and_then(severity_rank)
+                        .is_some_and(|rank| rank >= threshold)
+            })
+            .filter_map(|finding| finding["id"].as_str().map(str::to_owned))
+            .collect())
+    }
+}
+
+fn severity_rank(severity: &str) -> Option<usize> {
+    ["info", "low", "medium", "high", "critical"]
+        .iter()
+        .position(|candidate| *candidate == severity)
+}
+
 /// Render a shared JSON report from explicit findings.
 #[derive(clap::Parser)]
 #[command(name = "auditor:report")]

@@ -411,7 +411,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         ], framework_packages
         help_text = command(True, "list").stdout
         assert all(f"auditor:{name}" in help_text for name in
-                   ("context", "compare", "review", "report", "baseline", "migration-risk", "install"))
+                   ("context", "compare", "review", "ci", "report", "baseline", "migration-risk", "install"))
         enabled_symbols = run(["nm", "-C", str(binary)], app).stdout
         assert "laravel_auditor::" in enabled_symbols
         assert json.loads(command(True, "route:list", "--json").stdout) == native
@@ -527,6 +527,50 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         baseline.write_text(command(True, "auditor:baseline", "--findings", str(findings), "--with-status").stdout)
         report = json.loads(command(True, "auditor:report", "--findings", str(findings), "--baseline", str(baseline)).stdout)
         assert not report["baseline"]["regressions"] and report["baseline"]["summary"]["persistent"] > 0
+        ci_high = command(True, "auditor:ci", "--findings", str(findings), expected=1)
+        assert "F-2026-0001" in ci_high.stderr and "at or above high" in ci_high.stderr
+        assert command(True, "auditor:ci", "--findings", str(findings), "--fail-on", "critical").stdout
+        ci_medium = command(True, "auditor:ci", "--findings", str(findings), "--fail-on", "medium", expected=1)
+        assert "F-2026-0001" in ci_medium.stderr and "F-2026-0002" in ci_medium.stderr
+        baseline_ci = command(True, "auditor:ci", "--findings", str(findings), "--baseline", str(baseline))
+        assert "no new open findings" in baseline_ci.stdout
+        closed_history = json.loads(findings.read_text())
+        for finding in closed_history["findings"]:
+            finding["status"] = "fixed"
+        closed_findings = temp / "closed-findings.json"
+        closed_findings.write_text(json.dumps(closed_history))
+        assert command(True, "auditor:ci", "--findings", str(closed_findings)).stdout
+        baseline_v1 = temp / "baseline-v1.json"
+        baseline_v1.write_text(command(True, "auditor:baseline", "--findings", str(findings)).stdout)
+        assert command(True, "auditor:ci", "--findings", str(findings), "--baseline", str(baseline_v1)).stdout
+        assert command(True, "auditor:ci", "--findings", str(findings), "--baseline", str(baseline_v1),
+                       "--fail-on-regression", expected=1).stdout == ""
+        fixed_history = json.loads(findings.read_text())
+        fixed_history["findings"][0]["status"] = "fixed"
+        fixed_findings = temp / "fixed-findings.json"
+        fixed_findings.write_text(json.dumps(fixed_history))
+        fixed_baseline = temp / "fixed-baseline.json"
+        fixed_baseline.write_text(command(True, "auditor:baseline", "--findings", str(fixed_findings),
+                                          "--with-status").stdout)
+        reopened = command(True, "auditor:ci", "--findings", str(findings), "--baseline", str(fixed_baseline),
+                           "--fail-on-regression", expected=1)
+        assert "F-2026-0001" in reopened.stderr and "F-2026-0002" not in reopened.stderr
+        assert "new or regressed open findings" in reopened.stderr
+        malformed_findings = temp / "malformed-findings.json"
+        malformed_findings.write_text('{"findings": [], "findings": []}')
+        malformed_ci = command(True, "auditor:ci", "--findings", str(malformed_findings), expected=1)
+        assert malformed_ci.stdout == "" and "could not read or validate findings" in malformed_ci.stderr
+        assert str(malformed_findings) not in malformed_ci.stderr
+        malformed_baseline = temp / "malformed-baseline.json"
+        malformed_baseline.write_text("[]")
+        invalid_baseline_ci = command(True, "auditor:ci", "--findings", str(findings),
+                                      "--baseline", str(malformed_baseline), expected=1)
+        assert invalid_baseline_ci.stdout == "" and "invalid baseline document" in invalid_baseline_ci.stderr
+        assert str(malformed_baseline) not in invalid_baseline_ci.stderr
+        missing_findings = command(True, "auditor:ci", "--findings", str(temp / "missing-findings.json"), expected=1)
+        assert missing_findings.stdout == "" and "could not read or validate findings" in missing_findings.stderr
+        assert str(temp) not in missing_findings.stderr
+        assert command(True, "auditor:ci", "--findings", str(findings), "--fail-on", "urgent", expected=2).stdout == ""
         review_before = temp / "review-before.json"
         review_after = temp / "review-after.json"
         review_before.write_text(output)
