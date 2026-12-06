@@ -28,7 +28,6 @@
             "required": [
                 "routes_and_authorization",
                 "database_schema",
-                "configuration",
                 "migration_source",
                 "findings_supplied",
                 "baseline_compared"
