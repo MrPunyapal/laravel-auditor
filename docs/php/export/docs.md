@@ -1185,6 +1185,16 @@ php artisan auditor:compare before.json after.json
 
 Snapshots include route metadata, registered gates, policy mappings, policy filenames, and middleware aliases, without environment variables or application source.
 
+Configuration compatibility metadata is separately opt-in with `--configuration`:
+
+~~~bash
+php artisan auditor:snapshot --configuration --output=before.json
+php artisan auditor:snapshot --configuration --output=after.json
+php artisan auditor:compare before.json after.json
+~~~
+
+This records only a fixed set of normalized categories: app environment, debug mode, and database, cache, queue and session drivers. Unknown custom values are omitted; missing and unsupported values are marked without recording their contents. Connection/store names, application names, raw values, URLs, credentials, environment values and secret hashes are never serialized. This is compatibility evidence, not a full configuration dump or a claim that two environments are equivalent. Compare only snapshots captured with the same option; when one snapshot lacks the section, the comparison reports it omitted rather than unchanged.
+
 To include **live database schema shape**, explicitly enable the read-only schema collector on both sides:
 
 ~~~bash
@@ -1407,6 +1417,8 @@ These views include coverage, route and authorization changes, schema changes, m
 The two inputs are snapshots previously created with `auditor:snapshot` in comparable application environments. The command does **not** switch Git revisions, execute migrations, run an AI coding agent, or collect live state. Review snapshots with the same route-cache state.
 
 The report includes route and authorization changes from the existing snapshot comparator. When **both** snapshots include complete optional database schema sections, it also includes structural migration risk indicators. If neither snapshot includes a schema, the report explicitly marks schema review as not covered. A mismatch or incomplete snapshot fails rather than producing a clean result.
+
+When both snapshots were captured with `--configuration`, the review also compares the fixed, privacy-preserving configuration categories documented in [Context snapshots](snapshots.md). Older snapshots without that optional section are reported as omitted, not as unchanged. Configuration values outside the reviewed allowlists are never included.
 
 To include a complete current audit's findings and compare them with a historical baseline:
 

@@ -26,6 +26,8 @@ The two inputs are snapshots previously created with `auditor:snapshot` in compa
 
 The report includes route and authorization changes from the existing snapshot comparator. When **both** snapshots include complete optional database schema sections, it also includes structural migration risk indicators. If neither snapshot includes a schema, the report explicitly marks schema review as not covered. A mismatch or incomplete snapshot fails rather than producing a clean result.
 
+When both snapshots were captured with `--configuration`, the review also compares the fixed, privacy-preserving configuration categories documented in [Context snapshots](snapshots.md). Older snapshots without that optional section are reported as omitted, not as unchanged. Configuration values outside the reviewed allowlists are never included.
+
 To include a complete current audit's findings and compare them with a historical baseline:
 
 ~~~bash
