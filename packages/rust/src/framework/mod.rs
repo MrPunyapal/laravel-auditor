@@ -64,6 +64,7 @@ impl ServiceProvider for AuditorServiceProvider {
         app.commands().add::<commands::Context>();
         app.commands().add::<commands::Compare>();
         app.commands().add::<commands::Review>();
+        app.commands().add::<commands::Ci>();
         app.commands().add::<commands::Report>();
         app.commands().add::<commands::Baseline>();
         app.commands().add::<commands::MigrationRisk>();

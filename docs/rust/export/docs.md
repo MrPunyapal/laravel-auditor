@@ -107,11 +107,15 @@ cargo run --quiet --features auditor -- auditor:migration-risk --source-root .
 cargo run --quiet --features auditor -- auditor:baseline --findings findings.json --with-status > baseline.json
 cargo run --quiet --features auditor -- auditor:report --findings findings.json --baseline baseline.json --domain database > report.json
 cargo run --quiet --features auditor -- auditor:review before.json after.json --findings findings.json --baseline baseline.json --migration-risk migration-risk.json > review.json
+cargo run --quiet --features auditor -- auditor:ci --findings findings.json --fail-on high
+cargo run --quiet --features auditor -- auditor:ci --findings findings.json --baseline baseline.json --fail-on-regression
 cargo run --quiet --features auditor -- auditor:install --agent codex --dry-run
 cargo run --quiet --features auditor -- auditor:install --agent codex
 ```
 
 Migration signals identify selected syntactic operations, including drops, changes and raw SQL calls. Inspect the referenced source and confirm driver behavior before assigning consequences. Portable changes and migration signals are distinct from findings. `auditor:review` combines comparisons of two saved portable observations with optional validated findings, baseline and Rust migration-risk artifacts. It reads only the supplied files; it does not capture new evidence, run migrations or assess deployment safety. Review the output and supplied findings before sharing them.
+
+`auditor:ci` fails on open findings at or above `--fail-on` (default `high`). With `--baseline`, only new open findings are considered. `--fail-on-regression` also fails on severity increases or reopened open findings and requires a version 2 baseline created with `auditor:baseline --with-status`. Version 1 baselines support new-finding checks only. Exit 0 means the selected policy passed; exit 1 means blocking findings or invalid input; exit 2 means command argument parsing failed. The command does not infer audit scope or inspect Git changes.
 
 ## Feature parity with the PHP package
 
@@ -119,7 +123,7 @@ Migration signals identify selected syntactic operations, including drops, chang
 | --- | --- |
 | Context and snapshot workflows | Native provider, capture and comparison for all six portable sections. Route capture is opt-in and display-level. PHP snapshot and diff artifacts use their own schemas. |
 | Migration review | Registered, declared and applied evidence with structural operation candidates. Arbitrary Rust, helper calls, macros and transaction or locking behavior require source review and driver verification. |
-| Findings, baseline and review workflows | Shared JSON findings reports and baseline v1/v2 comparisons, plus a native versioned Rust change-review envelope. Rust does not generate PHP snapshot or PHP change-review artifacts, or provide PHP's `auditor:ci` severity gate, SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion. |
+| Findings, baseline and review workflows | Shared JSON findings reports and baseline v1/v2 comparisons, a native versioned Rust change-review envelope, and an opt-in `auditor:ci` severity/new/regression gate. Rust does not generate PHP snapshot or PHP change-review artifacts, or provide SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion. |
 | Ecosystem context and agent tools | Cargo metadata and project-local Codex and Claude skills. Composer advisory checks, Eloquent and PHP-specific rules, Laravel Boost adapters and the PHP MCP server are PHP integrations. |
 
 `auditor:report` accepts a shared JSON findings array or an object containing one. Supply `--domain` for each domain actually audited. Optional baseline input uses the shared v1 or v2 format. Version 2 records lifecycle status and enables reopened detection. Both versions can detect severity increases. An absent finding ID only indicates absence from the current input. The Rust library exposes schema validation for findings, reports, baselines, the PHP change-review artifact and the native Rust change-review artifact. Reports and change reviews serialize the supplied findings, so review sensitive details in those inputs before export.

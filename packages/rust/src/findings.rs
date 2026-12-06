@@ -187,6 +187,11 @@ impl Baseline {
             "regressions": regressions, "states": new_states,
             "notes": ["An absent ID means it was absent from the current findings file.", "Use findings produced with the same audit scope."]})
     }
+
+    #[cfg(feature = "framework")]
+    pub(crate) fn has_status_history(&self) -> bool {
+        self.with_status
+    }
 }
 
 fn index(list: &[Value]) -> Result<BTreeMap<String, Value>, Error> {
