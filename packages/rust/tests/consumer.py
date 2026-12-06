@@ -51,7 +51,7 @@ def verify_archive(archive, directory):
             ("contracts/methodology.md", "resources/methodology.md"),
             *[
                 (f"resources/auditor/schema/{name}.schema.json", f"resources/schema/{name}.schema.json")
-                for name in ("finding", "report", "findings-baseline", "change-review")
+                for name in ("finding", "report", "findings-baseline", "change-review", "rust-change-review")
             ],
         ]:
             assert package.extractfile(top + destination).read() == (ROOT / source).read_bytes()
@@ -411,7 +411,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         ], framework_packages
         help_text = command(True, "list").stdout
         assert all(f"auditor:{name}" in help_text for name in
-                   ("context", "compare", "report", "baseline", "migration-risk", "install"))
+                   ("context", "compare", "review", "report", "baseline", "migration-risk", "install"))
         enabled_symbols = run(["nm", "-C", str(binary)], app).stdout
         assert "laravel_auditor::" in enabled_symbols
         assert json.loads(command(True, "route:list", "--json").stdout) == native
@@ -527,6 +527,28 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         baseline.write_text(command(True, "auditor:baseline", "--findings", str(findings), "--with-status").stdout)
         report = json.loads(command(True, "auditor:report", "--findings", str(findings), "--baseline", str(baseline)).stdout)
         assert not report["baseline"]["regressions"] and report["baseline"]["summary"]["persistent"] > 0
+        review_before = temp / "review-before.json"
+        review_after = temp / "review-after.json"
+        review_before.write_text(output)
+        review_after.write_text(output)
+        risk_path = temp / "migration-risk.json"
+        risk_path.write_text(risk.stdout)
+        review = json.loads(command(True, "auditor:review", str(review_before), str(review_after),
+                                    "--findings", str(findings), "--baseline", str(baseline),
+                                    "--migration-risk", str(risk_path)).stdout)
+        assert review["format"] == "laravel-auditor-rust-change-review" and review["version"] == 1
+        assert set(review["comparison"]) == {"routes", "route_order", "schema", "dependencies", "authorization", "migrations"}
+        assert review["comparison"]["dependencies"]["status"] == "not_requested"
+        assert review["findings_count"] == len(review["findings"]) > 0
+        assert review["baseline"]["persistent"] and not review["baseline"]["regressions"]
+        assert review["migration_risk"]["scope"] == "rust.syntax.database.migrations"
+        assert "deployment safety" in " ".join(review["limitations"])
+        malformed_risk = temp / "invalid-risk.json"
+        malformed_risk.write_text("[]")
+        assert command(True, "auditor:review", str(review_before), str(review_after),
+                       "--migration-risk", str(malformed_risk), expected=1).stdout == ""
+        assert command(True, "auditor:review", str(review_before), str(review_after),
+                       "--baseline", str(baseline), expected=2).stdout == ""
         dry_run = command(True, "auditor:install", "--agent", "codex", "--root", str(temp), "--dry-run")
         assert all(skill["status"] == "would_install" for skill in json.loads(dry_run.stdout)["skills"])
         assert not (temp / ".agents").exists()
