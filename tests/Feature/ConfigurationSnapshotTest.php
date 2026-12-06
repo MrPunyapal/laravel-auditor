@@ -7,7 +7,6 @@ use LaravelAuditor\Context\Reviews\ChangeReviewBuilder;
 use LaravelAuditor\Context\Reviews\ChangeReviewRenderer;
 use LaravelAuditor\Context\Snapshots\SnapshotBuilder;
 use LaravelAuditor\Context\Snapshots\SnapshotComparator;
-use RuntimeException;
 
 it('leaves existing snapshots unchanged unless configuration capture is explicitly selected', function () {
     $snapshot = app(SnapshotBuilder::class)->capture();
