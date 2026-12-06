@@ -28,6 +28,16 @@ php artisan auditor:compare before.json after.json
 
 This records only a fixed set of normalized categories: app environment, debug mode, and database, cache, queue and session drivers. Unknown custom values are omitted; missing and unsupported values are marked without recording their contents. Connection/store names, application names, raw values, URLs, credentials, arbitrary environment strings and secret hashes are never serialized. This is compatibility evidence, not a full configuration dump or a claim that two environments are equivalent. A comparison is `complete` only when all categories have comparable evidence, `partial` when one or more categories are omitted, unavailable or unsupported, and `omitted` when either snapshot lacks the optional section. Partial results still report changes for categories that could be compared.
 
+Composer dependency evidence is also opt-in with `--dependencies`:
+
+~~~bash
+php artisan auditor:snapshot --dependencies --output=before.json
+php artisan auditor:snapshot --dependencies --output=after.json
+php artisan auditor:compare before.json after.json
+~~~
+
+This reads `composer.json` and `composer.lock` as files. It does not run Composer, install or update dependencies, access the network, or inspect `vendor/`. The snapshot includes only package name, locked version, production/development scope, and direct/transitive relationship. It never includes version constraints, repository definitions or URLs, source/dist URLs or references, credentials, or other package metadata. Direct requirements are matched against locked packages and declared `provide`/`replace` links. A missing or malformed lockfile is marked unavailable; a lockfile without development package data or a manifest/lock mismatch is marked partial. Comparisons are emitted only when both sides have complete dependency evidence; otherwise the report names the coverage state and withholds package differences rather than implying no changes.
+
 To include **live database schema shape**, explicitly enable the read-only schema collector on both sides:
 
 ~~~bash
