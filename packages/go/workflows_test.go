@@ -1,6 +1,7 @@
 package auditor_test
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -9,6 +10,19 @@ import (
 
 	"go.laravel.com/console"
 )
+
+func writeCiFixture(t *testing.T, value any) string {
+	t.Helper()
+	raw, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "artifact.json")
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
 
 func TestCiCommandSeverityThresholdsAndStatuses(t *testing.T) {
 	app := boot(t, true)
@@ -22,7 +36,7 @@ func TestCiCommandSeverityThresholdsAndStatuses(t *testing.T) {
 		map[string]any{"id": "accepted", "title": "Accepted", "domain": "security", "severity": "critical", "confidence": "high", "status": "accepted", "summary": "Synthetic", "why_it_matters": "Synthetic"},
 		map[string]any{"id": "dismissed", "title": "Dismissed", "domain": "security", "severity": "critical", "confidence": "high", "status": "dismissed", "summary": "Synthetic", "why_it_matters": "Synthetic"},
 	}
-	path := writeFindingFixture(t, findings)
+	path := writeCiFixture(t, findings)
 
 	for _, test := range []struct {
 		name      string
@@ -64,8 +78,8 @@ func TestCiCommandBaselineAndRegressionPolicies(t *testing.T) {
 		map[string]any{"id": "persistent", "title": "Persistent", "domain": "security", "severity": "high", "confidence": "high", "summary": "Synthetic", "why_it_matters": "Synthetic"},
 		map[string]any{"id": "fixed", "title": "Fixed", "domain": "security", "severity": "high", "confidence": "high", "status": "fixed", "summary": "Synthetic", "why_it_matters": "Synthetic"},
 	}
-	findingsPath := writeFindingFixture(t, current)
-	baselineV2 := writeFindingFixture(t, map[string]any{
+	findingsPath := writeCiFixture(t, current)
+	baselineV2 := writeCiFixture(t, map[string]any{
 		"format": "laravel-auditor.findings-baseline", "version": 2,
 		"findings": []any{
 			map[string]any{"id": "raised", "rule_id": "rule", "title": "Raised", "domain": "security", "severity": "low", "status": "open"},
@@ -86,7 +100,7 @@ func TestCiCommandBaselineAndRegressionPolicies(t *testing.T) {
 		t.Fatalf("regression policy stdout=%q stderr=%q err=%v", stdout, stderr, err)
 	}
 
-	baselineV1 := writeFindingFixture(t, map[string]any{
+	baselineV1 := writeCiFixture(t, map[string]any{
 		"format": "laravel-auditor.findings-baseline", "version": 1,
 		"findings": []any{
 			map[string]any{"id": "new", "rule_id": "rule", "title": "New", "domain": "security", "severity": "high"},
@@ -106,16 +120,16 @@ func TestCiCommandBaselineAndRegressionPolicies(t *testing.T) {
 
 func TestCiCommandInvalidInputFailsClosed(t *testing.T) {
 	app := boot(t, true)
-	valid := writeFindingFixture(t, []any{})
+	valid := writeCiFixture(t, []any{})
 	missing := filepath.Join(t.TempDir(), "private-missing-findings.json")
 	if stdout, _, err := callWithStreams(t, app, "auditor:ci", missing); err == nil || stdout != "" || strings.Contains(err.Error(), missing) {
 		t.Fatalf("missing findings were not rejected safely: stdout=%q err=%v", stdout, err)
 	}
-	malformed := writeFindingFixture(t, map[string]any{"findings": "not-an-array"})
+	malformed := writeCiFixture(t, map[string]any{"findings": "not-an-array"})
 	if stdout, _, err := callWithStreams(t, app, "auditor:ci", malformed); err == nil || stdout != "" || strings.Contains(err.Error(), malformed) {
 		t.Fatalf("malformed findings were not rejected safely: stdout=%q err=%v", stdout, err)
 	}
-	baseline := writeFindingFixture(t, []any{})
+	baseline := writeCiFixture(t, []any{})
 	if stdout, _, err := callWithStreams(t, app, "auditor:ci", valid, "--baseline", baseline); err == nil || stdout != "" || strings.Contains(err.Error(), baseline) {
 		t.Fatalf("malformed baseline was not rejected safely: stdout=%q err=%v", stdout, err)
 	}
