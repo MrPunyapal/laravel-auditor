@@ -8,6 +8,27 @@ use LaravelAuditor\Context\Reviews\ChangeReviewRenderer;
 use LaravelAuditor\Context\Snapshots\SnapshotBuilder;
 use LaravelAuditor\Context\Snapshots\SnapshotComparator;
 
+/** @param array<string, mixed> $snapshot @return array<string, mixed> */
+function completeConfigurationSnapshot(array $snapshot): array
+{
+    $values = [
+        'app.debug' => false,
+        'app.environment' => 'testing',
+        'database.driver' => 'sqlite',
+        'cache.driver' => 'array',
+        'queue.driver' => 'sync',
+        'session.driver' => 'file',
+    ];
+
+    foreach ($snapshot['sections']['configuration']['entries'] as &$entry) {
+        $entry = ['key' => $entry['key'], 'status' => 'observed', 'value' => $values[$entry['key']]];
+    }
+    unset($entry);
+    $snapshot['sections']['configuration']['status'] = 'observed';
+
+    return $snapshot;
+}
+
 it('leaves existing snapshots unchanged unless configuration capture is explicitly selected', function () {
     $snapshot = app(SnapshotBuilder::class)->capture();
     $review = app(ChangeReviewBuilder::class)->review($snapshot, $snapshot);
@@ -60,35 +81,59 @@ it('omits unapproved configuration values rather than persisting them', function
 });
 
 it('reports normalized changes and conservatively marks comparisons with old snapshots omitted', function () {
-    config(['app.debug' => false]);
-    $before = app(SnapshotBuilder::class)->capture(withConfiguration: true);
-    config(['app.debug' => true]);
-    $after = app(SnapshotBuilder::class)->capture(withConfiguration: true);
+    $before = completeConfigurationSnapshot(app(SnapshotBuilder::class)->capture(withConfiguration: true));
+    $after = $before;
+    foreach ($after['sections']['configuration']['entries'] as &$entry) {
+        if ($entry['key'] === 'app.debug') {
+            $entry['value'] = true;
+        }
+    }
+    unset($entry);
     $diff = app(SnapshotComparator::class)->compare($before, $after);
 
     expect($diff['has_changes'])->toBeTrue()
+        ->and($diff['changes']['configuration']['status'])->toBe('complete')
+        ->and($diff['changes']['configuration']['complete'])->toBeTrue()
         ->and($diff['changes']['configuration']['changed'])->toContain(['key' => 'app.debug', 'before' => false, 'after' => true]);
 
     $old = app(SnapshotBuilder::class)->capture();
     $legacyDiff = app(SnapshotComparator::class)->compare($old, $after);
     expect($legacyDiff['changes']['configuration']['status'])->toBe('omitted')
+        ->and($legacyDiff['changes']['configuration']['complete'])->toBeFalse()
         ->and($legacyDiff['has_changes'])->toBeFalse();
+    $legacyReview = app(ChangeReviewBuilder::class)->review($old, $after);
+    expect(ChangeReviewRenderer::render($legacyReview, 'markdown'))
+        ->toContain('Not compared: configuration evidence was omitted from one or both snapshots.');
 });
 
 it('reports unchanged categories and renders configuration changes in unified review', function () {
-    config(['app.debug' => false]);
-    $before = app(SnapshotBuilder::class)->capture(withConfiguration: true);
-    $same = app(SnapshotBuilder::class)->capture(withConfiguration: true);
+    $before = completeConfigurationSnapshot(app(SnapshotBuilder::class)->capture(withConfiguration: true));
+    $same = $before;
     $comparison = app(SnapshotComparator::class)->compare($before, $same);
     expect($comparison['changes']['configuration']['changed'])->toBeEmpty()
         ->and($comparison['changes']['configuration']['unchanged'])->toContain('app.debug');
 
-    config(['app.debug' => true]);
-    $after = app(SnapshotBuilder::class)->capture(withConfiguration: true);
+    $after = $before;
+    foreach ($after['sections']['configuration']['entries'] as &$entry) {
+        if ($entry['key'] === 'app.debug') {
+            $entry['value'] = true;
+        }
+    }
+    unset($entry);
     $review = app(ChangeReviewBuilder::class)->review($before, $after);
     $rendered = ChangeReviewRenderer::render($review, 'markdown');
     expect($review['coverage']['configuration'])->toBeTrue()
-        ->and($rendered)->toContain('Configuration compatibility', 'app.debug', 'false', 'true');
+        ->and($rendered)->toContain('Configuration compatibility', 'Comparison coverage: complete.', 'app.debug', 'false', 'true');
+
+    $beforeForOrder = $before;
+    $afterForOrder = $after;
+    $beforeForOrder['sections']['authorization']['gates'] = [];
+    $afterForOrder['sections']['authorization']['gates'] = ['review.configuration-order'];
+    $ordered = ChangeReviewRenderer::render(app(ChangeReviewBuilder::class)->review($beforeForOrder, $afterForOrder), 'markdown');
+    expect(strpos($ordered, 'Route registration order changed:'))
+        ->toBeLessThan(strpos($ordered, 'gates added: `review.configuration-order`'))
+        ->and(strpos($ordered, 'gates added: `review.configuration-order`'))
+        ->toBeLessThan(strpos($ordered, '## Configuration compatibility'));
 });
 
 it('distinguishes unavailable configuration evidence without copying the raw value', function () {
@@ -98,13 +143,54 @@ it('distinguishes unavailable configuration evidence without copying the raw val
     config(['app.env' => 'custom-private-environment']);
     $after = app(SnapshotBuilder::class)->capture(withConfiguration: true);
     $diff = app(SnapshotComparator::class)->compare($before, $after);
+    $rendered = ChangeReviewRenderer::render(app(ChangeReviewBuilder::class)->review($before, $after), 'markdown');
 
     expect($beforeJson)->not->toContain('custom-private-environment')
+        ->and($diff['changes']['configuration']['status'])->toBe('partial')
+        ->and($diff['changes']['configuration']['complete'])->toBeFalse()
+        ->and($rendered)->toContain('Comparison coverage: partial; some configuration categories lack comparable evidence.')
         ->and($diff['changes']['configuration']['evidence'])->toContain([
             'key' => 'app.environment',
             'before_status' => 'unavailable',
             'after_status' => 'omitted',
         ]);
+});
+
+it('publishes a strict configuration comparison schema with approved keys and normalized entry values', function () {
+    $schema = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/auditor/schema/change-review.schema.json'), true, flags: JSON_THROW_ON_ERROR);
+    $definitions = $schema['$defs'];
+    $configuration = $definitions['configurationComparison'];
+    $normalizedValues = [
+        'debugChange' => ['app.debug', 'boolean'],
+        'environmentChange' => ['app.environment', ['local', 'testing', 'staging', 'production']],
+        'cacheDriverChange' => ['cache.driver', ['array', 'database', 'dynamodb', 'failover', 'file', 'memcached', 'null', 'octane', 'redis']],
+        'databaseDriverChange' => ['database.driver', ['mysql', 'mariadb', 'pgsql', 'sqlite', 'sqlsrv']],
+        'queueDriverChange' => ['queue.driver', ['background', 'beanstalkd', 'database', 'deferred', 'null', 'redis', 'sqs', 'sync']],
+        'sessionDriverChange' => ['session.driver', ['array', 'cookie', 'database', 'dynamodb', 'file', 'memcached', 'redis']],
+    ];
+
+    foreach ($normalizedValues as $definition => [$key, $values]) {
+        $change = $definitions[$definition];
+        expect($change['properties']['key']['const'])->toBe($key)
+            ->and($change['additionalProperties'])->toBeFalse();
+
+        if ($values === 'boolean') {
+            expect($change['properties']['before']['type'])->toBe('boolean')
+                ->and($change['properties']['after']['type'])->toBe('boolean');
+        } else {
+            expect($change['properties']['before']['enum'])->toBe($values)
+                ->and($change['properties']['after']['enum'])->toBe($values);
+        }
+    }
+
+    expect($configuration['required'])->toBe(['status', 'complete', 'changed', 'unchanged', 'evidence'])
+        ->and($configuration['additionalProperties'])->toBeFalse()
+        ->and($configuration['properties']['status']['enum'])->toBe(['complete', 'partial', 'omitted'])
+        ->and($definitions['configurationKey']['enum'])->toBe([
+            'app.debug', 'app.environment', 'cache.driver', 'database.driver', 'queue.driver', 'session.driver',
+        ])
+        ->and($definitions['configurationEvidence']['not']['properties']['before_status']['const'])->toBe('observed')
+        ->and($definitions['configurationEvidenceStatus']['enum'])->toBe(['observed', 'omitted', 'unavailable', 'unsupported']);
 });
 
 it('marks values with an unsupported type without recording them', function () {

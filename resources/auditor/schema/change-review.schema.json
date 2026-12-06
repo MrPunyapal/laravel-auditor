@@ -198,14 +198,7 @@
                                     "$ref": "#/$defs/diffLists"
                                 },
                                 "configuration": {
-                                    "type": "object",
-                                    "required": ["status", "changed", "unchanged", "evidence"],
-                                    "properties": {
-                                        "status": {"enum": ["compared", "omitted"]},
-                                        "changed": {"type": "array"},
-                                        "unchanged": {"type": "array", "items": {"type": "string"}},
-                                        "evidence": {"type": "array"}
-                                    }
+                                    "$ref": "#/$defs/configurationComparison"
                                 }
                             }
                         },
@@ -779,6 +772,132 @@
                     "type": "array"
                 }
             }
+        },
+        "configurationKey": {
+            "enum": [
+                "app.debug",
+                "app.environment",
+                "cache.driver",
+                "database.driver",
+                "queue.driver",
+                "session.driver"
+            ]
+        },
+        "configurationEvidenceStatus": {
+            "enum": ["observed", "omitted", "unavailable", "unsupported"]
+        },
+        "configurationEvidence": {
+            "type": "object",
+            "required": ["key", "before_status", "after_status"],
+            "additionalProperties": false,
+            "properties": {
+                "key": {"$ref": "#/$defs/configurationKey"},
+                "before_status": {"$ref": "#/$defs/configurationEvidenceStatus"},
+                "after_status": {"$ref": "#/$defs/configurationEvidenceStatus"}
+            },
+            "not": {
+                "properties": {
+                    "before_status": {"const": "observed"},
+                    "after_status": {"const": "observed"}
+                },
+                "required": ["before_status", "after_status"]
+            }
+        },
+        "configurationChange": {
+            "oneOf": [
+                {"$ref": "#/$defs/debugChange"},
+                {"$ref": "#/$defs/environmentChange"},
+                {"$ref": "#/$defs/cacheDriverChange"},
+                {"$ref": "#/$defs/databaseDriverChange"},
+                {"$ref": "#/$defs/queueDriverChange"},
+                {"$ref": "#/$defs/sessionDriverChange"}
+            ]
+        },
+        "debugChange": {
+            "type": "object",
+            "required": ["key", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "key": {"const": "app.debug"},
+                "before": {"type": "boolean"},
+                "after": {"type": "boolean"}
+            }
+        },
+        "environmentChange": {
+            "type": "object",
+            "required": ["key", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "key": {"const": "app.environment"},
+                "before": {"enum": ["local", "testing", "staging", "production"]},
+                "after": {"enum": ["local", "testing", "staging", "production"]}
+            }
+        },
+        "cacheDriverChange": {
+            "type": "object",
+            "required": ["key", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "key": {"const": "cache.driver"},
+                "before": {"enum": ["array", "database", "dynamodb", "failover", "file", "memcached", "null", "octane", "redis"]},
+                "after": {"enum": ["array", "database", "dynamodb", "failover", "file", "memcached", "null", "octane", "redis"]}
+            }
+        },
+        "databaseDriverChange": {
+            "type": "object",
+            "required": ["key", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "key": {"const": "database.driver"},
+                "before": {"enum": ["mysql", "mariadb", "pgsql", "sqlite", "sqlsrv"]},
+                "after": {"enum": ["mysql", "mariadb", "pgsql", "sqlite", "sqlsrv"]}
+            }
+        },
+        "queueDriverChange": {
+            "type": "object",
+            "required": ["key", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "key": {"const": "queue.driver"},
+                "before": {"enum": ["background", "beanstalkd", "database", "deferred", "null", "redis", "sqs", "sync"]},
+                "after": {"enum": ["background", "beanstalkd", "database", "deferred", "null", "redis", "sqs", "sync"]}
+            }
+        },
+        "sessionDriverChange": {
+            "type": "object",
+            "required": ["key", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "key": {"const": "session.driver"},
+                "before": {"enum": ["array", "cookie", "database", "dynamodb", "file", "memcached", "redis"]},
+                "after": {"enum": ["array", "cookie", "database", "dynamodb", "file", "memcached", "redis"]}
+            }
+        },
+        "configurationComparison": {
+            "type": "object",
+            "required": ["status", "complete", "changed", "unchanged", "evidence"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["complete", "partial", "omitted"]},
+                "complete": {"type": "boolean"},
+                "changed": {"type": "array", "items": {"$ref": "#/$defs/configurationChange"}},
+                "unchanged": {"type": "array", "items": {"$ref": "#/$defs/configurationKey"}, "uniqueItems": true},
+                "evidence": {"type": "array", "items": {"$ref": "#/$defs/configurationEvidence"}}
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"const": "complete"}}, "required": ["status"]},
+                    "then": {"properties": {"complete": {"const": true}, "evidence": {"maxItems": 0}}}
+                },
+                {
+                    "if": {"properties": {"status": {"const": "partial"}}, "required": ["status"]},
+                    "then": {"properties": {"complete": {"const": false}, "evidence": {"minItems": 1}}}
+                },
+                {
+                    "if": {"properties": {"status": {"const": "omitted"}}, "required": ["status"]},
+                    "then": {"properties": {"complete": {"const": false}, "changed": {"maxItems": 0}, "unchanged": {"maxItems": 0}, "evidence": {"maxItems": 0}}}
+                }
+            ]
         }
     }
 }

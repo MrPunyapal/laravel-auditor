@@ -1649,7 +1649,7 @@ php artisan auditor:snapshot --configuration --output=after.json
 php artisan auditor:compare before.json after.json
 ~~~
 
-This records only a fixed set of normalized categories: app environment, debug mode, and database, cache, queue and session drivers. Unknown custom values are omitted; missing and unsupported values are marked without recording their contents. Connection/store names, application names, raw values, URLs, credentials, arbitrary environment strings and secret hashes are never serialized. This is compatibility evidence, not a full configuration dump or a claim that two environments are equivalent. Compare only snapshots captured with the same option; when one snapshot lacks the section, the comparison reports it omitted rather than unchanged.
+This records only a fixed set of normalized categories: app environment, debug mode, and database, cache, queue and session drivers. Unknown custom values are omitted; missing and unsupported values are marked without recording their contents. Connection/store names, application names, raw values, URLs, credentials, arbitrary environment strings and secret hashes are never serialized. This is compatibility evidence, not a full configuration dump or a claim that two environments are equivalent. A comparison is `complete` only when all categories have comparable evidence, `partial` when one or more categories are omitted, unavailable or unsupported, and `omitted` when either snapshot lacks the optional section. Partial results still report changes for categories that could be compared.
 
 To include **live database schema shape**, explicitly enable the read-only schema collector on both sides:
 
@@ -1874,7 +1874,7 @@ The two inputs are snapshots previously created with `auditor:snapshot` in compa
 
 The report includes route and authorization changes from the existing snapshot comparator. When **both** snapshots include complete optional database schema sections, it also includes structural migration risk indicators. If neither snapshot includes a schema, the report explicitly marks schema review as not covered. A mismatch or incomplete snapshot fails rather than producing a clean result.
 
-When both snapshots were captured with `--configuration`, the review also compares the fixed, privacy-preserving configuration categories documented in [Context snapshots](snapshots.md). Older snapshots without that optional section are reported as omitted, not as unchanged. Configuration values outside the reviewed allowlists are never included.
+When both snapshots were captured with `--configuration`, the review also compares the fixed, privacy-preserving configuration categories documented in [Context snapshots](snapshots.md). Configuration comparison coverage is explicitly `complete` or `partial`; a missing section in either snapshot is `omitted`, not unchanged. Partial comparisons retain changes supported by observed evidence and identify categories without comparable evidence. Configuration values outside the reviewed allowlists are never included.
 
 To include a complete current audit's findings and compare them with a historical baseline:
 

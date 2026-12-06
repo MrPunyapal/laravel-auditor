@@ -104,7 +104,7 @@ final class SnapshotComparator
         if (array_key_exists('configuration', $before['sections']) || array_key_exists('configuration', $after['sections'])) {
             $configuration = isset($before['sections']['configuration'], $after['sections']['configuration'])
                 ? ConfigurationSnapshot::compare($before['sections']['configuration'], $after['sections']['configuration'])
-                : ['status' => 'omitted', 'changed' => [], 'unchanged' => [], 'evidence' => []];
+                : ['status' => 'omitted', 'complete' => false, 'changed' => [], 'unchanged' => [], 'evidence' => []];
             $configurationChanges = ['configuration' => $configuration];
             $configurationSummary = ['configuration_changed' => count($configuration['changed'])];
             $configurationChanged = $configuration['changed'] !== [];

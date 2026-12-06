@@ -94,7 +94,7 @@ final class ConfigurationSnapshot
     /**
      * @param  array{status: 'observed'|'partial', entries: list<ConfigEntry>}  $before
      * @param  array{status: 'observed'|'partial', entries: list<ConfigEntry>}  $after
-     * @return array{status: string, changed: list<array{key: string, before: mixed, after: mixed}>, unchanged: list<string>, evidence: list<array{key: string, before_status: string, after_status: string}>}
+     * @return array{status: 'complete'|'partial', complete: bool, changed: list<array{key: string, before: bool|string, after: bool|string}>, unchanged: list<string>, evidence: list<array{key: string, before_status: string, after_status: string}>}
      */
     public static function compare(array $before, array $after): array
     {
@@ -115,7 +115,15 @@ final class ConfigurationSnapshot
             }
         }
 
-        return ['status' => 'compared', 'changed' => $changed, 'unchanged' => $unchanged, 'evidence' => $evidence];
+        $complete = $evidence === [];
+
+        return [
+            'status' => $complete ? 'complete' : 'partial',
+            'complete' => $complete,
+            'changed' => $changed,
+            'unchanged' => $unchanged,
+            'evidence' => $evidence,
+        ];
     }
 
     /** @return ConfigEntry */
