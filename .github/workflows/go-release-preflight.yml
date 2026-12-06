@@ -26,10 +26,15 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0
+      - name: Test release candidate detection
+        run: python3 -m unittest discover -s .github/scripts -p test_go_release_preflight.py
       - name: Verify candidate identity
         id: candidate
         env:
           EXPECTED_SHA: ${{ inputs.candidate_sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
           set -euo pipefail
@@ -42,26 +47,36 @@ jobs:
           python3 packages/sync-native-resources.py --package go --check
           python3 - <<'PY'
           import os
-          import re
+          import subprocess
           from pathlib import Path
+          import sys
+          sys.path.insert(0, ".github/scripts")
+          from go_release_preflight import first_version, is_release_candidate
           module = Path("packages/go/go.mod").read_text().splitlines()[0]
           if module != "module github.com/MrPunyapal/laravel-auditor/packages/go":
               raise SystemExit("Unexpected Go module identity")
-          heading = next((line for line in Path("packages/go/CHANGELOG.md").read_text().splitlines()
-                          if line.startswith("## ")), "")
-          version = re.match(r"^## \[(v0\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\](?:$|[ (])", heading)
-          if version is None:
-              raise SystemExit("First Go changelog entry must identify a stable v0 release")
+          changelog = Path("packages/go/CHANGELOG.md").read_text()
+          version = first_version(changelog)
+          base = None
+          if os.environ["EVENT_NAME"] == "pull_request":
+              base = subprocess.check_output(["git", "show", os.environ["BASE_SHA"] + ":packages/go/CHANGELOG.md"], text=True)
+          changed = is_release_candidate(changelog, base)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              print("version=" + version[1], file=output)
-          print("Candidate: " + os.environ["GITHUB_SHA"] + " " + version[1])
+              print("version=" + version, file=output)
+              print("version_changed=" + str(changed).lower(), file=output)
+          print("Candidate: " + os.environ["GITHUB_SHA"] + " " + version + " release_candidate=" + str(changed))
           PY
       - name: Verify remote tag and public proxy availability
         env:
           VERSION: ${{ steps.candidate.outputs.version }}
+          VERSION_CHANGED: ${{ steps.candidate.outputs.version_changed }}
         shell: bash
         run: |
           set -euo pipefail
+          if [ "$VERSION_CHANGED" != "true" ]; then
+            echo "Changelog version unchanged from base; skipping publication-only checks."
+            exit 0
+          fi
           tag="refs/tags/packages/go/$VERSION"
           git check-ref-format "$tag"
           if git ls-remote --exit-code --refs origin "$tag"; then
@@ -87,6 +102,7 @@ jobs:
       - name: Verify exact version from a disposable local tag
         env:
           VERSION: ${{ steps.candidate.outputs.version }}
+          VERSION_CHANGED: ${{ steps.candidate.outputs.version_changed }}
         shell: bash
         run: |
           set -euo pipefail

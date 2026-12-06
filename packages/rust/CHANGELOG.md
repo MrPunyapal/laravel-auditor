@@ -1,6 +1,6 @@
 # Laravel Auditor for Rust — Changelog
 
-## [0.2.1]
+## [0.2.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.2.1) — 2026-12-06
 
 - Correct the crate README to describe this package version and use its registry installation requirement.
 - Add archive checks that reject stale publication notices and incorrect or local-only installation instructions.

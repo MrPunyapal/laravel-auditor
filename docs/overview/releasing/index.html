@@ -69,15 +69,15 @@
 </tr>
 <tr>
 <td>Cargo</td>
-<td>0.2.0</td>
-<td>rust/v0.2.0</td>
-<td>Published on <a href="https://crates.io/crates/laravel-auditor/0.2.0">crates.io</a>; requires Laravel Rust <code>&gt;=0.2.0, &lt;0.3.0</code> and Rust 1.99+</td>
+<td>0.2.1</td>
+<td>rust/v0.2.1</td>
+<td>Published on <a href="https://crates.io/crates/laravel-auditor/0.2.1">crates.io</a>; requires Laravel Rust <code>&gt;=0.2.0, &lt;0.3.0</code> and Rust 1.99+</td>
 </tr>
 <tr>
 <td>Go modules</td>
-<td>v0.2.0</td>
-<td>packages/go/v0.2.0</td>
-<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0">Go module documentation</a>; targets Laravel Go v0.2.0 and Go 1.27+</td>
+<td>v0.2.1</td>
+<td>packages/go/v0.2.1</td>
+<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1">Go module documentation</a>; targets Laravel Go v0.2.0 and Go 1.27+</td>
 </tr>
 </tbody>
 </table></div>
@@ -140,11 +140,11 @@
 <li>Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.</li>
 <li>Go: prepare notes from packages/go/CHANGELOG.md and its package guide.</li>
 </ul>
-<p>For a future nested Go module version, create and push its directory-prefixed tag (never a root v-tag). The published v0.2.0 release uses this form:</p>
+<p>For a future nested Go module version, create and push its directory-prefixed tag (never a root v-tag). The published v0.2.1 release uses this form:</p>
 <pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">git</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">tag</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">a</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">packages/go/v0.3.0</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&lt;</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">approved-candidate-sh</span><span class="token">a</span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&gt;</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">m</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Laravel Auditor Go v0.3.0</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">
 </span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">git</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">push</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">origin</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">refs/tags/packages/go/v0.3.0</span><span class="token">
 </span></span></code></pre>
-<p>Verify the tagged module from a fresh consumer using <code>go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0</code> without a local replacement. The v0.2.0 Go module is published and resolves through the public proxy. Rust v0.2.0 was published to crates.io from the reviewed release commit and tagged <code>rust/v0.2.0</code>. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.</p>
+<p>Verify the tagged module from a fresh consumer using <code>go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1</code> without a local replacement. The v0.2.1 Go module is published and resolves through the public proxy. Rust v0.2.1 was published to crates.io from the reviewed release commit and tagged <code>rust/v0.2.1</code>. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.</p>
 <p>Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.</p>
 
                 </div>
