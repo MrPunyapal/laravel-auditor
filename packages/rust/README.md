@@ -1,5 +1,13 @@
 # Laravel Auditor for Rust
 
+<p align="center">
+    <a href="https://crates.io/crates/laravel-auditor"><img src="https://img.shields.io/crates/v/laravel-auditor?style=flat-square" alt="Crates.io version"></a>
+    <a href="https://crates.io/crates/laravel-auditor"><img src="https://img.shields.io/crates/msrv/laravel-auditor?label=Rust%20MSRV&style=flat-square" alt="Minimum supported Rust version"></a>
+    <a href="https://crates.io/crates/laravel-auditor"><img src="https://img.shields.io/crates/d/laravel-auditor?style=flat-square" alt="Crates.io total downloads"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/rust/Cargo.toml"><img src="https://img.shields.io/badge/Laravel%20Rust-0.2.x-FF2D20?style=flat-square" alt="Laravel Rust compatibility: 0.2.x"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/actions/workflows/rust.yml"><img src="https://img.shields.io/github/actions/workflow/status/MrPunyapal/laravel-auditor/rust.yml?branch=main&label=Rust%20CI&style=flat-square" alt="Rust CI (main)"></a>
+</p>
+
 Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. This package supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. The provider registers console commands only. Laravel Rust 0.1.x is outside this release's compatibility range because Cargo resolves 0.1.x and 0.2.x framework types as separate pre-1.0 APIs.
 
 [Full Rust documentation](https://mrpunyapal.github.io/laravel-auditor/rust/).
