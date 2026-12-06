@@ -6,7 +6,11 @@ namespace LaravelAuditor\Context\Snapshots;
 
 use RuntimeException;
 
-/** Captures only allowlisted, normalized configuration compatibility metadata. */
+/**
+ * @phpstan-type ConfigEntry array{key: string, status: 'observed', value: bool|string}|array{key: string, status: 'omitted'|'unavailable'|'unsupported'}
+ * @phpstan-type ConfigValue array{status: 'observed', value: bool|string}|array{status: 'omitted'|'unavailable'|'unsupported'}
+ * Captures only allowlisted, normalized configuration compatibility metadata.
+ */
 final class ConfigurationSnapshot
 {
     private const array ENUMS = [
@@ -17,12 +21,12 @@ final class ConfigurationSnapshot
         'session.driver' => ['array', 'cookie', 'database', 'dynamodb', 'file', 'memcached', 'redis'],
     ];
 
-    /** @return array{status: string, entries: list<array<string, mixed>>} */
+    /** @return array{status: 'observed'|'partial', entries: list<ConfigEntry>} */
     public static function capture(): array
     {
         $entries = [self::boolean('app.debug', 'app.debug')];
         $entries[] = self::enum('app.environment', config('app.env'));
-        $entries[] = self::connectionDriver('database.driver', 'database.default', 'database.connections');
+        $entries[] = self::namedDriver('database.driver', 'database.default', 'database.connections');
         $entries[] = self::namedDriver('cache.driver', 'cache.default', 'cache.stores');
         $entries[] = self::namedDriver('queue.driver', 'queue.default', 'queue.connections');
         $entries[] = self::enum('session.driver', config('session.driver'));
@@ -34,7 +38,7 @@ final class ConfigurationSnapshot
 
     /**
      * @param  array<string, mixed>  $section
-     * @return array<string, array{status: 'observed', value: bool|string}|array{status: 'omitted'|'unavailable'|'unsupported'}>
+     * @return array<string, ConfigValue>
      */
     public static function validate(array $section): array
     {
@@ -88,8 +92,8 @@ final class ConfigurationSnapshot
     }
 
     /**
-     * @param  array<string, mixed>  $before
-     * @param  array<string, mixed>  $after
+     * @param  array{status: 'observed'|'partial', entries: list<ConfigEntry>}  $before
+     * @param  array{status: 'observed'|'partial', entries: list<ConfigEntry>}  $after
      * @return array{status: string, changed: list<array{key: string, before: mixed, after: mixed}>, unchanged: list<string>, evidence: list<array{key: string, before_status: string, after_status: string}>}
      */
     public static function compare(array $before, array $after): array
@@ -114,7 +118,7 @@ final class ConfigurationSnapshot
         return ['status' => 'compared', 'changed' => $changed, 'unchanged' => $unchanged, 'evidence' => $evidence];
     }
 
-    /** @return array{key: string, status: string, value?: mixed} */
+    /** @return ConfigEntry */
     private static function boolean(string $key, string $path): array
     {
         $value = config($path);
@@ -122,7 +126,7 @@ final class ConfigurationSnapshot
         return is_bool($value) ? ['key' => $key, 'status' => 'observed', 'value' => $value] : ['key' => $key, 'status' => $value === null ? 'unavailable' : 'unsupported'];
     }
 
-    /** @return array{key: string, status: string, value?: mixed} */
+    /** @return ConfigEntry */
     private static function enum(string $key, mixed $value): array
     {
         if ($value === null) {
@@ -140,7 +144,7 @@ final class ConfigurationSnapshot
         return ['key' => $key, 'status' => 'observed', 'value' => $value];
     }
 
-    /** @return array{key: string, status: string, value?: mixed} */
+    /** @return ConfigEntry */
     private static function namedDriver(string $key, string $defaultPath, string $collectionPath): array
     {
         $name = config($defaultPath);
@@ -155,11 +159,5 @@ final class ConfigurationSnapshot
         }
 
         return self::enum($key, $collection[$name]['driver'] ?? null);
-    }
-
-    /** @return array{key: string, status: string, value?: mixed} */
-    private static function connectionDriver(string $key, string $defaultPath, string $collectionPath): array
-    {
-        return self::namedDriver($key, $defaultPath, $collectionPath);
     }
 }

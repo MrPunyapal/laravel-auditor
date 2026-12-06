@@ -11,8 +11,10 @@ use RuntimeException;
 
 it('leaves existing snapshots unchanged unless configuration capture is explicitly selected', function () {
     $snapshot = app(SnapshotBuilder::class)->capture();
+    $review = app(ChangeReviewBuilder::class)->review($snapshot, $snapshot);
 
     expect($snapshot['sections'])->not->toHaveKey('configuration');
+    expect($review['coverage'])->not->toHaveKey('configuration');
 });
 
 it('captures deterministic normalized configuration without arbitrary names or values', function () {

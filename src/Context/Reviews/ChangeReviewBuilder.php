@@ -43,6 +43,7 @@ final class ChangeReviewBuilder
         $comparison = $this->snapshots->compare($before, $after);
         $schemaIncluded = array_key_exists('schema', $before['sections']);
         $configurationIncluded = isset($before['sections']['configuration'], $after['sections']['configuration']);
+        $configurationRequested = array_key_exists('configuration', $before['sections']) || array_key_exists('configuration', $after['sections']);
         $migrationRisk = $schemaIncluded ? $this->migrations->analyze($before, $after) : null;
 
         if (($migrationFiles !== [] || $driverGuidance) && $migrationRisk === null) {
@@ -68,7 +69,7 @@ final class ChangeReviewBuilder
             'coverage' => [
                 'routes_and_authorization' => true,
                 'database_schema' => $schemaIncluded,
-                'configuration' => $configurationIncluded,
+                ...($configurationRequested ? ['configuration' => $configurationIncluded] : []),
                 'migration_source' => $migrationFiles !== [],
                 'driver_guidance' => $driverGuidance,
                 'findings_supplied' => $findings !== null,
