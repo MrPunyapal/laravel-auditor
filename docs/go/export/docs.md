@@ -2,7 +2,7 @@
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-The current published Laravel Auditor for Go is v0.2.0. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.0 using the versioned Go module instructions.
+The current published Laravel Auditor for Go is v0.2.1. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.1 using the versioned Go module instructions.
 
 ## Start here
 
@@ -23,10 +23,10 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 From your application module, install the published version:
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.0
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
 ```
 
-Auditor Go v0.2.0 is published and targets Laravel Go v0.2.0 and Go 1.27 or later. Auditor v0.1.0 remains available for applications on Laravel Go v0.1.1. For monorepo development, use the optional local replacement below instead of the published module.
+Auditor Go v0.2.1 is published and targets Laravel Go v0.2.0 and Go 1.27 or later. Auditor v0.1.0 remains available for applications on Laravel Go v0.1.1. For monorepo development, use the optional local replacement below instead of the published module.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
@@ -202,7 +202,7 @@ go test -race ./...
 
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
-Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published Go module uses the versioned nested tag `packages/go/v0.2.0`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published Go module uses the versioned nested tag `packages/go/v0.2.1`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
 
 The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published `go.laravel.com` module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in `go.mod`. The normal compatibility matrix defines the supported floor.
 

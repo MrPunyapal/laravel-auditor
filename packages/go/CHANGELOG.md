@@ -1,6 +1,6 @@
 # Laravel Auditor for Go — Changelog
 
-## [v0.2.1]
+## [v0.2.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.2.1) — 2026-12-06
 
 - Correct the module README to describe this package version and use its registry installation command.
 - Add archive checks that reject stale publication notices and incorrect or local-only installation instructions.

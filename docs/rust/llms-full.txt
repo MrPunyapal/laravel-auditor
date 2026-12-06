@@ -2,7 +2,7 @@
 
 Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crate 0.2.0 supports Laravel Rust `>=0.2.0,
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crate 0.2.1 supports Laravel Rust `>=0.2.0,
 
 ---
 
@@ -10,7 +10,7 @@ Laravel Auditor captures structural evidence from a booted Laravel Rust applicat
 
 Install Laravel Auditor for Rust and keep its provider out of production builds.
 
-## Install with Cargo The published crate is `laravel-auditor` 0.2.0. It supports Laravel Rust `>=0.2.0,
+## Install with Cargo The published crate is `laravel-auditor` 0.2.1. It supports Laravel Rust `>=0.2.0,
 
 ---
 
