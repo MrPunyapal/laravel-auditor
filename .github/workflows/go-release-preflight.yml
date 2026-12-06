@@ -49,6 +49,8 @@ jobs:
           import os
           import subprocess
           from pathlib import Path
+          import sys
+          sys.path.insert(0, ".github/scripts")
           from go_release_preflight import first_version, is_release_candidate
           module = Path("packages/go/go.mod").read_text().splitlines()[0]
           if module != "module github.com/MrPunyapal/laravel-auditor/packages/go":
