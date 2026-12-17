@@ -2,7 +2,7 @@
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-The current published Laravel Auditor for Go is v0.2.1. It targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Install v0.2.1 using the versioned Go module instructions.
+The Laravel Auditor for Go v0.3.0 candidate targets Laravel Go v0.4.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
 
 ## Start here
 
@@ -20,13 +20,13 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 > Install the nested Go module and register it only under the auditor build tag.
 
-From your application module, install the published version:
+From your application module, install the v0.3.0 candidate after release:
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0
 ```
 
-Auditor Go v0.2.1 is available through the public Go module proxy and targets Laravel Go v0.2.0 and Go 1.27 or later. and targets Laravel Go v0.2.0 and Go 1.27 or later. Auditor v0.1.0 remains available for applications on Laravel Go v0.1.1. For monorepo development, use the optional local replacement below instead of the published module.
+Auditor Go v0.3.0 targets Laravel Go v0.4.0 and Go 1.27 or later. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a checkout before release.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
@@ -66,6 +66,7 @@ Append `auditorPackages()...` to the application's existing `laravel.Options.Pac
 ```sh
 go mod tidy
 go mod verify
+go list -m go.laravel.com
 go run -tags auditor . list
 go run . list
 ```
@@ -127,7 +128,7 @@ Import `go.laravel.com/web` for the route policy. The example intentionally appr
 
 | Section | Evidence and scope |
 | --- | --- |
-| Routes | `router-table-answered-methods` plus the optional `RouteScope`. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial. |
+| Routes | `router-table-answered-methods` plus the optional `RouteScope`. Includes approved catch-all patterns such as `/storage/{path...}` and GET/HEAD fallbacks. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial. |
 | Route order | The router's sequence of registered routes followed by fallbacks. This is an inventory sequence. Matching precedence can differ. Redacted or duplicate identities yield partial coverage. |
 | Database schema | `go-writer-catalog:<alias>:<scope>`. Reads catalogs on the configured connection's writer, using `Connection` to select a named Laravel connection and leaving it empty for the default. PostgreSQL uses visible schemas on the search path, SQLite uses `main`, and MySQL and MariaDB use their current database. Captures tables, columns, indexes and named foreign keys. SQLite's unnamed foreign keys and indexes whose expression or partial semantics cannot be preserved yield partial coverage. MySQL and MariaDB catalogs are conservatively partial: privileges can filter table and column metadata, and MySQL settings can hide generated invisible primary keys. Successful catalog queries alone do not establish completeness. Physical MySQL database names, data, defaults and SQL expressions stay out of the observation. |
 | Dependencies | `go-resolved-build-list:module:<scope>` or `go-resolved-build-list:workspace:<scope>`. Resolves versioned dependencies with the installed Go tool and local cache. In a workspace, direct means at least one active main module declares a non-indirect requirement for the selected path. Active main modules are outside the versioned dependency inventory. Registry identities represent module path and selected version. Source URLs, checksums and filesystem paths stay out of the artifact. A `LocalAlias` can identify an approved local replacement by an opaque revision-specific label. Without an alias that record is partial. Resolution needs cached dependencies. Workspace checksum updates and Go tool telemetry settings are confined to a disposable directory. |
@@ -202,7 +203,7 @@ go test -race ./...
 
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
-Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The published Go module uses the versioned nested tag `packages/go/v0.2.1`. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The `packages/go/v0.3.0` preflight installs the candidate into the pinned official v0.4.0 skeleton. It verifies a single framework version in both binaries, unchanged native routes, the separate sessions migration and default-build exclusion. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
 
 The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published `go.laravel.com` module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in `go.mod`. The normal compatibility matrix defines the supported floor.
 

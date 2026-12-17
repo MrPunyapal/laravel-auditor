@@ -91,7 +91,7 @@
 <tbody>
 <tr>
 <td>Routes</td>
-<td><code>router-table-answered-methods</code> plus the optional <code>RouteScope</code>. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial.</td>
+<td><code>router-table-answered-methods</code> plus the optional <code>RouteScope</code>. Includes approved catch-all patterns such as <code>/storage/{path...}</code> and GET/HEAD fallbacks. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial.</td>
 </tr>
 <tr>
 <td>Route order</td>
