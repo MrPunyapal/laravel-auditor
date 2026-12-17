@@ -42,6 +42,9 @@
                 "configuration": {
                     "type": "boolean"
                 },
+                "dependencies": {
+                    "type": "boolean"
+                },
                 "migration_source": {
                     "type": "boolean"
                 },
@@ -150,6 +153,9 @@
                                 "configuration_changed": {
                                     "$ref": "#/$defs/count"
                                 },
+                                "dependencies_added": {"$ref": "#/$defs/count"},
+                                "dependencies_removed": {"$ref": "#/$defs/count"},
+                                "dependencies_modified": {"$ref": "#/$defs/count"},
                                 "tables_added": {
                                     "$ref": "#/$defs/count"
                                 },
@@ -199,6 +205,9 @@
                                 },
                                 "configuration": {
                                     "$ref": "#/$defs/configurationComparison"
+                                },
+                                "dependencies": {
+                                    "$ref": "#/$defs/composerDependencyComparison"
                                 }
                             }
                         },
@@ -896,6 +905,114 @@
                 {
                     "if": {"properties": {"status": {"const": "omitted"}}, "required": ["status"]},
                     "then": {"properties": {"complete": {"const": false}, "changed": {"maxItems": 0}, "unchanged": {"maxItems": 0}, "evidence": {"maxItems": 0}}}
+                }
+            ]
+        },
+        "composerDependencyState": {
+            "type": "object",
+            "required": ["version", "scope", "relationship"],
+            "additionalProperties": false,
+            "properties": {
+                "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_~/\\-]{0,127}$"},
+                "scope": {"enum": ["production", "development", "production_and_development"]},
+                "relationship": {"enum": ["direct", "transitive"]}
+            }
+        },
+        "composerDependencyEntry": {
+            "type": "object",
+            "required": ["name", "version", "scope", "relationship"],
+            "additionalProperties": false,
+            "properties": {
+                "name": {"type": "string", "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+$"},
+                "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_~/\\-]{0,127}$"},
+                "scope": {"enum": ["production", "development", "production_and_development"]},
+                "relationship": {"enum": ["direct", "transitive"]}
+            }
+        },
+        "composerDependencyModification": {
+            "type": "object",
+            "required": ["name", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "name": {"type": "string", "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+$"},
+                "before": {"$ref": "#/$defs/composerDependencyState"},
+                "after": {"$ref": "#/$defs/composerDependencyState"}
+            }
+        },
+        "composerDependencyEvidenceSide": {
+            "type": "object",
+            "required": ["status"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["not_requested", "observed", "partial", "unavailable"]},
+                "reason": {
+                    "enum": [
+                        "development_dependencies_unavailable",
+                        "lockfile_inconsistent",
+                        "lockfile_malformed",
+                        "lockfile_missing",
+                        "lockfile_unreadable",
+                        "manifest_lock_mismatch",
+                        "manifest_malformed",
+                        "manifest_missing",
+                        "manifest_unreadable"
+                    ]
+                }
+            }
+        },
+        "composerDependencyEvidence": {
+            "type": "object",
+            "required": ["before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "before": {"$ref": "#/$defs/composerDependencyEvidenceSide"},
+                "after": {"$ref": "#/$defs/composerDependencyEvidenceSide"}
+            }
+        },
+        "composerDependencyComparison": {
+            "type": "object",
+            "required": ["status", "added", "removed", "modified", "evidence"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete", "omitted"]},
+                "added": {"type": "array", "items": {"$ref": "#/$defs/composerDependencyEntry"}},
+                "removed": {"type": "array", "items": {"$ref": "#/$defs/composerDependencyEntry"}},
+                "modified": {"type": "array", "items": {"$ref": "#/$defs/composerDependencyModification"}},
+                "evidence": {"$ref": "#/$defs/composerDependencyEvidence"}
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"const": "compared"}}, "required": ["status"]},
+                    "then": {
+                        "properties": {
+                            "evidence": {
+                                "properties": {
+                                    "before": {"properties": {"status": {"const": "observed"}}, "required": ["status"]},
+                                    "after": {"properties": {"status": {"const": "observed"}}, "required": ["status"]}
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {"properties": {"status": {"const": "incomplete"}}, "required": ["status"]},
+                    "then": {
+                        "anyOf": [
+                            {"properties": {"evidence": {"properties": {"before": {"properties": {"status": {"enum": ["partial", "unavailable"]}}, "required": ["status"]}}}}},
+                            {"properties": {"evidence": {"properties": {"after": {"properties": {"status": {"enum": ["partial", "unavailable"]}}, "required": ["status"]}}}}}
+                        ],
+                        "properties": {"added": {"maxItems": 0}, "removed": {"maxItems": 0}, "modified": {"maxItems": 0}}
+                    }
+                },
+                {
+                    "if": {"properties": {"status": {"const": "omitted"}}, "required": ["status"]},
+                    "then": {
+                        "anyOf": [
+                            {"properties": {"evidence": {"properties": {"before": {"properties": {"status": {"const": "not_requested"}}, "required": ["status"]}}}}},
+                            {"properties": {"evidence": {"properties": {"after": {"properties": {"status": {"const": "not_requested"}}, "required": ["status"]}}}}}
+                        ],
+                        "properties": {"added": {"maxItems": 0}, "removed": {"maxItems": 0}, "modified": {"maxItems": 0}}
+                    }
                 }
             ]
         }

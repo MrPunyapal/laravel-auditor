@@ -110,12 +110,33 @@ final class SnapshotComparator
             $configurationChanged = $configuration['changed'] !== [];
         }
 
+        $dependencyChanges = [];
+        $dependencySummary = [];
+        $dependencyChanged = false;
+
+        if (array_key_exists('dependencies', $before['sections']) || array_key_exists('dependencies', $after['sections'])) {
+            $dependencies = DependencySnapshot::compare(
+                is_array($before['sections']['dependencies'] ?? null) ? $before['sections']['dependencies'] : null,
+                is_array($after['sections']['dependencies'] ?? null) ? $after['sections']['dependencies'] : null,
+            );
+            $dependencyChanges = ['dependencies' => $dependencies];
+
+            if ($dependencies['status'] === 'compared') {
+                $dependencySummary = [
+                    'dependencies_added' => count($dependencies['added']),
+                    'dependencies_removed' => count($dependencies['removed']),
+                    'dependencies_modified' => count($dependencies['modified']),
+                ];
+                $dependencyChanged = $dependencies['added'] !== [] || $dependencies['removed'] !== [] || $dependencies['modified'] !== [];
+            }
+        }
+
         return [
             'format' => 'laravel-auditor-snapshot-diff',
             'version' => SnapshotBuilder::VERSION,
             'complete' => true,
             'provenance' => $provenance,
-            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged,
+            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged,
             'summary' => [
                 'routes_added' => count($added),
                 'routes_removed' => count($removed),
@@ -123,12 +144,14 @@ final class SnapshotComparator
                 'route_order_changed' => $orderChanged,
                 ...$schemaSummary,
                 ...$configurationSummary,
+                ...$dependencySummary,
             ],
             'changes' => [
                 'routes' => ['added' => $added, 'removed' => $removed, 'modified' => $modified],
                 'authorization' => $authorization,
                 ...$schemaChanges,
                 ...$configurationChanges,
+                ...$dependencyChanges,
                 'route_order' => [
                     'changed' => $orderChanged,
                     'before' => $orderChanged ? $this->routesInOrder($beforeShared, $oldRoutes) : [],
@@ -186,6 +209,10 @@ final class SnapshotComparator
 
         if (array_key_exists('configuration', $sections)) {
             ConfigurationSnapshot::validate(is_array($sections['configuration']) ? $sections['configuration'] : []);
+        }
+
+        if (array_key_exists('dependencies', $sections)) {
+            DependencySnapshot::validate(is_array($sections['dependencies']) ? $sections['dependencies'] : []);
         }
     }
 
