@@ -43,7 +43,7 @@ composer run docs:build
 python3 packages/sync-native-resources.py --check
 git archive HEAD | tar -tf -
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.1.crate --framework-version 0.2.0 --expected-framework-version 0.2.0
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.3.0.crate --framework-version 0.4.0 --expected-framework-version 0.4.0
 ~~~
 
 Run Go commands from packages/go:

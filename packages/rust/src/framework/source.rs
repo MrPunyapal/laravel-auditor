@@ -53,17 +53,11 @@ fn is_migration(item: &syn::Item) -> bool {
                 && matches!(item.vis, syn::Visibility::Public(_))
         }
         syn::Item::Macro(item) => {
-            item.mac
-                .path
-                .segments
-                .last()
-                .is_some_and(|segment| segment.ident == "tables")
-                && item
-                    .mac
-                    .path
-                    .segments
-                    .first()
-                    .is_some_and(|segment| segment.ident == "laravel")
+            let path = &item.mac.path.segments;
+            path.first()
+                .is_some_and(|segment| segment.ident == "laravel")
+                && (path.last().is_some_and(|segment| segment.ident == "tables")
+                    || (path.len() == 3 && path[1].ident == "session" && path[2].ident == "table"))
         }
         _ => false,
     }

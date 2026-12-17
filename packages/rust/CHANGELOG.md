@@ -1,5 +1,11 @@
 # Laravel Auditor for Rust — Changelog
 
+## [0.3.0] — Unreleased
+
+- Target Laravel Rust 0.4.x on Rust 1.99+. Use Auditor 0.2.1 with Laravel Rust 0.2.x.
+- Use the unified connection, row and structured database errors. Keep registered migrations through the database component’s internal enumeration trait.
+- Recognize the session table migration and verify the framework API fallback, single dependency resolution and default-build exclusion against the official v0.4.0 application. Portable observation v1 is unchanged.
+
 ## [0.2.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.2.1) — 2026-12-06
 
 - Correct the crate README to describe this package version and use its registry installation requirement.
