@@ -5,13 +5,13 @@ order: 2
 slug: installation
 ---
 
-From your application module, install the v0.3.0 candidate after release:
+Install [Auditor v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) from your application module.
 
 ```sh
 go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0
 ```
 
-Auditor Go v0.3.0 targets Laravel Go v0.4.0 and Go 1.27 or later. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a checkout before release.
+Auditor Go v0.3.0 targets Laravel Go v0.4.0 and Go 1.27 or later. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
