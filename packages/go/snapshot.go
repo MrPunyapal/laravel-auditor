@@ -114,11 +114,13 @@ func (c *snapshotCommand) Run(ctx context.Context, console *console.Console) err
 // The application must explicitly approve a route's metadata. These additional
 // structural checks reject obvious unsafe values; they are not a secret scanner.
 var (
-	uriPattern    = regexp.MustCompile("^/[a-zA-Z0-9_./{}:+*~-]*$")
-	domainPattern = regexp.MustCompile("^[a-zA-Z0-9_.{}-]+$")
-	namePattern   = regexp.MustCompile("^[a-zA-Z0-9_.-]+$")
-	methodPattern = regexp.MustCompile("^[A-Z][A-Z0-9_-]*$")
-	symbolPattern = regexp.MustCompile("^[a-zA-Z0-9_./.*()\\[\\],-]+$")
+	uriPattern = regexp.MustCompile("^/[a-zA-Z0-9_./{}:+*~-]*$")
+	// Only a terminal Laravel catch-all may contain consecutive dots.
+	catchAllPattern = regexp.MustCompile(`/\{[a-zA-Z_][a-zA-Z0-9_]*\.\.\.\}$`)
+	domainPattern   = regexp.MustCompile("^[a-zA-Z0-9_.{}-]+$")
+	namePattern     = regexp.MustCompile("^[a-zA-Z0-9_.-]+$")
+	methodPattern   = regexp.MustCompile("^[A-Z][A-Z0-9_-]*$")
+	symbolPattern   = regexp.MustCompile("^[a-zA-Z0-9_./.*()\\[\\],-]+$")
 )
 
 func safeSymbol(s string, extra []string) bool {
@@ -173,7 +175,7 @@ func collectRoutes(ctx context.Context, native []web.Route, allow func(web.Route
 		}
 		slices.Sort(methods)
 		valid := len(route.URI) <= 512 && uriPattern.MatchString(route.URI) &&
-			!strings.Contains(route.URI, "..") && !strings.Contains(route.URI, "//") &&
+			!strings.Contains(catchAllPattern.ReplaceAllString(route.URI, ""), "..") && !strings.Contains(route.URI, "//") &&
 			(route.Domain == "" || (len(route.Domain) <= 253 && domainPattern.MatchString(route.Domain)))
 		for i, method := range methods {
 			if (method == "*" && len(methods) != 1) || (method != "*" && !methodPattern.MatchString(method)) ||
