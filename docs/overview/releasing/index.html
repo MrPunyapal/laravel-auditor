@@ -69,6 +69,31 @@
 </tr>
 <tr>
 <td>Cargo</td>
+<td>0.3.0</td>
+<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.3.0">rust/v0.3.0</a></td>
+<td><a href="https://crates.io/crates/laravel-auditor/0.3.0">crates.io</a> · Laravel Rust 0.4.x and Rust 1.99+</td>
+</tr>
+<tr>
+<td>Go modules</td>
+<td>v0.3.0</td>
+<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.3.0">packages/go/v0.3.0</a></td>
+<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0">Go module</a> · Laravel Go v0.4.0 and Go 1.27+</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="previous-native-releases">Previous native releases</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>Version</th>
+<th>Tag</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cargo</td>
 <td>0.2.1</td>
 <td>rust/v0.2.1</td>
 <td>Published on <a href="https://crates.io/crates/laravel-auditor/0.2.1">crates.io</a>; requires Laravel Rust <code>&gt;=0.2.0, &lt;0.3.0</code> and Rust 1.99+</td>
@@ -143,7 +168,7 @@
 <li>Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.</li>
 <li>Go: prepare notes from packages/go/CHANGELOG.md and its package guide.</li>
 </ul>
-<p>For a future nested Go module version, create and push its directory-prefixed tag (never a root v-tag). After approval, the v0.3.0 candidate uses this form:</p>
+<p>For a future nested Go module version, create and push its directory-prefixed tag (never a root v-tag). The v0.3.0 release used the following commands. Substitute a new version and an approved commit for the next release.</p>
 <pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">git</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">tag</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">a</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">packages/go/v0.3.0</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&lt;</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">approved-candidate-sh</span><span class="token">a</span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&gt;</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">m</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Laravel Auditor Go v0.3.0</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">
 </span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">git</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">push</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">origin</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">refs/tags/packages/go/v0.3.0</span><span class="token">
 </span></span></code></pre>
@@ -157,7 +182,7 @@
             </article>
             <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../roadmap/"><span>Previous</span><strong>Development roadmap</strong></a></nav>
         </main>
-        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#framework-release-alerts" data-docsmith-toc-link="framework-release-alerts">Framework release alerts</a><a class="toc-link toc-link-level-2" href="#required-preflight" data-docsmith-toc-link="required-preflight">Required preflight</a><a class="toc-link toc-link-level-2" href="#revalidate-packages-without-publishing" data-docsmith-toc-link="revalidate-packages-without-publishing">Revalidate packages without publishing</a><a class="toc-link toc-link-level-2" href="#release-isolation-and-approval" data-docsmith-toc-link="release-isolation-and-approval">Release isolation and approval</a><a class="toc-link toc-link-level-2" href="#package-specific-release-notes" data-docsmith-toc-link="package-specific-release-notes">Package-specific release notes</a></nav></aside>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-3" href="#previous-native-releases" data-docsmith-toc-link="previous-native-releases">Previous native releases</a><a class="toc-link toc-link-level-2" href="#framework-release-alerts" data-docsmith-toc-link="framework-release-alerts">Framework release alerts</a><a class="toc-link toc-link-level-2" href="#required-preflight" data-docsmith-toc-link="required-preflight">Required preflight</a><a class="toc-link toc-link-level-2" href="#revalidate-packages-without-publishing" data-docsmith-toc-link="revalidate-packages-without-publishing">Revalidate packages without publishing</a><a class="toc-link toc-link-level-2" href="#release-isolation-and-approval" data-docsmith-toc-link="release-isolation-and-approval">Release isolation and approval</a><a class="toc-link toc-link-level-2" href="#package-specific-release-notes" data-docsmith-toc-link="package-specific-release-notes">Package-specific release notes</a></nav></aside>
     </div>
     <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
     <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>

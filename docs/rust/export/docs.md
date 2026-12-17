@@ -2,7 +2,7 @@
 
 > Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The 0.3.0 release candidate supports Laravel Rust `>=0.4.0, <0.5.0` and Rust 1.99 or later. For Laravel Rust 0.2.x, use Auditor 0.2.1. Verify a single 0.4.x framework with `cargo tree --features auditor -i laravel-rust`. The provider registers console commands only.
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust `>=0.4.0, <0.5.0` and Rust 1.99 or later. For Laravel Rust 0.2.x, use Auditor 0.2.1. Verify a single 0.4.x framework with `cargo tree --features auditor -i laravel-rust`. The provider registers console commands only.
 
 ## Start here
 
@@ -22,7 +22,7 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 ## Install with Cargo
 
-The release candidate is `laravel-auditor` 0.3.0. It supports Laravel Rust `>=0.4.0, <0.5.0` and Rust 1.99 or later. Use the registry example after release. For Laravel Rust 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
+[`laravel-auditor` 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust `>=0.4.0, <0.5.0` and Rust 1.99 or later. For Laravel Rust 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
 
 Add the crate as an optional dependency and enable the SQLite collector when needed. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only:
 
