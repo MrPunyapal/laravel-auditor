@@ -19,6 +19,12 @@ Versions are independent from portable observation v1. The repository's historic
 
 Rust 0.2.0 raises the framework minimum from Laravel Rust 0.1.5 to the 0.2.x line; Cargo treats these pre-1.0 framework lines as distinct crate types. Go v0.2.0 raises its minimum from Laravel Go v0.1.1 to v0.2.0. PHP remains v0.8.0.
 
+## Framework release alerts
+
+[Native framework release alerts](https://github.com/MrPunyapal/laravel-auditor/actions/workflows/native-framework-alerts.yml) compares the crates.io index and public Go proxy with the checked-in native manifests daily. A default-branch manual run also creates issues. Pull requests only preview the results. Registry failures fail the job independently of the framework build.
+
+Each newer stable minor or major line gets one maintenance issue per language. Keep its generated title when closing or deferring it so subsequent patch releases do not reopen the discussion. Review the upstream migration guide, update the official skeleton pin, check actual dependency resolution and rerun the package preflight before requesting approval. A notification never changes dependencies, creates tags or publishes a package.
+
 ## Required preflight
 
 1. Fetch main and confirm the exact candidate SHA and clean working tree. Review all release-readiness changes. Verify that none of the intended tags already exist remotely. Do not replace any published tag.
