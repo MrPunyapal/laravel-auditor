@@ -22,7 +22,7 @@ Work in a trusted development checkout. Start with the changed packages, their c
 
 Trace each externally reachable handler from route registration through middleware, request validation, authorization and database access. Review the global middleware separately; inventory order is not dispatch precedence. Verify authentication and resource-level authorization for guests, other users and other tenants. Check request DTO binding, ownership filters and unsafe raw SQL or template escaping. Look for unsafe redirects, outbound request destinations, filesystem paths, and secrets in logs or errors. Confirm actual outcomes in representative integration tests before claiming a vulnerability.
 
-For Laravel Go v0.2.x, policy abilities receive `context.Context` before the typed user. Check that database and request-scoped work inside an ability uses that context; `auth.Allows` and `auth.AuthorizeFor` also take context first. Private and presence channel callbacks receive the authenticated typed user, with guests rejected before the callback. Use the request-based channel variants when the application intentionally authenticates without a typed user. Do not treat a callback declaration alone as proof that its authorization rule is correct.
+For Laravel Go v0.4.x, verify the user implements `auth.Authenticatable`. Context-aware policy abilities receive `context.Context` before the typed user. Check that database and request-scoped work inside an ability uses that context; `auth.Allows` and `auth.AuthorizeFor` also take context first. Private and presence channel callbacks receive the authenticated typed user, with guests rejected before the callback. Use the request-based channel variants when the application intentionally authenticates without a typed user. Do not treat a callback declaration alone as proof that its authorization rule is correct.
 
 ### Go architecture and correctness
 
@@ -36,7 +36,7 @@ Identify shared mutable state, goroutine launch sites, cancellation ownership an
 
 Trace ORM/query-builder calls and transactions to check tenant predicates, parameterization, query counts, index usefulness and error/rollback handling. Verify catalog evidence with actual driver semantics; partial coverage does not imply absent indexes or constraints. Assess migration ordering, locks, rewrites, implicit commits, data backfills and rollback/recovery plans in a disposable representative database. Separate schema indicators from verified deployment impact.
 
-Laravel Go v0.2.0 makes reads sticky to the writer after writes by default when replicas are configured. Confirm the collector is explicitly using the writer for schema and migration-ledger reads; do not infer primary/replica routing from a plain `SELECT` alone.
+Laravel Go v0.4.0 makes reads sticky to the writer after writes by default when replicas are configured. Confirm the collector is explicitly using the writer for schema and migration-ledger reads; do not infer primary/replica routing from a plain `SELECT` alone.
 
 ### Performance and dependencies
 

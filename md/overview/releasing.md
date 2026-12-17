@@ -74,13 +74,13 @@ After each successful publication, update the corresponding release-status docum
 - Rust: prepare notes from packages/rust/CHANGELOG.md and its package guide.
 - Go: prepare notes from packages/go/CHANGELOG.md and its package guide.
 
-For a future nested Go module version, create and push its directory-prefixed tag (never a root v-tag). The published v0.2.1 release uses this form:
+For a future nested Go module version, create and push its directory-prefixed tag (never a root v-tag). After approval, the v0.3.0 candidate uses this form:
 
 ~~~sh
 git tag -a packages/go/v0.3.0 <approved-candidate-sha> -m "Laravel Auditor Go v0.3.0"
 git push origin refs/tags/packages/go/v0.3.0
 ~~~
 
-Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1` without a local replacement. The v0.2.1 Go module is published and resolves through the public proxy. Rust v0.2.1 was published to crates.io from the reviewed release commit and tagged `rust/v0.2.1`. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
+Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0` without a local replacement. The v0.2.1 Go module is published and resolves through the public proxy. Rust v0.2.1 was published to crates.io from the reviewed release commit and tagged `rust/v0.2.1`. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.

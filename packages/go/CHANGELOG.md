@@ -1,5 +1,11 @@
 # Laravel Auditor for Go — Changelog
 
+## [v0.3.0] — Unreleased
+
+- Require Laravel Go v0.4.0 and Go 1.27+. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
+- Capture approved terminal catch-all parameters including storage routes and GET/HEAD fallbacks. Keep fallback flags and implicit HEAD provenance unknown.
+- Check the versioned module in the official application, including the separate sessions migration, framework resolution and default binary exclusion. Portable observation v1 is unchanged.
+
 ## [v0.2.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.2.1) — 2026-12-06
 
 - Correct the module README to describe this package version and use its registry installation command.
