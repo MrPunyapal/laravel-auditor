@@ -4,11 +4,19 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "eb2f0eca187fc29225ea402cfac23370",
+    "content-hash": "e29350067558ec77d0f2d6dd8cc6e127",
     "packages": [
         {
             "name": "audit-fixture/runtime",
             "version": "1.2.0",
+            "require": {
+                "audit-fixture/runtime-helper": "^1"
+            },
+            "type": "metapackage"
+        },
+        {
+            "name": "audit-fixture/runtime-helper",
+            "version": "1.0.0",
             "type": "metapackage"
         }
     ],

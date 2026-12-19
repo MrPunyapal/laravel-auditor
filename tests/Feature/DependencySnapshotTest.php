@@ -287,6 +287,7 @@ it('verifies Composer-generated freshness, platform requirements, and the actual
     expect($captured['status'])->toBe('observed')
         ->and($captured['entries'])->toBe([
             ['name' => 'audit-fixture/runtime', 'version' => '1.2.0', 'scope' => 'production', 'relationship' => 'direct'],
+            ['name' => 'audit-fixture/runtime-helper', 'version' => '1.0.0', 'scope' => 'production', 'relationship' => 'transitive'],
             ['name' => 'audit-fixture/test-tool', 'version' => '2.0.0', 'scope' => 'development', 'relationship' => 'direct'],
         ]);
 
@@ -344,6 +345,28 @@ it('rejects duplicate escaped JSON keys and fails closed when freshness cannot b
         expect(DependencySnapshot::capture($directory))->toBe(['status' => 'unavailable', 'reason' => 'lockfile_malformed', 'entries' => []]);
         file_put_contents($directory.'/composer.json', '{"require":{"audit-fixture/dependency":null,"audit-fixture/dependenc\u0079":"^1"}}');
         expect(DependencySnapshot::capture($directory))->toBe(['status' => 'unavailable', 'reason' => 'manifest_malformed', 'entries' => []]);
+    } finally {
+        @unlink($directory.'/composer.json');
+        @unlink($directory.'/composer.lock');
+        @rmdir($directory);
+    }
+});
+
+it('treats a missing locked transitive dependency as partial even with the original Composer content hash', function () {
+    $fixture = dirname(__DIR__).'/Fixtures/composer-dependency-snapshot';
+    $manifest = json_decode((string) file_get_contents($fixture.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $lock = json_decode((string) file_get_contents($fixture.'/composer.lock'), true, flags: JSON_THROW_ON_ERROR);
+    $lock['packages'] = array_values(array_filter(
+        $lock['packages'],
+        static fn (array $package): bool => $package['name'] !== 'audit-fixture/runtime-helper',
+    ));
+    $directory = dependencySnapshotFixture($manifest, $lock);
+
+    try {
+        $capture = DependencySnapshot::capture($directory);
+        expect($capture['status'])->toBe('partial')
+            ->and($capture['reason'])->toBe('manifest_lock_mismatch')
+            ->and(DependencySnapshot::compare(DependencySnapshot::capture($fixture), $capture)['removed'])->toBeEmpty();
     } finally {
         @unlink($directory.'/composer.json');
         @unlink($directory.'/composer.lock');

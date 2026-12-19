@@ -15,6 +15,17 @@
             "package": {
                 "name": "audit-fixture/runtime",
                 "version": "1.2.0",
+                "type": "metapackage",
+                "require": {
+                    "audit-fixture/runtime-helper": "^1"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "audit-fixture/runtime-helper",
+                "version": "1.0.0",
                 "type": "metapackage"
             }
         },

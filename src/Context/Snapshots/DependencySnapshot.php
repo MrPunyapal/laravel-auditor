@@ -15,6 +15,7 @@ use UnexpectedValueException;
 
 /**
  * @phpstan-type DependencyEntry array{name: string, version: string, scope: 'production'|'development'|'production_and_development', relationship: 'direct'|'transitive'}
+ * @phpstan-type LockedPackage array{version: string, normalized: string, scopes: array<'production'|'development', true>, direct: bool}
  * @phpstan-type DependencyState array{version: string, scope: 'production'|'development'|'production_and_development', relationship: 'direct'|'transitive'}
  * @phpstan-type DependencyEvidence array{status: 'not_requested'|'observed'|'partial'|'unavailable', reason?: string}
  * Reads only allowlisted package identity fields from Composer project files.
@@ -75,6 +76,7 @@ final class DependencySnapshot
 
         $records = [];
         $providers = [];
+        $lockedRequirements = [];
         foreach ([['production', $productionPackages], ['development', $developmentPackages ?? []]] as [$scope, $packages]) {
             foreach ($packages as $package) {
                 if (! $package instanceof stdClass || ! self::validName($package->name ?? null) || ! self::validVersion($package->version ?? null)) {
@@ -83,10 +85,11 @@ final class DependencySnapshot
 
                 $name = $package->name;
                 $version = $package->version;
+                $requires = self::links($package, 'require', $parser);
                 $provides = self::links($package, 'provide', $parser, true);
                 $replaces = self::links($package, 'replace', $parser, true);
 
-                if ($provides === null || $replaces === null || isset($records[$name]['scopes'][$scope]) ||
+                if ($requires === null || $provides === null || $replaces === null || isset($records[$name]['scopes'][$scope]) ||
                     (isset($records[$name]) && $records[$name]['version'] !== $version)) {
                     return self::unavailable('lockfile_inconsistent');
                 }
@@ -99,6 +102,7 @@ final class DependencySnapshot
 
                 $records[$name] ??= ['version' => $version, 'normalized' => $normalized, 'scopes' => [], 'direct' => false];
                 $records[$name]['scopes'][$scope] = true;
+                $lockedRequirements[] = [$scope, $requires];
                 foreach ([$provides, $replaces] as $links) {
                     foreach ($links as $target => $constraint) {
                         $providers[$target][$scope][$name][] = $constraint ?? new Constraint('==', $normalized);
@@ -116,21 +120,7 @@ final class DependencySnapshot
 
                 // Composer's dev install also includes production packages. Root declarations
                 // do not move a locked package between install scopes.
-                $matches = [];
-                foreach ($scope === 'production' ? ['production'] : ['production', 'development'] as $eligible) {
-                    if (isset($records[$requiredName]['scopes'][$eligible]) &&
-                        $requiredConstraint->matches(new Constraint('==', $records[$requiredName]['normalized']))) {
-                        $matches[$requiredName] = true;
-                    }
-
-                    foreach ($providers[$requiredName][$eligible] ?? [] as $provider => $constraints) {
-                        foreach ($constraints as $constraint) {
-                            if (Intervals::haveIntersections($requiredConstraint, $constraint)) {
-                                $matches[$provider] = true;
-                            }
-                        }
-                    }
-                }
+                $matches = self::matches($requiredName, $requiredConstraint, $scope, $records, $providers);
 
                 // Root substitutions do not appear as locked packages. Do not claim direct
                 // provider evidence when the root could satisfy the declaration instead.
@@ -145,6 +135,18 @@ final class DependencySnapshot
                 if ($matchedName !== null && isset($records[$matchedName])) {
                     $records[$matchedName]['direct'] = true;
                 } elseif ($scope !== 'development' || $developmentPackages !== null || $matches !== []) {
+                    $manifestMismatch = true;
+                }
+            }
+        }
+
+        // A manifest hash does not cover the lockfile payload. Check that existing
+        // locked packages name no missing or incompatible non-platform dependency,
+        // without attempting to re-resolve versions or verify installed files.
+        foreach ($lockedRequirements as [$scope, $requirements]) {
+            foreach ($requirements as $name => $constraint) {
+                if ($constraint !== null && ! self::platformRequirement($name) &&
+                    self::matches($name, $constraint, $scope, $records, $providers) === []) {
                     $manifestMismatch = true;
                 }
             }
@@ -186,6 +188,33 @@ final class DependencySnapshot
         }
 
         return ['status' => 'observed', 'entries' => $entries];
+    }
+
+    /**
+     * @param  'production'|'development'  $scope
+     * @param  array<string, LockedPackage>  $records
+     * @param  array<string, array<'production'|'development', array<string, list<ConstraintInterface>>>>  $providers
+     * @return array<string, true>
+     */
+    private static function matches(string $name, ConstraintInterface $required, string $scope, array $records, array $providers): array
+    {
+        $matches = [];
+        foreach ($scope === 'production' ? ['production'] : ['production', 'development'] as $eligible) {
+            if (isset($records[$name]['scopes'][$eligible]) &&
+                $required->matches(new Constraint('==', $records[$name]['normalized']))) {
+                $matches[$name] = true;
+            }
+
+            foreach ($providers[$name][$eligible] ?? [] as $provider => $constraints) {
+                foreach ($constraints as $constraint) {
+                    if (Intervals::haveIntersections($required, $constraint)) {
+                        $matches[$provider] = true;
+                    }
+                }
+            }
+        }
+
+        return $matches;
     }
 
     private static function contentHash(string $json): string
