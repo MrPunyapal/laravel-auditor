@@ -324,6 +324,33 @@ mod tests {
         });
         assert!(Artifact::RustChangeReview.read(&review.to_string()).is_ok());
 
+        let mut with_git = review.clone();
+        with_git["git_provenance"] = json!({
+            "status": "incomplete", "base": null, "head": "0123456789012345678901234567890123456789",
+            "checkout": null, "worktree": "unknown", "checkout_mode": "unknown", "shallow": true,
+            "reasons": ["base_unresolved", "shallow_history"], "evidence_authenticated": false
+        });
+        assert!(
+            Artifact::RustChangeReview
+                .read(&with_git.to_string())
+                .is_ok()
+        );
+        with_git["git_provenance"]["evidence_authenticated"] = json!(true);
+        assert_eq!(
+            Artifact::RustChangeReview
+                .read(&with_git.to_string())
+                .unwrap_err(),
+            Error::Schema
+        );
+        with_git["git_provenance"]["evidence_authenticated"] = json!(false);
+        with_git["git_provenance"]["base"] = json!("private/path");
+        assert_eq!(
+            Artifact::RustChangeReview
+                .read(&with_git.to_string())
+                .unwrap_err(),
+            Error::Schema
+        );
+
         let mut invalid = review;
         invalid["format"] = json!("laravel-auditor-change-review");
         assert_eq!(

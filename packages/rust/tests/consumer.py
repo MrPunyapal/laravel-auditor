@@ -593,6 +593,25 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         assert review["baseline"]["persistent"] and not review["baseline"]["regressions"]
         assert review["migration_risk"]["scope"] == "rust.syntax.database.migrations"
         assert "deployment safety" in " ".join(review["limitations"])
+        assert "git_provenance" not in review
+        # Exercise the installed command against a local, synthetic Git repository.
+        provenance_repo = temp / "provenance-fixture"
+        provenance_repo.mkdir()
+        run(["git", "init", "-b", "main"], provenance_repo)
+        (provenance_repo / "marker").write_text("synthetic")
+        run(["git", "add", "marker"], provenance_repo)
+        run(["git", "-c", "user.name=Synthetic", "-c", "user.email=synthetic@example.invalid",
+             "-c", "core.hooksPath=", "commit", "-m", "synthetic"], provenance_repo)
+        commit = run(["git", "rev-parse", "HEAD"], provenance_repo).stdout.strip()
+        args = [str(binary), "auditor:review", str(review_before), str(review_after),
+                "--git-base", "HEAD", "--git-head", "HEAD"]
+        git_review = json.loads(run(args, provenance_repo).stdout)["git_provenance"]
+        assert git_review["base"] == git_review["head"] == git_review["checkout"] == commit
+        assert git_review["status"] == "complete" and git_review["worktree"] == "clean"
+        (provenance_repo / "untracked-private").write_text("private")
+        text = run([*args, "--format", "text"], provenance_repo).stdout
+        assert "Git provenance: complete" in text and '"dirty"' in text
+        assert "untracked-private" not in text and str(provenance_repo) not in text
         malformed_risk = temp / "invalid-risk.json"
         malformed_risk.write_text("[]")
         assert command(True, "auditor:review", str(review_before), str(review_after),

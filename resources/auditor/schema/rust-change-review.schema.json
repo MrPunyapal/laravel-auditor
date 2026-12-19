@@ -9,6 +9,25 @@
     "format": { "const": "laravel-auditor-rust-change-review" },
     "version": { "const": 1 },
     "scope": { "const": "explicit_saved_observations" },
+    "git_provenance": {
+      "type": "object",
+      "required": ["status", "base", "head", "checkout", "worktree", "checkout_mode", "shallow", "reasons", "evidence_authenticated"],
+      "properties": {
+        "status": { "enum": ["complete", "incomplete", "unavailable"] },
+        "base": { "$ref": "#/$defs/commit" },
+        "head": { "$ref": "#/$defs/commit" },
+        "checkout": { "$ref": "#/$defs/commit" },
+        "worktree": { "enum": ["clean", "dirty", "unknown"] },
+        "checkout_mode": { "enum": ["attached", "detached", "unknown"] },
+        "shallow": { "type": ["boolean", "null"] },
+        "reasons": {
+          "type": "array", "uniqueItems": true,
+          "items": { "enum": ["git_unavailable", "not_repository", "shallow_history", "history_unknown", "base_unresolved", "head_unresolved", "checkout_unresolved", "checkout_mode_unknown", "worktree_unknown"] }
+        },
+        "evidence_authenticated": { "const": false }
+      },
+      "additionalProperties": false
+    },
     "comparison": {
       "type": "object",
       "required": ["routes", "route_order", "schema", "dependencies", "authorization", "migrations"],
@@ -61,6 +80,7 @@
     "limitations": { "$ref": "#/$defs/strings" }
   },
   "$defs": {
+    "commit": { "type": ["string", "null"], "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$" },
     "strings": { "type": "array", "items": { "type": "string" } },
     "comparison": {
       "oneOf": [
