@@ -107,6 +107,28 @@
             "properties": {
                 "snapshot_comparison": {
                     "type": "object",
+                    "allOf": [
+                        {
+                            "if": {"required": ["authorization_evidence"]},
+                            "then": {
+                                "if": {
+                                    "properties": {
+                                        "authorization_evidence": {
+                                            "properties": {
+                                                "gates": {"properties": {"status": {"const": "compared"}}},
+                                                "policies": {"properties": {"status": {"const": "compared"}}},
+                                                "policy_files": {"properties": {"status": {"const": "compared"}}},
+                                                "middleware_aliases": {"properties": {"status": {"const": "compared"}}}
+                                            }
+                                        }
+                                    }
+                                },
+                                "then": {"properties": {"complete": {"const": true}}},
+                                "else": {"properties": {"complete": {"const": false}}}
+                            },
+                            "else": {"properties": {"complete": {"const": true}}}
+                        }
+                    ],
                     "required": [
                         "format",
                         "version",

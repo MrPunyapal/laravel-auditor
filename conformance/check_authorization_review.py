@@ -15,6 +15,15 @@ assert reports[0]['results']['snapshot_comparison']['complete'] is True
 assert reports[1]['results']['snapshot_comparison']['complete'] is False
 for report in reports:
     validator.validate(report)
+for report, complete in [(reports[0], False), (reports[1], True)]:
+    contradictory = copy.deepcopy(report)
+    contradictory['results']['snapshot_comparison']['complete'] = complete
+    assert not validator.is_valid(contradictory), complete
+legacy = copy.deepcopy(reports[0])
+del legacy['results']['snapshot_comparison']['authorization_evidence']
+validator.validate(legacy)
+legacy['results']['snapshot_comparison']['complete'] = False
+assert not validator.is_valid(legacy)
 for entry in [
     {'status': 'compared', 'before': 'failed', 'after': 'complete'},
     {'status': 'incomplete', 'before': 'complete', 'after': 'complete'},
@@ -24,4 +33,4 @@ for entry in [
     malformed = copy.deepcopy(reports[1])
     malformed['results']['snapshot_comparison']['authorization_evidence']['gates'] = entry
     assert not validator.is_valid(malformed), entry
-print('Validated complete and incomplete PHP reviews and four malformed evidence cases.')
+print('Validated PHP reviews, legacy completeness and contradictory or malformed evidence cases.')
