@@ -95,6 +95,12 @@ final class SnapshotBuilder
                 'policies' => $policies,
                 'policy_files' => $files,
                 'middleware_aliases' => $middleware,
+                ...(isset($authorization['evidence']) ? ['evidence' => [
+                    'gates' => $authorization['evidence']['gates'],
+                    'policies' => $authorization['evidence']['policies'],
+                    'policy_files' => $authorization['evidence']['policy_files'],
+                    'middleware_aliases' => $authorization['evidence']['middleware'],
+                ]] : []),
             ],
         ];
 

@@ -18,6 +18,8 @@ php artisan auditor:compare before.json after.json
 
 Snapshots include route metadata, registered gates, policy mappings, policy filenames, and middleware aliases, without environment variables or application source.
 
+Authorization evidence records a status for each collection. A complete empty registry is distinct from unavailable or failed collection. Comparisons withhold differences for a component unless both snapshots have complete evidence. Older snapshots remain readable but lack this verification, so their authorization differences are withheld. Other components can still be compared. Middleware aliases describe registered names, and route snapshots separately capture resolved middleware. Policy files do not establish policy registration or behavior. Collection never executes gates, policies or middleware. Structural metadata cannot establish whether a user is allowed or denied an action.
+
 Configuration compatibility metadata is separately opt-in with `--configuration`:
 
 ~~~bash

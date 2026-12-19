@@ -105,6 +105,12 @@ final class ChangeReviewRenderer
         }
 
         foreach ($changes['authorization'] as $section => $diff) {
+            if (($comparison['authorization_evidence'][$section]['status'] ?? 'incomplete') !== 'compared') {
+                $lines[] = '- '.str_replace('_', ' ', (string) $section).': not compared; authorization evidence is incomplete or legacy.';
+
+                continue;
+            }
+
             foreach ($diff as $kind => $entries) {
                 foreach ($entries as $key => $entry) {
                     $lines[] = '- '.str_replace('_', ' ', (string) $section).' '.$kind.': '

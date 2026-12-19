@@ -64,6 +64,8 @@ php artisan auditor:context project_info
 
 For explicitly requested compatibility comparisons, capture snapshots with `php artisan auditor:snapshot --configuration`. This includes only allowlisted normalized categories and never stores raw values, configured names, URLs, credentials, or secret hashes. To compare locked Composer dependencies, opt in with `php artisan auditor:snapshot --dependencies`; this reads `composer.json` and `composer.lock` as data without running Composer, installing dependencies, or accessing the network. Incomplete dependency evidence is reported without inferred package differences. Compare snapshots using `php artisan auditor:compare before.json after.json`.
 
+Authorization snapshot comparisons withhold differences for components with incomplete or legacy evidence. Check the reported evidence status before interpreting an empty diff. Registered gates, policies and middleware do not prove allow or deny behavior.
+
 ### 5. Run an audit
 
 Ask the agent to use the `laravel-audit` skill to perform a structured, evidence-based audit of the application.
