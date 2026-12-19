@@ -61,12 +61,18 @@ final class SnapshotComparator
         $oldAuth = $before['sections']['authorization'];
         $newAuth = $after['sections']['authorization'];
 
-        $authorization = [
-            'gates' => $this->listDiff($oldAuth['gates'], $newAuth['gates']),
-            'policy_files' => $this->listDiff($oldAuth['policy_files'], $newAuth['policy_files']),
-            'middleware_aliases' => $this->listDiff($oldAuth['middleware_aliases'], $newAuth['middleware_aliases']),
-            'policies' => $this->policyDiff($oldAuth['policies'], $newAuth['policies']),
-        ];
+        $authorization = [];
+        $authorizationEvidence = [];
+
+        foreach (['gates', 'policy_files', 'middleware_aliases', 'policies'] as $field) {
+            $oldStatus = $oldAuth['evidence'][$field]['status'] ?? 'legacy';
+            $newStatus = $newAuth['evidence'][$field]['status'] ?? 'legacy';
+            $compared = $oldStatus === 'complete' && $newStatus === 'complete';
+            $authorizationEvidence[$field] = ['status' => $compared ? 'compared' : 'incomplete', 'before' => $oldStatus, 'after' => $newStatus];
+            $authorization[$field] = $field === 'policies'
+                ? ($compared ? $this->policyDiff($oldAuth[$field], $newAuth[$field]) : ['added' => [], 'removed' => [], 'modified' => []])
+                : ($compared ? $this->listDiff($oldAuth[$field], $newAuth[$field]) : ['added' => [], 'removed' => []]);
+        }
 
         $authChanged = false;
 
@@ -134,8 +140,9 @@ final class SnapshotComparator
         return [
             'format' => 'laravel-auditor-snapshot-diff',
             'version' => SnapshotBuilder::VERSION,
-            'complete' => true,
+            'complete' => ! in_array('incomplete', array_column($authorizationEvidence, 'status'), true),
             'provenance' => $provenance,
+            'authorization_evidence' => $authorizationEvidence,
             'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged,
             'summary' => [
                 'routes_added' => count($added),
@@ -204,6 +211,23 @@ final class SnapshotComparator
         foreach ($authorization['policies'] as $model => $policy) {
             if (! is_string($model) || ! is_string($policy)) {
                 throw new RuntimeException('Snapshot contains an invalid policy mapping.');
+            }
+        }
+
+        if (array_key_exists('evidence', $authorization)) {
+            if (! is_array($authorization['evidence'])) {
+                throw new RuntimeException('Snapshot contains invalid authorization evidence.');
+            }
+
+            foreach (['gates', 'policies', 'policy_files', 'middleware_aliases'] as $field) {
+                $entry = $authorization['evidence'][$field] ?? null;
+
+                if (! is_array($entry) || ! array_key_exists('reason', $entry) ||
+                    ! (($entry['status'] ?? null) === 'complete' && $entry['reason'] === null ||
+                    ($entry['status'] ?? null) === 'unavailable' && $entry['reason'] === 'gate_unavailable' ||
+                    ($entry['status'] ?? null) === 'failed' && $entry['reason'] === 'collection_failed')) {
+                    throw new RuntimeException('Snapshot contains invalid authorization evidence.');
+                }
             }
         }
 

@@ -22,6 +22,7 @@ jobs:
           python3 -m venv /tmp/auditor-conformance
           /tmp/auditor-conformance/bin/python -m pip install jsonschema==4.26.0
           /tmp/auditor-conformance/bin/python conformance/check.py
+          /tmp/auditor-conformance/bin/python conformance/check_authorization_review.py
           /tmp/auditor-conformance/bin/python conformance/check_composer_review.py
       - name: Verify PHP git archive
         run: |
