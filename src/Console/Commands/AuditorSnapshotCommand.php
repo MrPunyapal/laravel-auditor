@@ -17,6 +17,7 @@ class AuditorSnapshotCommand extends Command
         {--output= : Write snapshot JSON to a file instead of stdout}
         {--schema : Include read-only live database schema shape}
         {--configuration : Include allowlisted, normalized configuration compatibility metadata}
+        {--dependencies : Include allowlisted Composer lockfile dependency metadata}
         {--with-provenance : Record non-secret capture metadata and observed Git state}';
 
     protected $description = 'Capture the current routes and authorization registry as versioned JSON.';
@@ -31,7 +32,12 @@ class AuditorSnapshotCommand extends Command
     {
         try {
             $content = json_encode(
-                $this->builder->capture((bool) $this->option('schema'), (bool) $this->option('with-provenance'), (bool) $this->option('configuration')),
+                $this->builder->capture(
+                    (bool) $this->option('schema'),
+                    (bool) $this->option('with-provenance'),
+                    (bool) $this->option('configuration'),
+                    (bool) $this->option('dependencies'),
+                ),
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             ).PHP_EOL;
         } catch (Throwable $e) {

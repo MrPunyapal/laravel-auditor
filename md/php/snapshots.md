@@ -28,6 +28,22 @@ php artisan auditor:compare before.json after.json
 
 This records only a fixed set of normalized categories: app environment, debug mode, and database, cache, queue and session drivers. Unknown custom values are omitted; missing and unsupported values are marked without recording their contents. Connection/store names, application names, raw values, URLs, credentials, arbitrary environment strings and secret hashes are never serialized. This is compatibility evidence, not a full configuration dump or a claim that two environments are equivalent. A comparison is `complete` only when all categories have comparable evidence, `partial` when one or more categories are omitted, unavailable or unsupported, and `omitted` when either snapshot lacks the optional section. Partial results still report changes for categories that could be compared.
 
+Composer dependency evidence is also opt-in with `--dependencies`:
+
+~~~bash
+php artisan auditor:snapshot --dependencies --output=before.json
+php artisan auditor:snapshot --dependencies --output=after.json
+php artisan auditor:compare before.json after.json
+~~~
+
+This reads `composer.json` and `composer.lock` as files. It does not run Composer, install or update dependencies, access the network, or inspect `vendor/`. The snapshot includes only package name, locked version, production/development scope, and direct/transitive relationship. It never includes version constraints, repository definitions or URLs, source/dist URLs or references, credentials, or other package metadata. Package names and branch
+versions can still identify private projects; review the report before sharing it. Scope comes only from lockfile
+membership. Directness requires a compatible, unambiguous match to a root requirement; unresolved substitutes and
+root-package replacements are treated as incomplete evidence. Locked dependency links are checked for missing or incompatible packages, without re-resolving versions. Missing or malformed files are unavailable. A stale or
+unverifiable Composer content hash, missing development data, or a manifest/lock mismatch is partial. Comparisons
+withhold package differences unless both sides are observed. The content hash is a freshness check, not an integrity
+check: unchanged versions do not prove unchanged source revisions or dependency security.
+
 To include **live database schema shape**, explicitly enable the read-only schema collector on both sides:
 
 ~~~bash

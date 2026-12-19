@@ -39,6 +39,14 @@ it('exposes snapshot JSON via Artisan and writes it to a file', function () {
     }
 });
 
+it('includes Composer lockfile evidence only when the dependency option is selected', function () {
+    expect(Artisan::call('auditor:snapshot'))->toBe(0)
+        ->and(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['sections'])->not->toHaveKey('dependencies');
+
+    expect(Artisan::call('auditor:snapshot', ['--dependencies' => true]))->toBe(0)
+        ->and(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['sections']['dependencies'])->toHaveKeys(['status', 'entries']);
+});
+
 it('keeps the real route registration order separate from sorted route metadata', function () {
     $router = app('router');
     $router->get('/auditor-order-first/{slug}', static fn (): string => 'first')

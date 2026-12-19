@@ -137,6 +137,42 @@ final class ChangeReviewRenderer
             }
         }
 
+        if (isset($changes['dependencies'])) {
+            $dependencies = $changes['dependencies'];
+            $lines[] = '';
+            $lines[] = self::heading('Composer dependencies', $markdown);
+
+            if ($dependencies['status'] === 'omitted') {
+                $lines[] = 'Not compared: Composer dependency snapshots were not requested on both sides.';
+            } elseif ($dependencies['status'] === 'incomplete') {
+                $lines[] = 'Not compared: Composer dependency evidence is incomplete; package differences are withheld.';
+
+                foreach (['before' => 'Before', 'after' => 'After'] as $side => $label) {
+                    $evidence = $dependencies['evidence'][$side];
+                    $lines[] = $label.' evidence: '.self::value($evidence['status'], $markdown)
+                        .(isset($evidence['reason']) ? ' ('.self::value($evidence['reason'], $markdown).')' : '');
+                }
+            } else {
+                foreach (['added' => 'Added', 'removed' => 'Removed'] as $kind => $label) {
+                    $lines[] = $label.' packages: '.count($dependencies[$kind]);
+
+                    foreach ($dependencies[$kind] as $entry) {
+                        $lines[] = '- '.$label.' '.self::value($entry['name'], $markdown).' '.$entry['version']
+                            .' ('.str_replace('_', ' ', $entry['scope']).', '.$entry['relationship'].')';
+                    }
+                }
+
+                $lines[] = 'Modified packages: '.count($dependencies['modified']);
+                foreach ($dependencies['modified'] as $entry) {
+                    $before = $entry['before'];
+                    $after = $entry['after'];
+                    $lines[] = '- '.self::value($entry['name'], $markdown).': '
+                        .$before['version'].' ('.str_replace('_', ' ', $before['scope']).', '.$before['relationship'].') → '
+                        .$after['version'].' ('.str_replace('_', ' ', $after['scope']).', '.$after['relationship'].')';
+                }
+            }
+        }
+
         $lines[] = '';
         $lines[] = self::heading('Database schema and migration risk', $markdown);
 
