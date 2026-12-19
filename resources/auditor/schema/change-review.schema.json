@@ -948,6 +948,7 @@
                 "reason": {
                     "enum": [
                         "development_dependencies_unavailable",
+                        "lockfile_freshness_unavailable",
                         "lockfile_inconsistent",
                         "lockfile_malformed",
                         "lockfile_missing",
@@ -958,7 +959,22 @@
                         "manifest_unreadable"
                     ]
                 }
-            }
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"enum": ["not_requested", "observed"]}}},
+                    "then": {"not": {"required": ["reason"]}},
+                    "else": {"required": ["reason"]}
+                },
+                {
+                    "if": {"properties": {"status": {"const": "partial"}}},
+                    "then": {"properties": {"reason": {"enum": ["development_dependencies_unavailable", "lockfile_freshness_unavailable", "manifest_lock_mismatch"]}}}
+                },
+                {
+                    "if": {"properties": {"status": {"const": "unavailable"}}},
+                    "then": {"properties": {"reason": {"enum": ["lockfile_inconsistent", "lockfile_malformed", "lockfile_missing", "lockfile_unreadable", "manifest_malformed", "manifest_missing", "manifest_unreadable"]}}}
+                }
+            ]
         },
         "composerDependencyEvidence": {
             "type": "object",
@@ -1001,7 +1017,17 @@
                             {"properties": {"evidence": {"properties": {"before": {"properties": {"status": {"enum": ["partial", "unavailable"]}}, "required": ["status"]}}}}},
                             {"properties": {"evidence": {"properties": {"after": {"properties": {"status": {"enum": ["partial", "unavailable"]}}, "required": ["status"]}}}}}
                         ],
-                        "properties": {"added": {"maxItems": 0}, "removed": {"maxItems": 0}, "modified": {"maxItems": 0}}
+                        "properties": {
+                            "added": {"maxItems": 0},
+                            "removed": {"maxItems": 0},
+                            "modified": {"maxItems": 0},
+                            "evidence": {
+                                "properties": {
+                                    "before": {"properties": {"status": {"enum": ["observed", "partial", "unavailable"]}}},
+                                    "after": {"properties": {"status": {"enum": ["observed", "partial", "unavailable"]}}}
+                                }
+                            }
+                        }
                     }
                 },
                 {

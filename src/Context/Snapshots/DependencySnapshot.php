@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace LaravelAuditor\Context\Snapshots;
 
+use Composer\Semver\Constraint\Constraint;
+use Composer\Semver\Constraint\ConstraintInterface;
+use Composer\Semver\Intervals;
+use Composer\Semver\VersionParser;
 use JsonException;
 use RuntimeException;
+use stdClass;
+use UnexpectedValueException;
 
 /**
  * @phpstan-type DependencyEntry array{name: string, version: string, scope: 'production'|'development'|'production_and_development', relationship: 'direct'|'transitive'}
@@ -17,19 +23,23 @@ final class DependencySnapshot
 {
     private const int MAX_FILE_BYTES = 16_777_216;
 
-    private const array REASONS = [
-        'development_dependencies_unavailable',
+    private const array UNAVAILABLE_REASONS = [
         'lockfile_inconsistent',
         'lockfile_malformed',
         'lockfile_missing',
         'lockfile_unreadable',
-        'manifest_lock_mismatch',
         'manifest_malformed',
         'manifest_missing',
         'manifest_unreadable',
     ];
 
-    /** @return array{status: 'observed'|'partial'|'unavailable', entries: list<DependencyEntry>}|array{status: 'partial'|'unavailable', reason: string, entries: list<DependencyEntry>} */
+    private const array PARTIAL_REASONS = [
+        'development_dependencies_unavailable',
+        'lockfile_freshness_unavailable',
+        'manifest_lock_mismatch',
+    ];
+
+    /** @return array{status: 'observed', entries: list<DependencyEntry>}|array{status: 'partial'|'unavailable', reason: string, entries: list<DependencyEntry>} */
     public static function capture(string $projectPath): array
     {
         $manifest = self::readJson($projectPath.'/composer.json', 'manifest');
@@ -46,114 +56,105 @@ final class DependencySnapshot
 
         $manifestData = $manifest['data'];
         $lockData = $lock['data'];
+        $productionPackages = $lockData->packages ?? null;
+        $developmentPackages = $lockData->{'packages-dev'} ?? null;
 
-        if (! is_array($lockData['packages'] ?? null) || ! array_is_list($lockData['packages'])) {
+        if (! is_array($productionPackages) || ($developmentPackages !== null && ! is_array($developmentPackages))) {
             return self::unavailable('lockfile_malformed');
         }
 
-        $productionRequirements = self::requirements($manifestData['require'] ?? []);
-        $developmentRequirements = self::requirements($manifestData['require-dev'] ?? []);
+        $parser = new VersionParser;
+        $production = self::links($manifestData, 'require', $parser);
+        $development = self::links($manifestData, 'require-dev', $parser);
+        $rootProvides = self::links($manifestData, 'provide', $parser, true);
+        $rootReplaces = self::links($manifestData, 'replace', $parser, true);
 
-        if ($productionRequirements === null || $developmentRequirements === null) {
+        if ($production === null || $development === null || $rootProvides === null || $rootReplaces === null) {
             return self::unavailable('manifest_malformed');
-        }
-
-        $developmentPackages = $lockData['packages-dev'] ?? null;
-        $developmentAvailable = is_array($developmentPackages) && array_is_list($developmentPackages);
-
-        if (! $developmentAvailable && $developmentPackages !== null) {
-            return self::unavailable('lockfile_malformed');
         }
 
         $records = [];
         $providers = [];
-
-        foreach ([['production', $lockData['packages']], ['development', $developmentAvailable ? $developmentPackages : []]] as [$scope, $packages]) {
+        foreach ([['production', $productionPackages], ['development', $developmentPackages ?? []]] as [$scope, $packages]) {
             foreach ($packages as $package) {
-                if (! is_array($package) || ! self::validName($package['name'] ?? null) || ! self::validVersion($package['version'] ?? null)) {
+                if (! $package instanceof stdClass || ! self::validName($package->name ?? null) || ! self::validVersion($package->version ?? null)) {
                     return self::unavailable('lockfile_inconsistent');
                 }
 
-                $name = $package['name'];
+                $name = $package->name;
+                $version = $package->version;
+                $provides = self::links($package, 'provide', $parser, true);
+                $replaces = self::links($package, 'replace', $parser, true);
 
-                if (isset($package['name']) && strtolower($name) !== $name) {
+                if ($provides === null || $replaces === null || isset($records[$name]['scopes'][$scope]) ||
+                    (isset($records[$name]) && $records[$name]['version'] !== $version)) {
                     return self::unavailable('lockfile_inconsistent');
                 }
 
-                if (isset($records[$name]['scopes'][$scope])) {
+                try {
+                    $normalized = $parser->normalize($version);
+                } catch (UnexpectedValueException) {
                     return self::unavailable('lockfile_inconsistent');
                 }
 
-                if (isset($records[$name]) && $records[$name]['version'] !== $package['version']) {
-                    return self::unavailable('lockfile_inconsistent');
-                }
-
-                $records[$name] ??= ['version' => $package['version'], 'scopes' => [], 'direct' => false];
+                $records[$name] ??= ['version' => $version, 'normalized' => $normalized, 'scopes' => [], 'direct' => false];
                 $records[$name]['scopes'][$scope] = true;
-
-                foreach (['provide', 'replace'] as $field) {
-                    $links = $package[$field] ?? [];
-
-                    if (! is_array($links) || array_is_list($links)) {
-                        if ($links !== []) {
-                            return self::unavailable('lockfile_inconsistent');
-                        }
-
-                        continue;
-                    }
-
-                    foreach ($links as $providedName => $constraint) {
-                        if ((! self::validName($providedName) && ! self::platformRequirement($providedName)) || ! is_string($constraint)) {
-                            return self::unavailable('lockfile_inconsistent');
-                        }
-
-                        $providers[$providedName][$name] = true;
+                foreach ([$provides, $replaces] as $links) {
+                    foreach ($links as $target => $constraint) {
+                        $providers[$target][$scope][$name][] = $constraint ?? new Constraint('==', $normalized);
                     }
                 }
             }
         }
 
         $manifestMismatch = false;
-        foreach ([['production', $productionRequirements], ['development', $developmentRequirements]] as [$scope, $requirements]) {
-            foreach ($requirements as $requiredName) {
-                if (isset($records[$requiredName])) {
-                    $records[$requiredName]['direct'] = true;
-                    $records[$requiredName]['scopes'][$scope] = true;
+        foreach ([['production', $production], ['development', $development]] as [$scope, $requirements]) {
+            foreach ($requirements as $requiredName => $requiredConstraint) {
+                if ($requiredConstraint === null || self::platformRequirement($requiredName)) {
+                    continue;
+                }
+
+                // Composer's dev install also includes production packages. Root declarations
+                // do not move a locked package between install scopes.
+                $matches = [];
+                foreach ($scope === 'production' ? ['production'] : ['production', 'development'] as $eligible) {
+                    if (isset($records[$requiredName]['scopes'][$eligible]) &&
+                        $requiredConstraint->matches(new Constraint('==', $records[$requiredName]['normalized']))) {
+                        $matches[$requiredName] = true;
+                    }
+
+                    foreach ($providers[$requiredName][$eligible] ?? [] as $provider => $constraints) {
+                        foreach ($constraints as $constraint) {
+                            if (Intervals::haveIntersections($requiredConstraint, $constraint)) {
+                                $matches[$provider] = true;
+                            }
+                        }
+                    }
+                }
+
+                // Root substitutions do not appear as locked packages. Do not claim direct
+                // provider evidence when the root could satisfy the declaration instead.
+                if (array_key_exists($requiredName, $rootProvides) || array_key_exists($requiredName, $rootReplaces)) {
+                    $manifestMismatch = true;
 
                     continue;
                 }
 
-                $matches = array_keys($providers[$requiredName] ?? []);
+                $matchedName = count($matches) === 1 ? array_key_first($matches) : null;
 
-                if (count($matches) === 1 && isset($records[$matches[0]])) {
-                    $records[$matches[0]]['direct'] = true;
-                    $records[$matches[0]]['scopes'][$scope] = true;
-
-                    continue;
+                if ($matchedName !== null && isset($records[$matchedName])) {
+                    $records[$matchedName]['direct'] = true;
+                } elseif ($scope !== 'development' || $developmentPackages !== null || $matches !== []) {
+                    $manifestMismatch = true;
                 }
-
-                if ($scope === 'development' && ! $developmentAvailable) {
-                    continue;
-                }
-
-                $manifestMismatch = true;
             }
         }
 
         $entries = [];
         foreach ($records as $name => $record) {
-            $scopes = array_keys($record['scopes']);
-            sort($scopes, SORT_STRING);
-            $scope = match ($scopes) {
-                ['development'] => 'development',
-                ['production'] => 'production',
-                ['development', 'production'] => 'production_and_development',
-                default => null,
-            };
-
-            if ($scope === null) {
-                return self::unavailable('lockfile_inconsistent');
-            }
+            $scope = isset($record['scopes']['production'])
+                ? (isset($record['scopes']['development']) ? 'production_and_development' : 'production')
+                : 'development';
 
             $entries[] = [
                 'name' => $name,
@@ -164,16 +165,55 @@ final class DependencySnapshot
         }
 
         usort($entries, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
+        $contentHash = $lockData->{'content-hash'} ?? null;
 
-        if ($manifestMismatch) {
+        if (! is_string($contentHash) || preg_match('/^[a-f0-9]{32}$/D', $contentHash) !== 1) {
+            return ['status' => 'partial', 'reason' => 'lockfile_freshness_unavailable', 'entries' => $entries];
+        }
+
+        try {
+            $expectedHash = self::contentHash($manifest['raw']);
+        } catch (JsonException) {
+            return ['status' => 'partial', 'reason' => 'lockfile_freshness_unavailable', 'entries' => $entries];
+        }
+
+        if ($manifestMismatch || $contentHash !== $expectedHash) {
             return ['status' => 'partial', 'reason' => 'manifest_lock_mismatch', 'entries' => $entries];
         }
 
-        if (! $developmentAvailable && $developmentRequirements !== []) {
+        if ($developmentPackages === null) {
             return ['status' => 'partial', 'reason' => 'development_dependencies_unavailable', 'entries' => $entries];
         }
 
         return ['status' => 'observed', 'entries' => $entries];
+    }
+
+    private static function contentHash(string $json): string
+    {
+        // Match Composer 2.11's Locker::getContentHash byte-for-byte. This is a
+        // freshness marker, not integrity or provenance evidence.
+        $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+
+        if (! is_array($data)) {
+            throw new RuntimeException('Expected an object in composer.json.');
+        }
+
+        $relevant = array_intersect_key($data, array_flip([
+            'name', 'version', 'require', 'require-dev', 'conflict', 'replace', 'provide',
+            'minimum-stability', 'prefer-stable', 'repositories', 'extra',
+        ]));
+        $config = $data['config'] ?? null;
+
+        if (is_array($config)) {
+            foreach (['platform', 'policy'] as $key) {
+                if (isset($config[$key])) {
+                    $relevant['config'][$key] = $config[$key];
+                }
+            }
+        }
+        ksort($relevant);
+
+        return hash('md5', json_encode($relevant, JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -276,7 +316,7 @@ final class DependencySnapshot
         }
 
         if (($status === 'observed' && (count($snapshot) !== 2 || $reason !== null)) ||
-            ($status !== 'observed' && (count($snapshot) !== 3 || ! is_string($reason) || ! in_array($reason, self::REASONS, true)))) {
+            ($status !== 'observed' && (count($snapshot) !== 3 || ! is_string($reason) || ! in_array($reason, $status === 'partial' ? self::PARTIAL_REASONS : self::UNAVAILABLE_REASONS, true)))) {
             throw new RuntimeException('Snapshot contains invalid Composer dependency coverage.');
         }
 
@@ -314,7 +354,7 @@ final class DependencySnapshot
         return ['status' => $status, 'reason' => $reason, 'entries' => $result];
     }
 
-    /** @return array{status: 'read', data: array<string, mixed>}|array{status: 'error', reason: string} */
+    /** @return array{status: 'read', data: stdClass, raw: string}|array{status: 'error', reason: string} */
     private static function readJson(string $path, string $kind): array
     {
         $missing = $kind.'_missing';
@@ -340,53 +380,109 @@ final class DependencySnapshot
         }
 
         try {
-            $data = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
+            $data = json_decode($contents, flags: JSON_THROW_ON_ERROR);
+
+            if (! $data instanceof stdClass || ! self::hasUniqueKeys($contents)) {
+                return ['status' => 'error', 'reason' => $malformed];
+            }
         } catch (JsonException) {
             return ['status' => 'error', 'reason' => $malformed];
         }
 
-        return is_array($data) ? ['status' => 'read', 'data' => $data] : ['status' => 'error', 'reason' => $malformed];
+        return ['status' => 'read', 'data' => $data, 'raw' => $contents];
     }
 
-    /** @return list<string>|null */
-    private static function requirements(mixed $requirements): ?array
+    /** @return array<string, ConstraintInterface|null>|null */
+    private static function links(stdClass $object, string $field, VersionParser $parser, bool $allowSelf = false): ?array
     {
-        if (! is_array($requirements) || array_is_list($requirements) && $requirements !== []) {
+        if (! property_exists($object, $field)) {
+            return [];
+        }
+
+        $links = $object->{$field};
+
+        if (! $links instanceof stdClass && $links !== []) {
             return null;
         }
 
-        $names = [];
-        foreach ($requirements as $name => $constraint) {
-            if (! is_string($name) || ! is_string($constraint) || $constraint === '') {
+        $result = [];
+        foreach ((array) $links as $name => $constraint) {
+            if (! is_string($name) || (! self::validName($name) && ! self::platformRequirement($name)) ||
+                ! is_string($constraint) || trim($constraint) === '' || strlen($constraint) > 512) {
                 return null;
             }
 
-            if (self::platformRequirement($name)) {
+            if ($allowSelf && $constraint === 'self.version') {
+                $result[$name] = null;
+
                 continue;
             }
 
-            if (! self::validName($name)) {
+            try {
+                $result[$name] = $parser->parseConstraints($constraint);
+            } catch (UnexpectedValueException) {
                 return null;
             }
-
-            $names[] = $name;
         }
 
-        sort($names, SORT_STRING);
+        return $result;
+    }
 
-        return $names;
+    /** The JSON has already passed json_decode; scan its keys without retaining values. */
+    private static function hasUniqueKeys(string $json): bool
+    {
+        $offset = 0;
+        $seen = [];
+        while ($offset < strlen($json)) {
+            $offset += strcspn($json, '"{[}]', $offset);
+            $token = $json[$offset] ?? null;
+
+            if ($token === '{' || $token === '[') {
+                $seen[] = [];
+            } elseif ($token === '}' || $token === ']') {
+                array_pop($seen);
+            } elseif ($token === '"') {
+                $start = $offset;
+                do {
+                    $offset++;
+                    $offset += strcspn($json, '"\\', $offset);
+
+                    if ($json[$offset] === '"') {
+                        break;
+                    }
+                    $offset++;
+                } while (true);
+
+                $next = $offset + 1 + strspn($json, " \t\r\n", $offset + 1);
+
+                if (($json[$next] ?? null) === ':') {
+                    $key = json_decode(substr($json, $start, $offset - $start + 1), flags: JSON_THROW_ON_ERROR);
+                    $top = count($seen) - 1;
+
+                    if (! is_string($key) || isset($seen[$top][$key])) {
+                        return false;
+                    }
+                    $seen[$top][$key] = true;
+                }
+            }
+            $offset++;
+        }
+
+        return true;
     }
 
     private static function platformRequirement(string $name): bool
     {
-        return preg_match('/^(?:php(?:-[a-z0-9-]+)?|hhvm|ext-[a-z0-9_.-]+|lib-[a-z0-9_.-]+|composer-(?:plugin|runtime)-api)$/D', $name) === 1;
+        return preg_match('/^(?:php(?:-64bit|-ipv6|-zts|-debug)?|hhvm|(?:ext|lib)-[a-z0-9](?:[_.-]?[a-z0-9]+)*|composer(?:-(?:plugin|runtime)-api)?)$/iD', $name) === 1;
     }
 
+    /** @phpstan-assert-if-true =string $name */
     private static function validName(mixed $name): bool
     {
         return is_string($name) && preg_match('/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/D', $name) === 1;
     }
 
+    /** @phpstan-assert-if-true =string $version */
     private static function validVersion(mixed $version): bool
     {
         return is_string($version) && preg_match('/^[A-Za-z0-9][A-Za-z0-9.+_~\/-]{0,127}$/D', $version) === 1;

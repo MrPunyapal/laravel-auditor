@@ -14,6 +14,12 @@ function dependencySnapshotFixture(array $manifest, array $lock): string
     $directory = sys_get_temp_dir().'/laravel-auditor-dependencies-'.uniqid('', true);
     mkdir($directory, 0700, true);
     file_put_contents($directory.'/composer.json', json_encode($manifest, JSON_THROW_ON_ERROR));
+
+    if (! array_key_exists('content-hash', $lock)) {
+        $fixtureManifest = $manifest;
+        ksort($fixtureManifest);
+        $lock['content-hash'] = hash('md5', json_encode($fixtureManifest, JSON_THROW_ON_ERROR));
+    }
     file_put_contents($directory.'/composer.lock', json_encode($lock, JSON_THROW_ON_ERROR));
 
     return $directory;
@@ -273,4 +279,74 @@ it('publishes a strict shared dependency change schema and keeps the Rust resour
         ->and($entry['properties']['scope']['enum'])->toBe(['production', 'development', 'production_and_development'])
         ->and($entry['properties']['relationship']['enum'])->toBe(['direct', 'transitive'])
         ->and(file_get_contents(dirname(__DIR__, 2).'/packages/rust/resources/schema/change-review.schema.json'))->toBe(file_get_contents($schemaPath));
+});
+
+it('verifies Composer-generated freshness, platform requirements, and the actual install scopes', function () {
+    $fixture = dirname(__DIR__).'/Fixtures/composer-dependency-snapshot';
+    $captured = DependencySnapshot::capture($fixture);
+    expect($captured['status'])->toBe('observed')
+        ->and($captured['entries'])->toBe([
+            ['name' => 'audit-fixture/runtime', 'version' => '1.2.0', 'scope' => 'production', 'relationship' => 'direct'],
+            ['name' => 'audit-fixture/test-tool', 'version' => '2.0.0', 'scope' => 'development', 'relationship' => 'direct'],
+        ]);
+
+    $manifest = json_decode((string) file_get_contents($fixture.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+    $lock = json_decode((string) file_get_contents($fixture.'/composer.lock'), true, flags: JSON_THROW_ON_ERROR);
+    $manifest['require']['audit-fixture/runtime'] = '^2';
+    $directory = dependencySnapshotFixture($manifest, $lock);
+
+    try {
+        $stale = DependencySnapshot::capture($directory);
+        expect($stale['status'])->toBe('partial')
+            ->and($stale['reason'])->toBe('manifest_lock_mismatch')
+            ->and(DependencySnapshot::compare($captured, $stale)['status'])->toBe('incomplete');
+    } finally {
+        @unlink($directory.'/composer.json');
+        @unlink($directory.'/composer.lock');
+        @rmdir($directory);
+    }
+});
+
+it('only attributes compatible unambiguous dependency providers without changing lock membership', function (array $packages, array $dev, array $root, string $status, array $direct) {
+    $directory = dependencySnapshotFixture(
+        ['require' => ['audit-fixture/virtual' => '^2.0'], ...$root],
+        ['packages' => $packages, 'packages-dev' => $dev],
+    );
+
+    try {
+        $capture = DependencySnapshot::capture($directory);
+        $directEntries = array_values(array_filter($capture['entries'], static fn (array $entry): bool => $entry['relationship'] === 'direct'));
+        expect($capture['status'])->toBe($status)
+            ->and(array_column($directEntries, 'name'))->toBe($direct);
+        foreach ($dev as $package) {
+            $entry = array_values(array_filter($capture['entries'], static fn (array $entry): bool => $entry['name'] === $package['name']));
+            expect($entry[0]['scope'])->toBe('development');
+        }
+    } finally {
+        @unlink($directory.'/composer.json');
+        @unlink($directory.'/composer.lock');
+        @rmdir($directory);
+    }
+})->with([
+    'compatible provider' => [[dependencyPackage('audit-fixture/provider', '1.0.0', ['provide' => ['audit-fixture/virtual' => '^2']])], [], [], 'observed', ['audit-fixture/provider']],
+    'incompatible provider' => [[dependencyPackage('audit-fixture/provider', '1.0.0', ['provide' => ['audit-fixture/virtual' => '^1']])], [], [], 'partial', []],
+    'dev-only provider for prod requirement' => [[], [dependencyPackage('audit-fixture/provider', '2.0.0', ['replace' => ['audit-fixture/virtual' => 'self.version']])], [], 'partial', []],
+    'ambiguous providers' => [[dependencyPackage('audit-fixture/provider', '1.0.0', ['provide' => ['audit-fixture/virtual' => '^2']]), dependencyPackage('audit-fixture/other', '2.0.0', ['replace' => ['audit-fixture/virtual' => 'self.version']])], [], [], 'partial', []],
+    'root replacement' => [[], [], ['replace' => ['audit-fixture/virtual' => 'self.version']], 'partial', []],
+]);
+
+it('rejects duplicate escaped JSON keys and fails closed when freshness cannot be checked', function () {
+    $directory = dependencySnapshotFixture(['require' => []], ['packages' => [], 'packages-dev' => [], 'content-hash' => null]);
+
+    try {
+        expect(DependencySnapshot::capture($directory))->toBe(['status' => 'partial', 'reason' => 'lockfile_freshness_unavailable', 'entries' => []]);
+        file_put_contents($directory.'/composer.lock', '{"packages":null,"packag\u0065s":[],"packages-dev":[]}');
+        expect(DependencySnapshot::capture($directory))->toBe(['status' => 'unavailable', 'reason' => 'lockfile_malformed', 'entries' => []]);
+        file_put_contents($directory.'/composer.json', '{"require":{"audit-fixture/dependency":null,"audit-fixture/dependenc\u0079":"^1"}}');
+        expect(DependencySnapshot::capture($directory))->toBe(['status' => 'unavailable', 'reason' => 'manifest_malformed', 'entries' => []]);
+    } finally {
+        @unlink($directory.'/composer.json');
+        @unlink($directory.'/composer.lock');
+        @rmdir($directory);
+    }
 });
