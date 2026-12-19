@@ -124,7 +124,10 @@
                             "minimum": 1
                         },
                         "complete": {
-                            "const": true
+                            "type": "boolean"
+                        },
+                        "authorization_evidence": {
+                            "$ref": "#/$defs/authorizationEvidence"
                         },
                         "has_changes": {
                             "type": "boolean"
@@ -734,6 +737,30 @@
         }
     },
     "$defs": {
+        "authorizationEvidence": {
+            "type": "object",
+            "required": ["gates", "policies", "policy_files", "middleware_aliases"],
+            "additionalProperties": false,
+            "properties": {
+                "gates": {"$ref": "#/$defs/authorizationEvidenceComponent"},
+                "policies": {"$ref": "#/$defs/authorizationEvidenceComponent"},
+                "policy_files": {"$ref": "#/$defs/authorizationEvidenceComponent"},
+                "middleware_aliases": {"$ref": "#/$defs/authorizationEvidenceComponent"}
+            }
+        },
+        "authorizationEvidenceComponent": {
+            "type": "object",
+            "required": ["status", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete"]},
+                "before": {"enum": ["complete", "failed", "unavailable", "legacy"]},
+                "after": {"enum": ["complete", "failed", "unavailable", "legacy"]}
+            },
+            "if": {"properties": {"before": {"const": "complete"}, "after": {"const": "complete"}}},
+            "then": {"properties": {"status": {"const": "compared"}}},
+            "else": {"properties": {"status": {"const": "incomplete"}}}
+        },
         "count": {
             "type": "integer",
             "minimum": 0
