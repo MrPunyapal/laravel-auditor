@@ -1,6 +1,6 @@
 [package]
 name = "laravel-auditor"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.99"
 description = "Evidence-first structural auditing for Laravel Rust"
@@ -13,12 +13,14 @@ include = ["Cargo.toml", "README.md", "LICENSE.md", "CHANGELOG.md", "src/**", "r
 [features]
 default = ["framework"]
 framework = ["dep:laravel-rust", "dep:sha2", "dep:url", "dep:syn", "dep:cap-std"]
-database-sqlite = ["framework", "laravel-rust/database-sqlite"]
-database-postgres = ["framework", "laravel-rust/database-postgres"]
-database-mysql = ["framework", "laravel-rust/database-mysql"]
+database-sqlite = ["framework", "dep:laravel_database", "laravel-rust/database-sqlite"]
+database-postgres = ["framework", "dep:laravel_database", "laravel-rust/database-postgres"]
+database-mysql = ["framework", "dep:laravel_database", "laravel-rust/database-mysql"]
 
 [dependencies]
-laravel-rust = { version = ">=0.2.0, <0.3.0", default-features = false, optional = true }
+# Laravel 0.4 exposes registry enumeration only through its database component.
+laravel_database = { package = "laravel-rust-database", version = "0.4.0", default-features = false, optional = true }
+laravel-rust = { version = "0.4.0", default-features = false, optional = true }
 jsonschema = { version = "0.64", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }

@@ -5,13 +5,13 @@ order: 2
 slug: installation
 ---
 
-From your application module, install the published version:
+Install [Auditor v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) from your application module.
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0
 ```
 
-Auditor Go v0.2.1 is available through the public Go module proxy and targets Laravel Go v0.2.0 and Go 1.27 or later. and targets Laravel Go v0.2.0 and Go 1.27 or later. Auditor v0.1.0 remains available for applications on Laravel Go v0.1.1. For monorepo development, use the optional local replacement below instead of the published module.
+Auditor Go v0.3.0 targets Laravel Go v0.4.0 and Go 1.27 or later. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
@@ -51,6 +51,7 @@ Append `auditorPackages()...` to the application's existing `laravel.Options.Pac
 ```sh
 go mod tidy
 go mod verify
+go list -m go.laravel.com
 go run -tags auditor . list
 go run . list
 ```

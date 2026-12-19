@@ -7,7 +7,7 @@ slug: roadmap
 
 # Development roadmap
 
-Last reviewed: 2026-12-05. Latest published PHP release: [v0.8.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.8.0).
+Last reviewed: 2026-12-18. Latest published PHP release: [v0.8.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.8.0).
 
 Our goal is to help developers answer: **What changed in my Laravel application, what could break, and what evidence supports that conclusion?**
 
@@ -41,8 +41,9 @@ See the [change review guide](../php/change-review.md) for how to capture eviden
 - [x] Native Go and Rust integrations, development-only registration and production exclusion.
 - [x] Independent packaging and resource synchronization, preserving PHP public interfaces.
 - [x] Final release readiness and PHP, Rust and Go publications.
+- [x] Release Rust 0.3.0 and Go v0.3.0 for Laravel 0.4 and check for new stable framework lines daily.
 
-PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.2.1 and Go v0.2.1 are independently released; the native packages remain independently versioned and have distinct framework compatibility ranges. See [architecture](architecture.md) and [release preparation](releasing.md).
+PHP v0.8.0 marks the repository and distribution transition, not completion of the deeper PHP verification features below. Rust 0.3.0 and Go v0.3.0 support the Laravel 0.4 frameworks. Rust 0.2.1 and Go v0.2.1 remain available for applications on 0.2. See [architecture](architecture.md) and [release preparation](releasing.md).
 
 ## Next PHP feature milestone — Deeper Laravel-specific verification (version to be decided)
 

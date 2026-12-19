@@ -1,6 +1,14 @@
 # Laravel Auditor for Go
 
-Laravel Auditor for Go v0.2.1 targets Laravel Go v0.2.0 and Go 1.27 or later, including the framework's breaking context-aware authorization API changes. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1.
+<p align="center">
+    <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0"><img src="https://img.shields.io/badge/Go%20module-v0.3.0-007D9C?style=flat-square" alt="Go module version v0.3.0"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/go.mod"><img src="https://img.shields.io/github/go-mod/go-version/MrPunyapal/laravel-auditor/main?filename=packages%2Fgo%2Fgo.mod&label=Go%20minimum&style=flat-square" alt="Minimum Go version"></a>
+    <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go"><img src="https://pkg.go.dev/badge/github.com/MrPunyapal/laravel-auditor/packages/go.svg" alt="Go Reference"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/go.mod"><img src="https://img.shields.io/badge/Laravel%20Go-v0.4.0-FF2D20?style=flat-square" alt="Laravel Go compatibility: v0.4.0"></a>
+    <a href="https://github.com/MrPunyapal/laravel-auditor/actions/workflows/go.yml"><img src="https://img.shields.io/github/actions/workflow/status/MrPunyapal/laravel-auditor/go.yml?branch=main&label=Go%20CI&style=flat-square" alt="Go CI (main)"></a>
+</p>
+
+Laravel Auditor for Go v0.3.0 targets Laravel Go v0.4.0 and Go 1.27 or later. Use Auditor v0.2.1 for Laravel Go v0.2.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1.
 
 [Full Go documentation](https://mrpunyapal.github.io/laravel-auditor/go/).
 
@@ -9,7 +17,7 @@ Laravel Auditor for Go v0.2.1 targets Laravel Go v0.2.0 and Go 1.27 or later, in
 From your application module, install this version:
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0
 ```
 
 Add the build-tagged import and registration described below before running `go mod tidy` and `go mod verify`.
@@ -78,7 +86,7 @@ Import `go.laravel.com/web` for the route policy. The example intentionally appr
 
 | Section | Evidence and scope |
 | --- | --- |
-| Routes | `router-table-answered-methods` plus the optional `RouteScope`. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial. |
+| Routes | `router-table-answered-methods` plus the optional `RouteScope`. Includes approved catch-all patterns such as `/storage/{path...}` and GET/HEAD fallbacks. Captures approved identities, names, handlers and route-resolved middleware in execution order. Global middleware and health endpoints outside the router are outside this boundary. Laravel's table leaves explicit versus implicit HEAD, fallback and parameter constraints unknown, so nonempty route evidence is partial. |
 | Route order | The router's sequence of registered routes followed by fallbacks. This is an inventory sequence. Matching precedence can differ. Redacted or duplicate identities yield partial coverage. |
 | Database schema | `go-writer-catalog:<alias>:<scope>`. Reads catalogs on the configured connection's writer, using `Connection` to select a named Laravel connection and leaving it empty for the default. PostgreSQL uses visible schemas on the search path, SQLite uses `main`, and MySQL and MariaDB use their current database. Captures tables, columns, indexes and named foreign keys. SQLite's unnamed foreign keys and indexes whose expression or partial semantics cannot be preserved yield partial coverage. MySQL and MariaDB catalogs are conservatively partial: privileges can filter table and column metadata, and MySQL settings can hide generated invisible primary keys. Successful catalog queries alone do not establish completeness. Physical MySQL database names, data, defaults and SQL expressions stay out of the observation. |
 | Dependencies | `go-resolved-build-list:module:<scope>` or `go-resolved-build-list:workspace:<scope>`. Resolves versioned dependencies with the installed Go tool and local cache. In a workspace, direct means at least one active main module declares a non-indirect requirement for the selected path. Active main modules are outside the versioned dependency inventory. Registry identities represent module path and selected version. Source URLs, checksums and filesystem paths stay out of the artifact. A `LocalAlias` can identify an approved local replacement by an opaque revision-specific label. Without an alias that record is partial. Resolution needs cached dependencies. Workspace checksum updates and Go tool telemetry settings are confined to a disposable directory. |
@@ -105,7 +113,7 @@ Commands print JSON to standard output except for the installer and CI policy ga
 
 Review supported findings against [the embedded methodology](resources/methodology.md). The package reports structural facts and composes supplied evidence. Application-specific correctness, authorization outcomes and deployment safety require independent verification.
 
-Laravel Go v0.2.0 changed `auth.Ability` and `auth.GuestAbility` callbacks to accept `context.Context`, and added a context argument to `auth.Allows` and `auth.AuthorizeFor`. Its private and presence channel callbacks now receive an authenticated typed user and reject guests before callback invocation. Read-after-write behavior is sticky by default when read replicas are configured. The schema and migration-ledger collectors explicitly select the connection writer so they inspect primary metadata. Review the framework's [v0.2.0 upgrade guide](https://github.com/laravel/go-framework/blob/0.x/docs/upgrade.md) and test authorization behavior in the application.
+Laravel Go v0.3.0 introduced the `auth.Authenticatable` user contract. The earlier v0.2.0 changed `auth.Ability` and `auth.GuestAbility` callbacks to accept `context.Context`, and added a context argument to `auth.Allows` and `auth.AuthorizeFor`. Its private and presence channel callbacks now receive an authenticated typed user and reject guests before callback invocation. Read-after-write behavior is sticky by default when read replicas are configured. The schema and migration-ledger collectors explicitly select the connection writer so they inspect primary metadata. Review the framework's [v0.4.0 upgrade guide](https://github.com/laravel/go-framework/blob/v0.4.0/docs/upgrade.md) and test authorization behavior in the application.
 
 ## Verify and package
 
