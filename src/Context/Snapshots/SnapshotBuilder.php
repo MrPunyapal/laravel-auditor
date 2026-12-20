@@ -21,12 +21,13 @@ final class SnapshotBuilder
     public function __construct(
         private readonly ContextRegistry $context,
         private readonly Router $router,
+        private readonly ?SchedulerSnapshot $scheduler = null,
     ) {}
 
     /**
      * @return array<string, mixed>
      */
-    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false, bool $withDependencies = false, bool $withRegisteredEvents = false): array
+    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false, bool $withDependencies = false, bool $withRegisteredEvents = false, bool $withScheduler = false): array
     {
         $provenance = $withProvenance ? SnapshotProvenance::capture() : null;
         $routes = $this->context->get('routes')->collect();
@@ -119,6 +120,10 @@ final class SnapshotBuilder
 
         if ($withRegisteredEvents) {
             $sections['registered_events'] = RegisteredEventsSnapshot::capture(app(Dispatcher::class));
+        }
+
+        if ($withScheduler) {
+            $sections['scheduler'] = ($this->scheduler ?? new SchedulerSnapshot)->capture();
         }
 
         return [

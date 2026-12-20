@@ -68,6 +68,8 @@ Authorization snapshot comparisons withhold differences for components with inco
 
 Use `php artisan auditor:snapshot --registered-events` to compare raw registered listener metadata. Check for incomplete or omitted evidence before interpreting differences. This excludes separately stored wildcard listeners and cannot establish delivery or listener behavior.
 
+Use `php artisan auditor:snapshot --scheduler` only for explicit structural scheduler comparison. It sees only an already resolved schedule, never resolves it or runs a task, and excludes commands and payloads. Incomplete or unavailable evidence does not establish a difference in scheduled tasks.
+
 ### 5. Run an audit
 
 Ask the agent to use the `laravel-audit` skill to perform a structured, evidence-based audit of the application.

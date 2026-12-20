@@ -143,6 +143,22 @@ final class ChangeReviewRenderer
             }
         }
 
+        if (isset($changes['scheduler'])) {
+            $scheduler = $changes['scheduler'];
+            $lines[] = '';
+            $lines[] = self::heading('Scheduler metadata', $markdown);
+
+            if ($scheduler['status'] !== 'compared') {
+                $lines[] = 'Scheduler evidence is '.$scheduler['status'].'. Sequence differences are withheld.';
+            } elseif ($scheduler['changed']) {
+                $lines[] = 'The observed metadata sequence changed.';
+                $lines[] = '- Before: '.self::value($scheduler['before'], $markdown);
+                $lines[] = '- After: '.self::value($scheduler['after'], $markdown);
+            } else {
+                $lines[] = 'The observed metadata sequence is unchanged.';
+            }
+        }
+
         if (isset($changes['registered_events'])) {
             $events = $changes['registered_events'];
             $lines[] = '';

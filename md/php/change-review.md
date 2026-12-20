@@ -9,6 +9,8 @@ slug: change-review
 
 Capture both snapshots with `--registered-events` to compare raw registered listener lists, including ordering and duplicates. Incomplete or omitted evidence withholds differences. The raw registry excludes separately stored wildcard listeners and does not establish delivery or listener behavior.
 
+When both snapshots include observed scheduler metadata, the review compares the ordered structural sequence, not task identities. Incomplete scheduler evidence withholds scheduler differences without suppressing other results. See [Context snapshots](snapshots.md) for the data and privacy boundaries.
+
 The snapshot comparison's `complete` flag is false when authorization or a requested registered-event comparison is incomplete. Omitted event evidence does not make the flag false. This flag does not guarantee coverage of optional configuration, dependency or other evidence. Check each section's status separately.
 
 Use the **read-only** `auditor:review` command to combine saved evidence in one report:

@@ -49,3 +49,27 @@ for entry in [
     malformed['results']['snapshot_comparison']['authorization_evidence']['gates'] = entry
     assert not validator.is_valid(malformed), entry
 print('Validated PHP reviews, legacy completeness and contradictory or malformed evidence cases.')
+
+for report, state, complete in [
+    (reports[5], 'compared', True),
+    (reports[6], 'incomplete', False),
+    (reports[7], 'omitted', True),
+    (reports[8], 'incomplete', False),
+]:
+    comparison = report['results']['snapshot_comparison']
+    assert comparison['complete'] is complete
+    assert comparison['changes']['scheduler'] == {
+        'status': state, 'changed': False, 'before': [], 'after': [],
+    }
+    contradictory = copy.deepcopy(report)
+    contradictory['results']['snapshot_comparison']['complete'] = not complete
+    assert not validator.is_valid(contradictory)
+    impossible = copy.deepcopy(report)
+    impossible['results']['snapshot_comparison']['changes']['scheduler']['changed'] = True
+    assert not validator.is_valid(impossible)
+assert 'scheduler' not in reports[0]['results']['snapshot_comparison']['changes']
+invalid_scheduler = copy.deepcopy(reports[6])
+invalid_scheduler['results']['snapshot_comparison']['changes']['scheduler']['after'] = [
+    {'expression': '0 1 * * *', 'timezone': None, 'without_overlapping': False},
+]
+assert not validator.is_valid(invalid_scheduler)
