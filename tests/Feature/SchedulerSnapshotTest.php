@@ -94,3 +94,44 @@ it('compares metadata sequences without claiming task identity', function () {
     $invalid = ['status' => 'unavailable', 'reason' => 'inspection_failed', 'records' => [$record]];
     expect(fn () => SchedulerSnapshot::validate($invalid))->toThrow(RuntimeException::class);
 });
+
+it('requires both flags before resolving a lazy scheduler and does not run tasks', function () {
+    $registrations = 0;
+    $taskCalls = 0;
+
+    app()->singleton(Schedule::class, static function () use (&$registrations, &$taskCalls): Schedule {
+        $registrations++;
+        $schedule = new Schedule;
+        $schedule->call(static function () use (&$taskCalls): void {
+            $taskCalls++;
+        })
+            ->cron('15 2 * * *')
+            ->timezone('UTC')
+            ->when(static fn (): never => throw new RuntimeException('filter must not run'));
+
+        return $schedule;
+    });
+
+    expect(Artisan::call('auditor:snapshot', ['--resolve-scheduler' => true]))->toBe(2)
+        ->and($registrations)->toBe(0);
+
+    for ($attempt = 0; $attempt < 2; $attempt++) {
+        expect(Artisan::call('auditor:snapshot', ['--scheduler' => true, '--resolve-scheduler' => true]))->toBe(0);
+        $snapshot = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        expect($snapshot['sections']['scheduler'])->toBe([
+            'status' => 'observed', 'reason' => null,
+            'records' => [['expression' => '15 2 * * *', 'timezone' => 'UTC', 'without_overlapping' => false]],
+        ]);
+    }
+
+    expect($registrations)->toBe(1)->and($taskCalls)->toBe(0);
+});
+
+it('reports scheduler registration failure without exposing the exception message', function () {
+    app()->singleton(Schedule::class, static fn (): never => throw new RuntimeException('private registration diagnostic'));
+    expect(Artisan::call('auditor:snapshot', ['--scheduler' => true, '--resolve-scheduler' => true]))->toBe(0);
+    $output = Artisan::output();
+    $snapshot = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+    expect($output)->not->toContain('private registration diagnostic')
+        ->and($snapshot['sections']['scheduler'])->toBe(['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []]);
+});

@@ -9,6 +9,7 @@ use DateTimeZone;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Container\Container;
 use RuntimeException;
 use Throwable;
 use WeakReference;
@@ -24,9 +25,18 @@ final class SchedulerSnapshot
     }
 
     /** @return array<string, mixed> */
-    public function capture(): array
+    public function capture(?Container $resolveFrom = null): array
     {
         $schedule = $this->schedule?->get();
+
+        // Only an explicit request may cause the host application's registration code to run.
+        if ($schedule === null && $resolveFrom !== null && $resolveFrom->bound(Schedule::class)) {
+            try {
+                $schedule = $resolveFrom->make(Schedule::class);
+            } catch (Throwable) {
+                return ['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []];
+            }
+        }
 
         if ($schedule === null || $schedule::class !== Schedule::class) {
             return ['status' => 'unavailable', 'reason' => 'registry_unavailable', 'records' => []];
@@ -89,7 +99,7 @@ final class SchedulerSnapshot
         $validStatus = match ($snapshot['status'] ?? null) {
             'observed' => $reason === null,
             'partial' => $reason === 'unsupported_metadata',
-            'unavailable' => $records === [] && in_array($reason, ['registry_unavailable', 'inspection_failed'], true),
+            'unavailable' => $records === [] && in_array($reason, ['registry_unavailable', 'inspection_failed', 'registration_failed'], true),
             default => false,
         };
 
