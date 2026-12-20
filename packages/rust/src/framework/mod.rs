@@ -7,6 +7,7 @@ mod commands;
 ))]
 mod database;
 mod dependencies;
+mod git;
 mod install;
 mod routes;
 mod source;
