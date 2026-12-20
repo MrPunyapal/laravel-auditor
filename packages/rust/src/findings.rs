@@ -328,7 +328,7 @@ mod tests {
         with_git["git_provenance"] = json!({
             "status": "incomplete", "base": null, "head": "0123456789012345678901234567890123456789",
             "checkout": null, "worktree": "unknown", "checkout_mode": "unknown", "shallow": true,
-            "reasons": ["base_unresolved", "shallow_history"], "evidence_authenticated": false
+            "reasons": ["base_unresolved", "checkout_unresolved", "checkout_mode_unknown", "worktree_unknown", "shallow_history"], "evidence_authenticated": false
         });
         assert!(
             Artifact::RustChangeReview
