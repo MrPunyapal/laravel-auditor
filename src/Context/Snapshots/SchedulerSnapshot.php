@@ -19,6 +19,8 @@ final class SchedulerSnapshot
     /** @var WeakReference<Schedule>|null */
     private ?WeakReference $schedule = null;
 
+    private bool $registrationFailed = false;
+
     public function observe(Schedule $schedule): void
     {
         $this->schedule = WeakReference::create($schedule);
@@ -27,6 +29,11 @@ final class SchedulerSnapshot
     /** @return array<string, mixed> */
     public function capture(?Container $resolveFrom = null): array
     {
+        // Laravel may cache a partially registered singleton before a resolving callback throws.
+        if ($this->registrationFailed) {
+            return ['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []];
+        }
+
         $schedule = $this->schedule?->get();
 
         // Only an explicit request may cause the host application's registration code to run.
@@ -34,6 +41,8 @@ final class SchedulerSnapshot
             try {
                 $schedule = $resolveFrom->make(Schedule::class);
             } catch (Throwable) {
+                $this->registrationFailed = true;
+
                 return ['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []];
             }
         }

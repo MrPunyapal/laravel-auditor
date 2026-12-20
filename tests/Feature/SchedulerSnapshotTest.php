@@ -135,3 +135,24 @@ it('reports scheduler registration failure without exposing the exception messag
     expect($output)->not->toContain('private registration diagnostic')
         ->and($snapshot['sections']['scheduler'])->toBe(['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []]);
 });
+
+it('does not later trust a cached scheduler after its registration callback failed', function () {
+    $registrations = 0;
+    app()->afterResolving(Schedule::class, static function (Schedule $schedule) use (&$registrations): void {
+        $registrations++;
+        $schedule->call(static fn (): never => throw new RuntimeException('task must not run'))->cron('15 2 * * *');
+
+        throw new RuntimeException('private callback error');
+    });
+
+    $flags = ['--scheduler' => true, '--resolve-scheduler' => true];
+    foreach ([$flags, ['--scheduler' => true], $flags] as $options) {
+        expect(Artisan::call('auditor:snapshot', $options))->toBe(0);
+        $output = Artisan::output();
+        $snapshot = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        expect($output)->not->toContain('private callback error')
+            ->and($snapshot['sections']['scheduler'])->toBe(['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []]);
+    }
+
+    expect($registrations)->toBe(1);
+});
