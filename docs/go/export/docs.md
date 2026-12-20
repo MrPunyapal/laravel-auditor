@@ -181,6 +181,14 @@ go run -tags auditor . auditor:snapshot > before.json
 
 Configure the [evidence scopes](context.md) before capture. Ask the coding agent to use the installed Go audit skill, verify observations against source, and produce shared-schema findings. Use `auditor:report` and `auditor:baseline` on the supplied findings. `auditor:ci` is an opt-in policy gate for that explicit findings file; it does not inspect the source or infer audit scope. The native review command combines explicit inputs; it does not run an autonomous source audit.
 
+### Optional Git provenance
+
+Run `auditor:review --git-base BASE --git-head HEAD BEFORE AFTER` to include local Git provenance. Supply both flags together. Existing reviews omit the provenance field and remain valid.
+
+The result records resolved base and head commits, the independent checkout commit, worktree state, checkout mode, shallow history, reasons and `evidence_authenticated`, which is always false. Complete metadata requires resolved commits, known states and non-shallow history. A dirty checkout cannot reproduce a committed revision exactly. Incomplete results identify unresolved revisions or uncertain states. Unavailable results distinguish missing Git, no repository, no working tree and failed inspection.
+
+Collection uses local read-only Git commands with optional writes and lazy fetching disabled. Output excludes paths, remotes, credentials, identities, commit messages and file contents. Git provenance does not authenticate saved observations or establish which commit produced them.
+
 
 ---
 
