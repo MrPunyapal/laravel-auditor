@@ -51,3 +51,11 @@ Use focused unit tests, httptest or Laravel Go's test helpers, real driver fixtu
 Keep stable IDs and include the exact safe reference, observed evidence, consequence, severity and independent confidence, proposed correction and verification method. Distinguish structural change, risk hypothesis and demonstrated failure. Do not claim absent baseline IDs are remediated. Summarize untested areas and incomplete evidence separately.
 
 References for verifying behavior: [Go diagnostics](https://go.dev/doc/diagnostics), [Go race detector](https://go.dev/doc/articles/race_detector), [context](https://pkg.go.dev/context), [database/sql](https://pkg.go.dev/database/sql), [Go modules](https://go.dev/ref/mod), [Go vulnerability management](https://go.dev/security/vuln/), and the [official Laravel Go framework source](https://github.com/laravel/go-framework). Use the version installed in the application.
+
+### Optional Git provenance
+
+Use `auditor:review --git-base BASE --git-head HEAD BEFORE AFTER` to record local Git metadata. Both revisions are required together. The result records resolved base and head commits independently of the current checkout, its attached or detached mode, working-tree cleanliness, shallow history, reasons and `evidence_authenticated` (always false).
+
+Complete metadata requires resolved commits, known checkout and worktree states and non-shallow history. A dirty worktree can have complete metadata but cannot be treated as an exact reproduction of the commit. Incomplete and unavailable results explain missing revisions, unknown states, shallow history, unavailable Git or repository inspection failures. A repository without a working tree is reported separately.
+
+Collection uses read-only local Git commands with optional writes and lazy fetching disabled. It excludes paths, remotes, identities, messages and file contents. Git provenance does not authenticate saved observations or establish which commit produced them.
