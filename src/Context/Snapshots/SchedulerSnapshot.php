@@ -21,9 +21,13 @@ final class SchedulerSnapshot
 
     private bool $registrationFailed = false;
 
+    private bool $resolving = false;
+
     public function observe(Schedule $schedule): void
     {
-        $this->schedule = WeakReference::create($schedule);
+        if ($this->resolving) {
+            $this->schedule = WeakReference::create($schedule);
+        }
     }
 
     /** @return array<string, mixed> */
@@ -34,16 +38,34 @@ final class SchedulerSnapshot
             return ['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []];
         }
 
+        // Do not inspect or resolve recursively from within a registration callback.
+        if ($this->resolving) {
+            return ['status' => 'unavailable', 'reason' => 'registry_unavailable', 'records' => []];
+        }
+
         $schedule = $this->schedule?->get();
 
-        // Only an explicit request may cause the host application's registration code to run.
-        if ($schedule === null && $resolveFrom !== null && $resolveFrom->bound(Schedule::class)) {
+        // The callback alone does not prove the rest of the registration completed.
+        // Require both observation during this request and a successful return of that instance.
+        if ($schedule === null && $resolveFrom !== null && $resolveFrom->bound(Schedule::class) && ! $resolveFrom->resolved(Schedule::class)) {
+            $this->resolving = true;
+
             try {
-                $schedule = $resolveFrom->make(Schedule::class);
+                $resolved = $resolveFrom->make(Schedule::class);
+                $observed = $this->schedule?->get();
+
+                if ($resolved === $observed) {
+                    $schedule = $observed;
+                } else {
+                    $this->schedule = null;
+                }
             } catch (Throwable) {
+                $this->schedule = null;
                 $this->registrationFailed = true;
 
                 return ['status' => 'unavailable', 'reason' => 'registration_failed', 'records' => []];
+            } finally {
+                $this->resolving = false;
             }
         }
 

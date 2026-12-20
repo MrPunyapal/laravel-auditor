@@ -19,7 +19,7 @@ class AuditorSnapshotCommand extends Command
         {--configuration : Include allowlisted, normalized configuration compatibility metadata}
         {--dependencies : Include allowlisted Composer lockfile dependency metadata}
         {--registered-events : Include raw registered event listener metadata}
-        {--scheduler : Include structural metadata from an already observed schedule}
+        {--scheduler : Include structural metadata from a schedule verified by Auditor in this process}
         {--resolve-scheduler : With --scheduler, allow Laravel registration code with possible application side effects}
         {--with-provenance : Record non-secret capture metadata and observed Git state}';
 

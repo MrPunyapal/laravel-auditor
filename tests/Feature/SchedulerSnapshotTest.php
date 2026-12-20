@@ -3,32 +3,36 @@
 declare(strict_types=1);
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Artisan;
 use LaravelAuditor\Context\Snapshots\SchedulerSnapshot;
 use LaravelAuditor\Context\Snapshots\SnapshotBuilder;
 use LaravelAuditor\Context\Snapshots\SnapshotComparator;
 
-it('captures only already registered structural metadata through the snapshot command', function () {
-    $schedule = app(Schedule::class);
-    $schedule->exec('synthetic-command --token=private-value')
-        ->description('private-description')
-        ->cron('15 2 * * *')
-        ->timezone('Asia/Kolkata')
-        ->withoutOverlapping()
-        ->when(static fn (): never => throw new RuntimeException('filter must not run'));
-    $schedule->call(static fn (): never => throw new RuntimeException('task must not run'))
-        ->name('private-callback-name')
-        ->cron('15 2 * * *')
-        ->timezone('Asia/Kolkata')
-        ->withoutOverlapping();
+it('captures only allowlisted structural metadata through the snapshot command', function () {
+    app()->afterResolving(Schedule::class, static function (Schedule $schedule): void {
+        $schedule->exec('synthetic-command --token=private-value')
+            ->description('private-description')
+            ->cron('15 2 * * *')
+            ->timezone('Asia/Kolkata')
+            ->withoutOverlapping()
+            ->when(static fn (): never => throw new RuntimeException('filter must not run'));
+        $schedule->call(static fn (): never => throw new RuntimeException('task must not run'))
+            ->name('private-callback-name')
+            ->cron('15 2 * * *')
+            ->timezone('Asia/Kolkata')
+            ->withoutOverlapping();
+    });
 
-    expect(Artisan::call('auditor:snapshot', ['--scheduler' => true]))->toBe(0);
+    expect(Artisan::call('auditor:snapshot', ['--scheduler' => true, '--resolve-scheduler' => true]))->toBe(0);
     $output = Artisan::output();
     $snapshot = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
     $record = ['expression' => '15 2 * * *', 'timezone' => 'Asia/Kolkata', 'without_overlapping' => true];
 
     expect($snapshot['sections']['scheduler'])->toBe(['status' => 'observed', 'reason' => null, 'records' => [$record, $record]])
         ->and($output)->not->toContain('private-value', 'private-description', 'synthetic-command');
+    expect(Artisan::call('auditor:snapshot', ['--scheduler' => true]))->toBe(0);
+    expect(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['sections']['scheduler'])->toBe($snapshot['sections']['scheduler']);
     expect(Artisan::call('auditor:snapshot'))->toBe(0);
     expect(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['sections'])->not->toHaveKey('scheduler');
 });
@@ -49,8 +53,10 @@ it('leaves a lazy schedule untouched and reports it unavailable', function () {
 it('distinguishes an observed empty schedule from unsupported metadata', function () {
     $schedule = new Schedule;
     $capture = new SchedulerSnapshot;
-    $capture->observe($schedule);
-    expect($capture->capture())->toBe(['status' => 'observed', 'reason' => null, 'records' => []]);
+    $container = new Container;
+    $container->singleton(Schedule::class, static fn (): Schedule => $schedule);
+    $container->afterResolving(Schedule::class, $capture->observe(...));
+    expect($capture->capture($container))->toBe(['status' => 'observed', 'reason' => null, 'records' => []]);
 
     $schedule->exec('a-private-fixture')->cron('0 0 * JAN *');
     $schedule->exec('another-fixture')->cron('1 0 * * *');
@@ -155,4 +161,27 @@ it('does not later trust a cached scheduler after its registration callback fail
     }
 
     expect($registrations)->toBe(1);
+});
+
+it('does not trust a schedule after registration initiated outside Auditor failed', function () {
+    $registrations = 0;
+    $resolutions = 0;
+    app()->beforeResolving(Schedule::class, static function () use (&$resolutions): void {
+        $resolutions++;
+    });
+    app()->afterResolving(Schedule::class, static function (Schedule $schedule) use (&$registrations): void {
+        $registrations++;
+        $schedule->call(static fn (): never => throw new RuntimeException('task must not run'))->cron('15 2 * * *');
+
+        throw new RuntimeException('outside registration failed');
+    });
+
+    expect(fn () => app(Schedule::class))->toThrow(RuntimeException::class, 'outside registration failed');
+    foreach ([['--scheduler' => true], ['--scheduler' => true, '--resolve-scheduler' => true]] as $options) {
+        expect(Artisan::call('auditor:snapshot', $options))->toBe(0);
+        $snapshot = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        expect($snapshot['sections']['scheduler'])->toBe(['status' => 'unavailable', 'reason' => 'registry_unavailable', 'records' => []]);
+    }
+
+    expect($registrations)->toBe(1)->and($resolutions)->toBe(1);
 });
