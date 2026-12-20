@@ -18,6 +18,7 @@ class AuditorSnapshotCommand extends Command
         {--schema : Include read-only live database schema shape}
         {--configuration : Include allowlisted, normalized configuration compatibility metadata}
         {--dependencies : Include allowlisted Composer lockfile dependency metadata}
+        {--registered-events : Include raw registered event listener metadata}
         {--with-provenance : Record non-secret capture metadata and observed Git state}';
 
     protected $description = 'Capture the current routes and authorization registry as versioned JSON.';
@@ -37,6 +38,7 @@ class AuditorSnapshotCommand extends Command
                     (bool) $this->option('with-provenance'),
                     (bool) $this->option('configuration'),
                     (bool) $this->option('dependencies'),
+                    (bool) $this->option('registered-events'),
                 ),
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             ).PHP_EOL;

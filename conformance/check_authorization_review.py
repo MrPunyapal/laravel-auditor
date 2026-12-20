@@ -15,6 +15,11 @@ assert reports[0]['results']['snapshot_comparison']['complete'] is True
 assert reports[1]['results']['snapshot_comparison']['complete'] is False
 for report in reports:
     validator.validate(report)
+assert reports[2]['results']['snapshot_comparison']['changes']['registered_events']['status'] == 'compared'
+assert reports[3]['results']['snapshot_comparison']['changes']['registered_events']['status'] == 'incomplete'
+invalid_events = copy.deepcopy(reports[3])
+invalid_events['results']['snapshot_comparison']['changes']['registered_events']['added'] = {'OrderPlaced': ['App\\First']}
+assert not validator.is_valid(invalid_events)
 for report, complete in [(reports[0], False), (reports[1], True)]:
     contradictory = copy.deepcopy(report)
     contradictory['results']['snapshot_comparison']['complete'] = complete

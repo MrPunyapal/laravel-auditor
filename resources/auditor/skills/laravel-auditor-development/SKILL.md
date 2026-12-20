@@ -66,6 +66,8 @@ For explicitly requested compatibility comparisons, capture snapshots with `php 
 
 Authorization snapshot comparisons withhold differences for components with incomplete or legacy evidence. Check the reported evidence status before interpreting an empty diff. Registered gates, policies and middleware do not prove allow or deny behavior.
 
+Use `php artisan auditor:snapshot --registered-events` to compare raw registered listener metadata. Check for incomplete or omitted evidence before interpreting differences. This excludes separately stored wildcard listeners and cannot establish delivery or listener behavior.
+
 ### 5. Run an audit
 
 Ask the agent to use the `laravel-audit` skill to perform a structured, evidence-based audit of the application.

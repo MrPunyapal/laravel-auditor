@@ -137,13 +137,25 @@ final class SnapshotComparator
             }
         }
 
+        $eventChanges = [];
+        $eventChanged = false;
+
+        if (array_key_exists('registered_events', $before['sections']) || array_key_exists('registered_events', $after['sections'])) {
+            $events = RegisteredEventsSnapshot::compare(
+                is_array($before['sections']['registered_events'] ?? null) ? $before['sections']['registered_events'] : null,
+                is_array($after['sections']['registered_events'] ?? null) ? $after['sections']['registered_events'] : null,
+            );
+            $eventChanges = ['registered_events' => $events];
+            $eventChanged = $events['added'] !== [] || $events['removed'] !== [] || $events['modified'] !== [];
+        }
+
         return [
             'format' => 'laravel-auditor-snapshot-diff',
             'version' => SnapshotBuilder::VERSION,
             'complete' => ! in_array('incomplete', array_column($authorizationEvidence, 'status'), true),
             'provenance' => $provenance,
             'authorization_evidence' => $authorizationEvidence,
-            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged,
+            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged || $eventChanged,
             'summary' => [
                 'routes_added' => count($added),
                 'routes_removed' => count($removed),
@@ -159,6 +171,7 @@ final class SnapshotComparator
                 ...$schemaChanges,
                 ...$configurationChanges,
                 ...$dependencyChanges,
+                ...$eventChanges,
                 'route_order' => [
                     'changed' => $orderChanged,
                     'before' => $orderChanged ? $this->routesInOrder($beforeShared, $oldRoutes) : [],
@@ -237,6 +250,10 @@ final class SnapshotComparator
 
         if (array_key_exists('dependencies', $sections)) {
             DependencySnapshot::validate(is_array($sections['dependencies']) ? $sections['dependencies'] : []);
+        }
+
+        if (array_key_exists('registered_events', $sections)) {
+            RegisteredEventsSnapshot::validate(is_array($sections['registered_events']) ? $sections['registered_events'] : []);
         }
     }
 

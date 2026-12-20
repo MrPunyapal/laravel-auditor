@@ -33,4 +33,15 @@ $incomplete['sections']['authorization']['gates'] = ['unreliable'];
 $comparator = new SnapshotComparator;
 $builder = new ChangeReviewBuilder($comparator, new MigrationRiskAnalyzer($comparator));
 
-echo json_encode([$builder->review($snapshot, $snapshot), $builder->review($snapshot, $incomplete)], JSON_THROW_ON_ERROR);
+$eventsBefore = $snapshot;
+$eventsBefore['sections']['registered_events'] = ['status' => 'observed', 'reason' => null, 'entries' => ['OrderPlaced' => ['App\\First', 'App\\Second']]];
+$eventsAfter = $eventsBefore;
+$eventsAfter['sections']['registered_events']['entries']['OrderPlaced'] = ['App\\Second', 'App\\First'];
+$eventsPartial = $eventsAfter;
+$eventsPartial['sections']['registered_events']['status'] = 'partial';
+$eventsPartial['sections']['registered_events']['reason'] = 'unsupported_registration';
+
+echo json_encode([
+    $builder->review($snapshot, $snapshot), $builder->review($snapshot, $incomplete),
+    $builder->review($eventsBefore, $eventsAfter), $builder->review($eventsBefore, $eventsPartial),
+], JSON_THROW_ON_ERROR);

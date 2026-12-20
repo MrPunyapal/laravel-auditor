@@ -1185,6 +1185,8 @@ php artisan auditor:compare before.json after.json
 
 Snapshots include route metadata, registered gates, policy mappings, policy filenames, and middleware aliases, without environment variables or application source.
 
+Use `php artisan auditor:snapshot --registered-events --output=before.json` and capture the second snapshot with the same option. This reads only the dispatcher's raw listener registry, recording supported string and class-method identities in registration order, including duplicates. Laravel stores wildcard registrations separately from `getRawListeners()`, so they are outside this scope. Anonymous callbacks and unsupported representations make the inspected registry partial. Unavailable or failed reads are reported explicitly. Differences are withheld unless both registries were observed completely. Older snapshots omit this evidence. Collection never invokes listeners or dispatches events. Metadata does not establish listener behavior or delivery.
+
 Authorization evidence records a status for each collection. A complete empty registry is distinct from unavailable or failed collection. Comparisons withhold differences for a component unless both snapshots have complete evidence. Older snapshots remain readable but lack this verification, so their authorization differences are withheld. Other components can still be compared. Middleware aliases describe registered names, and route snapshots separately capture resolved middleware. Policy files do not establish policy registration or behavior. Collection never executes gates, policies or middleware. Structural metadata cannot establish whether a user is allowed or denied an action.
 
 Configuration compatibility metadata is separately opt-in with `--configuration`:
@@ -1416,6 +1418,8 @@ No indicators means **only** that this limited analysis found no recognized indi
 > Combine saved Laravel snapshots, migration indicators, and optional audit finding baselines.
 
 # Change review
+
+Capture both snapshots with `--registered-events` to compare raw registered listener lists, including ordering and duplicates. Incomplete or omitted evidence withholds differences. The raw registry excludes separately stored wildcard listeners and does not establish delivery or listener behavior.
 
 Use the **read-only** `auditor:review` command to combine saved evidence in one report:
 

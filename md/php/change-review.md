@@ -7,6 +7,8 @@ slug: change-review
 
 # Change review
 
+Capture both snapshots with `--registered-events` to compare raw registered listener lists, including ordering and duplicates. Incomplete or omitted evidence withholds differences. The raw registry excludes separately stored wildcard listeners and does not establish delivery or listener behavior.
+
 Use the **read-only** `auditor:review` command to combine saved evidence in one report:
 
 ~~~bash

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaravelAuditor\Context\Snapshots;
 
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Router;
 use LaravelAuditor\Context\ContextRegistry;
 use RuntimeException;
@@ -25,7 +26,7 @@ final class SnapshotBuilder
     /**
      * @return array<string, mixed>
      */
-    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false, bool $withDependencies = false): array
+    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false, bool $withDependencies = false, bool $withRegisteredEvents = false): array
     {
         $provenance = $withProvenance ? SnapshotProvenance::capture() : null;
         $routes = $this->context->get('routes')->collect();
@@ -114,6 +115,10 @@ final class SnapshotBuilder
 
         if ($withDependencies) {
             $sections['dependencies'] = DependencySnapshot::capture(base_path());
+        }
+
+        if ($withRegisteredEvents) {
+            $sections['registered_events'] = RegisteredEventsSnapshot::capture(app(Dispatcher::class));
         }
 
         return [
