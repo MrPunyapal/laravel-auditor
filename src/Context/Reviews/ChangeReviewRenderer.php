@@ -143,6 +143,23 @@ final class ChangeReviewRenderer
             }
         }
 
+        if (isset($changes['registered_events'])) {
+            $events = $changes['registered_events'];
+            $lines[] = '';
+            $lines[] = self::heading('Registered event listeners', $markdown);
+            $lines[] = 'Comparison: '.$events['status'];
+
+            if ($events['status'] === 'compared') {
+                foreach (['added', 'removed', 'modified'] as $kind) {
+                    foreach ($events[$kind] as $event => $listeners) {
+                        $lines[] = '- '.$kind.' '.self::value($event, $markdown).' '.self::value($listeners, $markdown);
+                    }
+                }
+            } else {
+                $lines[] = 'Listener differences withheld because evidence is incomplete or omitted.';
+            }
+        }
+
         if (isset($changes['dependencies'])) {
             $dependencies = $changes['dependencies'];
             $lines[] = '';

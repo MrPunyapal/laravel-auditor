@@ -109,24 +109,86 @@
                     "type": "object",
                     "allOf": [
                         {
-                            "if": {"required": ["authorization_evidence"]},
-                            "then": {
-                                "if": {
-                                    "properties": {
-                                        "authorization_evidence": {
-                                            "properties": {
-                                                "gates": {"properties": {"status": {"const": "compared"}}},
-                                                "policies": {"properties": {"status": {"const": "compared"}}},
-                                                "policy_files": {"properties": {"status": {"const": "compared"}}},
-                                                "middleware_aliases": {"properties": {"status": {"const": "compared"}}}
+                            "if": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "authorization_evidence"
+                                        ],
+                                        "properties": {
+                                            "authorization_evidence": {
+                                                "not": {
+                                                    "properties": {
+                                                        "gates": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        },
+                                                        "policies": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        },
+                                                        "policy_files": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        },
+                                                        "middleware_aliases": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "required": [
+                                            "changes"
+                                        ],
+                                        "properties": {
+                                            "changes": {
+                                                "required": [
+                                                    "registered_events"
+                                                ],
+                                                "properties": {
+                                                    "registered_events": {
+                                                        "properties": {
+                                                            "status": {
+                                                                "const": "incomplete"
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }
-                                },
-                                "then": {"properties": {"complete": {"const": true}}},
-                                "else": {"properties": {"complete": {"const": false}}}
+                                ]
                             },
-                            "else": {"properties": {"complete": {"const": true}}}
+                            "then": {
+                                "properties": {
+                                    "complete": {
+                                        "const": false
+                                    }
+                                }
+                            },
+                            "else": {
+                                "properties": {
+                                    "complete": {
+                                        "const": true
+                                    }
+                                }
+                            }
                         }
                     ],
                     "required": [
@@ -233,6 +295,9 @@
                                 },
                                 "dependencies": {
                                     "$ref": "#/$defs/composerDependencyComparison"
+                                },
+                                "registered_events": {
+                                    "$ref": "#/$defs/registeredEventComparison"
                                 }
                             }
                         },
@@ -759,6 +824,31 @@
         }
     },
     "$defs": {
+        "registeredEventComparison": {
+            "type": "object",
+            "required": ["status", "added", "removed", "modified"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete", "omitted"]},
+                "added": {"$ref": "#/$defs/registeredEventMap"},
+                "removed": {"$ref": "#/$defs/registeredEventMap"},
+                "modified": {
+                    "anyOf": [
+                        {"type": "array", "maxItems": 0},
+                        {"type": "object", "additionalProperties": {
+                            "type": "object", "required": ["before", "after"], "additionalProperties": false,
+                            "properties": {"before": {"$ref": "#/$defs/listenerList"}, "after": {"$ref": "#/$defs/listenerList"}}
+                        }}
+                    ]
+                }
+            },
+            "if": {"properties": {"status": {"enum": ["incomplete", "omitted"]}}},
+            "then": {"properties": {"added": {"type": "array", "maxItems": 0}, "removed": {"type": "array", "maxItems": 0}, "modified": {"type": "array", "maxItems": 0}}}
+        },
+        "registeredEventMap": {
+            "anyOf": [{"type": "array", "maxItems": 0}, {"type": "object", "additionalProperties": {"$ref": "#/$defs/listenerList"}}]
+        },
+        "listenerList": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 256}},
         "authorizationEvidence": {
             "type": "object",
             "required": ["gates", "policies", "policy_files", "middleware_aliases"],

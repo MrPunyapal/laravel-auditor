@@ -7,6 +7,10 @@ slug: change-review
 
 # Change review
 
+Capture both snapshots with `--registered-events` to compare raw registered listener lists, including ordering and duplicates. Incomplete or omitted evidence withholds differences. The raw registry excludes separately stored wildcard listeners and does not establish delivery or listener behavior.
+
+The snapshot comparison's `complete` flag is false when authorization or a requested registered-event comparison is incomplete. Omitted event evidence does not make the flag false. This flag does not guarantee coverage of optional configuration, dependency or other evidence. Check each section's status separately.
+
 Use the **read-only** `auditor:review` command to combine saved evidence in one report:
 
 ~~~bash
