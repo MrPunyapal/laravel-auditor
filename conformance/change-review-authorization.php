@@ -41,8 +41,20 @@ $eventsPartial = $eventsAfter;
 $eventsPartial['sections']['registered_events']['status'] = 'partial';
 $eventsPartial['sections']['registered_events']['reason'] = 'unsupported_registration';
 
+$schedulerObserved = $snapshot;
+$schedulerObserved['sections']['scheduler'] = ['status' => 'observed', 'reason' => null, 'records' => []];
+$schedulerPartial = $schedulerObserved;
+$schedulerPartial['sections']['scheduler'] = ['status' => 'partial', 'reason' => 'unsupported_metadata', 'records' => []];
+$allIncomplete = $incomplete;
+$allIncomplete['sections']['registered_events'] = $eventsPartial['sections']['registered_events'];
+$allIncomplete['sections']['scheduler'] = $schedulerPartial['sections']['scheduler'];
+$allObserved = $eventsBefore;
+$allObserved['sections']['scheduler'] = $schedulerObserved['sections']['scheduler'];
+
 echo json_encode([
     $builder->review($snapshot, $snapshot), $builder->review($snapshot, $incomplete),
     $builder->review($eventsBefore, $eventsAfter), $builder->review($eventsBefore, $eventsPartial),
     $builder->review($snapshot, $eventsBefore),
+    $builder->review($schedulerObserved, $schedulerObserved), $builder->review($schedulerObserved, $schedulerPartial),
+    $builder->review($snapshot, $schedulerObserved), $builder->review($allObserved, $allIncomplete),
 ], JSON_THROW_ON_ERROR);

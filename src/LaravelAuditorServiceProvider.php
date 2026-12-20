@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LaravelAuditor;
 
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
@@ -42,10 +44,12 @@ use LaravelAuditor\Context\Migrations\MigrationSourceInspector;
 use LaravelAuditor\Context\Migrations\MigrationSourceReview;
 use LaravelAuditor\Context\ProjectContext;
 use LaravelAuditor\Context\Reviews\ChangeReviewBuilder;
+use LaravelAuditor\Context\Snapshots\SchedulerSnapshot;
 use LaravelAuditor\Context\Snapshots\SnapshotBuilder;
 use LaravelAuditor\Context\Snapshots\SnapshotComparator;
 use LaravelAuditor\MCP\Boost\BoostMcpRegistrar;
 use LaravelAuditor\MCP\McpToolRegistry;
+use LaravelAuditor\Support\ApplicationPaths;
 use LaravelAuditor\Support\BoostDetector;
 use LaravelAuditor\Support\ChangedFilesOptions;
 use LaravelAuditor\Support\DirtyScope;
@@ -173,12 +177,20 @@ class LaravelAuditorServiceProvider extends ServiceProvider
         $this->app->singleton(DependenciesCollector::class);
         $this->app->singleton(ConfigurationCollector::class);
         $this->app->singleton(AuthorizationCollector::class);
-        $this->app->singleton(JobsEventsSchedulesCollector::class);
+        // Keep the combined collector's schedule lookup lazy until it is actually collected.
+        $this->app->singleton(JobsEventsSchedulesCollector::class, fn (Application $app): JobsEventsSchedulesCollector => new JobsEventsSchedulesCollector(
+            $app->make(Filesystem::class),
+            $app->make(Dispatcher::class),
+            $app->make(ApplicationPaths::class),
+        ));
         $this->app->singleton(TestsCollector::class);
         $this->app->singleton(SubsystemsCollector::class);
+        $scheduler = new SchedulerSnapshot;
+        $this->app->afterResolving(Schedule::class, $scheduler->observe(...));
         $this->app->singleton(SnapshotBuilder::class, fn (Application $app): SnapshotBuilder => new SnapshotBuilder(
             $app->make(ContextRegistry::class),
             $app->make('router'),
+            $scheduler,
         ));
         $this->app->singleton(SnapshotComparator::class);
         $this->app->singleton(ChangeReviewBuilder::class);

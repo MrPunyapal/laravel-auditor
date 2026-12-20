@@ -19,6 +19,8 @@ class AuditorSnapshotCommand extends Command
         {--configuration : Include allowlisted, normalized configuration compatibility metadata}
         {--dependencies : Include allowlisted Composer lockfile dependency metadata}
         {--registered-events : Include raw registered event listener metadata}
+        {--scheduler : Include structural metadata from a schedule verified by Auditor in this process}
+        {--resolve-scheduler : With --scheduler, allow Laravel registration code with possible application side effects}
         {--with-provenance : Record non-secret capture metadata and observed Git state}';
 
     protected $description = 'Capture the current routes and authorization registry as versioned JSON.';
@@ -31,6 +33,15 @@ class AuditorSnapshotCommand extends Command
 
     public function handle(): int
     {
+        $withScheduler = (bool) $this->option('scheduler');
+        $resolveScheduler = (bool) $this->option('resolve-scheduler');
+
+        if ($resolveScheduler && ! $withScheduler) {
+            $this->components->error('--resolve-scheduler requires --scheduler.');
+
+            return self::INVALID;
+        }
+
         try {
             $content = json_encode(
                 $this->builder->capture(
@@ -39,6 +50,8 @@ class AuditorSnapshotCommand extends Command
                     (bool) $this->option('configuration'),
                     (bool) $this->option('dependencies'),
                     (bool) $this->option('registered-events'),
+                    $withScheduler,
+                    $resolveScheduler,
                 ),
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             ).PHP_EOL;

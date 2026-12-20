@@ -172,6 +172,19 @@
                                                 }
                                             }
                                         }
+                                    },
+                                    {
+                                        "required": ["changes"],
+                                        "properties": {
+                                            "changes": {
+                                                "required": ["scheduler"],
+                                                "properties": {
+                                                    "scheduler": {
+                                                        "properties": {"status": {"const": "incomplete"}}
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 ]
                             },
@@ -298,6 +311,9 @@
                                 },
                                 "registered_events": {
                                     "$ref": "#/$defs/registeredEventComparison"
+                                },
+                                "scheduler": {
+                                    "$ref": "#/$defs/schedulerComparison"
                                 }
                             }
                         },
@@ -824,6 +840,41 @@
         }
     },
     "$defs": {
+        "schedulerRecord": {
+            "type": "object",
+            "required": ["expression", "timezone", "without_overlapping"],
+            "additionalProperties": false,
+            "properties": {
+                "expression": {"type": "string", "maxLength": 128, "pattern": "^[0-9*/,-]+( [0-9*/,-]+){4}$"},
+                "timezone": {"type": ["string", "null"], "maxLength": 128, "pattern": "^[A-Za-z0-9_+/-]+$"},
+                "without_overlapping": {"type": "boolean"}
+            }
+        },
+        "schedulerComparison": {
+            "type": "object",
+            "required": ["status", "changed", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete", "omitted"]},
+                "changed": {"type": "boolean"},
+                "before": {"type": "array", "items": {"$ref": "#/$defs/schedulerRecord"}},
+                "after": {"type": "array", "items": {"$ref": "#/$defs/schedulerRecord"}}
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"enum": ["incomplete", "omitted"]}}},
+                    "then": {"properties": {"changed": {"const": false}}}
+                },
+                {
+                    "if": {"properties": {"changed": {"const": false}}},
+                    "then": {"properties": {"before": {"maxItems": 0}, "after": {"maxItems": 0}}},
+                    "else": {"anyOf": [
+                        {"properties": {"before": {"minItems": 1}}},
+                        {"properties": {"after": {"minItems": 1}}}
+                    ]}
+                }
+            ]
+        },
         "registeredEventComparison": {
             "type": "object",
             "required": ["status", "added", "removed", "modified"],
