@@ -17,6 +17,16 @@ for report in reports:
     validator.validate(report)
 assert reports[2]['results']['snapshot_comparison']['changes']['registered_events']['status'] == 'compared'
 assert reports[3]['results']['snapshot_comparison']['changes']['registered_events']['status'] == 'incomplete'
+assert reports[2]['results']['snapshot_comparison']['complete'] is True
+assert reports[3]['results']['snapshot_comparison']['complete'] is False
+assert reports[4]['results']['snapshot_comparison']['changes']['registered_events']['status'] == 'omitted'
+assert reports[4]['results']['snapshot_comparison']['complete'] is True
+assert 'registered_events' not in reports[0]['results']['snapshot_comparison']['changes']
+for report in (reports[2], reports[3], reports[4]):
+    contradictory = copy.deepcopy(report)
+    comparison = contradictory['results']['snapshot_comparison']
+    comparison['complete'] = not comparison['complete']
+    assert not validator.is_valid(contradictory)
 invalid_events = copy.deepcopy(reports[3])
 invalid_events['results']['snapshot_comparison']['changes']['registered_events']['added'] = {'OrderPlaced': ['App\\First']}
 assert not validator.is_valid(invalid_events)

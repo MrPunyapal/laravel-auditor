@@ -44,4 +44,5 @@ $eventsPartial['sections']['registered_events']['reason'] = 'unsupported_registr
 echo json_encode([
     $builder->review($snapshot, $snapshot), $builder->review($snapshot, $incomplete),
     $builder->review($eventsBefore, $eventsAfter), $builder->review($eventsBefore, $eventsPartial),
+    $builder->review($snapshot, $eventsBefore),
 ], JSON_THROW_ON_ERROR);

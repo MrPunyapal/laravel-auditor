@@ -9,6 +9,15 @@ use LaravelAuditor\Context\Snapshots\RegisteredEventsSnapshot;
 use LaravelAuditor\Context\Snapshots\SnapshotBuilder;
 use LaravelAuditor\Context\Snapshots\SnapshotComparator;
 
+it('rejects entries in unavailable evidence while accepting partial entries', function () {
+    $snapshot = ['status' => 'unavailable', 'reason' => 'collection_failed', 'entries' => ['OrderPlaced' => ['App\\Listener']]];
+    expect(fn () => RegisteredEventsSnapshot::validate($snapshot))->toThrow(RuntimeException::class);
+    $snapshot['status'] = 'partial';
+    $snapshot['reason'] = 'unsupported_registration';
+    RegisteredEventsSnapshot::validate($snapshot);
+    expect($snapshot['entries'])->toHaveKey('OrderPlaced');
+});
+
 it('exposes registered event evidence through the snapshot command', function () {
     expect(Artisan::call('auditor:snapshot', ['--registered-events' => true]))->toBe(0);
     $snapshot = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);

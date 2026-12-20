@@ -67,6 +67,10 @@ final class RegisteredEventsSnapshot
         }
         $reason = $snapshot['reason'] ?? null;
 
+        if ($snapshot['status'] === 'unavailable' && $snapshot['entries'] !== []) {
+            throw new RuntimeException('Unavailable registered event evidence cannot contain entries.');
+        }
+
         if (($snapshot['status'] === 'observed' && $reason !== null) ||
             ($snapshot['status'] === 'partial' && $reason !== 'unsupported_registration') ||
             ($snapshot['status'] === 'unavailable' && ! in_array($reason, ['registry_unavailable', 'collection_failed'], true))) {

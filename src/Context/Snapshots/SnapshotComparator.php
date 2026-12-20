@@ -152,7 +152,7 @@ final class SnapshotComparator
         return [
             'format' => 'laravel-auditor-snapshot-diff',
             'version' => SnapshotBuilder::VERSION,
-            'complete' => ! in_array('incomplete', array_column($authorizationEvidence, 'status'), true),
+            'complete' => ! in_array('incomplete', array_column($authorizationEvidence, 'status'), true) && ($events['status'] ?? null) !== 'incomplete',
             'provenance' => $provenance,
             'authorization_evidence' => $authorizationEvidence,
             'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged || $eventChanged,
