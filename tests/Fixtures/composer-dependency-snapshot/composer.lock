@@ -1,0 +1,41 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "e29350067558ec77d0f2d6dd8cc6e127",
+    "packages": [
+        {
+            "name": "audit-fixture/runtime",
+            "version": "1.2.0",
+            "require": {
+                "audit-fixture/runtime-helper": "^1"
+            },
+            "type": "metapackage"
+        },
+        {
+            "name": "audit-fixture/runtime-helper",
+            "version": "1.0.0",
+            "type": "metapackage"
+        }
+    ],
+    "packages-dev": [
+        {
+            "name": "audit-fixture/test-tool",
+            "version": "2.0.0",
+            "type": "metapackage"
+        }
+    ],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "composer": "^2",
+        "php": ">=8.3"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}

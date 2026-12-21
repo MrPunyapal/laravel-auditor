@@ -1,10 +1,23 @@
 # Release Notes
 
-## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.8.0...HEAD)
+## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.9.0...HEAD)
 
 ### Added
 
 ### Fixed
+
+## [v0.9.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.8.0...v0.9.0) - 2026-12-21
+
+Laravel Auditor v0.9.0 expands PHP snapshot and change-review coverage for Laravel 12 and 13.
+
+### Added
+- Opt-in snapshots for allowlisted configuration metadata and Composer dependency changes ([#81](https://github.com/MrPunyapal/laravel-auditor/pull/81), [#83](https://github.com/MrPunyapal/laravel-auditor/pull/83)). Dependency capture reads local manifests and lockfiles without running Composer.
+- Opt-in comparisons of supported registered event listeners, scheduler structure, and direct queue job declarations ([#93](https://github.com/MrPunyapal/laravel-auditor/pull/93), [#94](https://github.com/MrPunyapal/laravel-auditor/pull/94), [#95](https://github.com/MrPunyapal/laravel-auditor/pull/95)).
+
+### Fixed
+- Report when authorization evidence is incomplete and withhold differences that cannot be verified, including comparisons with older snapshots ([#90](https://github.com/MrPunyapal/laravel-auditor/pull/90)).
+
+Snapshots do not invoke event listeners, run scheduled tasks, or dispatch jobs. Explicit scheduler resolution runs normal registration code in the trusted application and can have side effects. These are PHP package changes; Rust and Go versions do not change.
 
 ## [v0.8.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.7.0...v0.8.0) - 2026-12-03
 

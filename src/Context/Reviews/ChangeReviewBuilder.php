@@ -44,6 +44,9 @@ final class ChangeReviewBuilder
         $schemaIncluded = array_key_exists('schema', $before['sections']);
         $configurationIncluded = isset($before['sections']['configuration'], $after['sections']['configuration']);
         $configurationRequested = array_key_exists('configuration', $before['sections']) || array_key_exists('configuration', $after['sections']);
+        $dependencyIncluded = isset($before['sections']['dependencies'], $after['sections']['dependencies']) &&
+            $before['sections']['dependencies']['status'] === 'observed' && $after['sections']['dependencies']['status'] === 'observed';
+        $dependencyRequested = array_key_exists('dependencies', $before['sections']) || array_key_exists('dependencies', $after['sections']);
         $migrationRisk = $schemaIncluded ? $this->migrations->analyze($before, $after) : null;
 
         if (($migrationFiles !== [] || $driverGuidance) && $migrationRisk === null) {
@@ -70,6 +73,7 @@ final class ChangeReviewBuilder
                 'routes_and_authorization' => true,
                 'database_schema' => $schemaIncluded,
                 ...($configurationRequested ? ['configuration' => $configurationIncluded] : []),
+                ...($dependencyRequested ? ['dependencies' => $dependencyIncluded] : []),
                 'migration_source' => $migrationFiles !== [],
                 'driver_guidance' => $driverGuidance,
                 'findings_supplied' => $findings !== null,

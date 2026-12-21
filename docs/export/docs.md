@@ -1646,6 +1646,14 @@ The full workflow and worker brief are defined in the `laravel-audit-dsa` skill 
 
 # Context snapshots
 
+Capture source-only queue job evidence with `php artisan auditor:snapshot --queue-jobs --output=before.json`. Auditor walks regular PHP files under the configured application directory’s `Jobs` subtree, provided the directory is contained inside the project. It skips linked or redirected paths and bounds inspection to 1,024 filesystem entries, 12 nested directories, 256 KiB per file and 4 MiB of source.
+
+The inventory includes unconditional, namespace-level named concrete classes that directly declare Laravel’s `ShouldQueue` or `ShouldQueueAfterCommit`. It records class names and approved direct queue interfaces and `Queueable` traits. Ordinary class imports, aliases and imported prefixes apply from their declaration onward. Declarations inside method bodies are outside the inspection scope. Grouped class imports, bracketed or multiple namespace blocks, executable file scope, conditional declarations and malformed source make evidence partial. An unresolved parent or interface on an otherwise unclassified concrete class also makes evidence partial.
+
+An inspected empty Jobs directory or a Jobs entry confirmed absent by inspecting its application parent yields an observed empty inventory. An inaccessible, uncertain, linked or non-directory root yields unavailable evidence. The collector checks paths and reads bounded files from the current working tree. Capture against a stable tree because these checks and reads do not form an atomic filesystem snapshot.
+
+Collection reads source as text without loading job classes or running job code. The output includes declaration identifiers only and excludes paths, source text and operational queue values. The inventory cannot establish dispatch, inherited behavior, uniqueness or broker activity.
+
 Capture before and after application metadata:
 
 ~~~bash
@@ -1657,6 +1665,12 @@ php artisan auditor:compare before.json after.json
 
 Snapshots include route metadata, registered gates, policy mappings, policy filenames, and middleware aliases, without environment variables or application source.
 
+Use `php artisan auditor:snapshot --registered-events --output=before.json` and capture the second snapshot with the same option. This reads only the dispatcher's raw listener registry, recording supported string and class-method identities in registration order, including duplicates. Laravel stores wildcard registrations separately from `getRawListeners()`, so they are outside this scope. Anonymous callbacks and unsupported representations make the inspected registry partial. Unavailable or failed reads are reported explicitly. Differences are withheld unless both registries were observed completely. Older snapshots omit this evidence. Collection never invokes listeners or dispatches events. Metadata does not establish listener behavior or delivery.
+
+In a trusted application, use `php artisan auditor:snapshot --scheduler --resolve-scheduler --output=before.json` to allow Laravel to resolve and register its schedule. Auditor records metadata only when it directly observes registration complete. `--scheduler` alone never resolves a schedule and can reuse only an earlier registration verified by Auditor in the same process. A cached instance first resolved outside Auditor is unavailable because its registration might not have completed; Auditor does not retry it. Registration code is application code and may have side effects. The opt-in does not run scheduled tasks; failures are reported as unavailable without raw diagnostics. The opt-in section reads only supported numeric five-field cron expressions, explicitly recorded timezones and the configured overlap-prevention flag. It does not read commands, descriptions, payloads, filters or callbacks, and never runs a scheduled task. The ordered list preserves duplicates but does not identify individual tasks or prove actual locking behavior. A partial or unavailable side suppresses the scheduler diff; older snapshots can omit it.
+
+Authorization evidence records a status for each collection. A complete empty registry is distinct from unavailable or failed collection. Comparisons withhold differences for a component unless both snapshots have complete evidence. Older snapshots remain readable but lack this verification, so their authorization differences are withheld. Other components can still be compared. Middleware aliases describe registered names, and route snapshots separately capture resolved middleware. Policy files do not establish policy registration or behavior. Collection never executes gates, policies or middleware. Structural metadata cannot establish whether a user is allowed or denied an action.
+
 Configuration compatibility metadata is separately opt-in with `--configuration`:
 
 ~~~bash
@@ -1666,6 +1680,22 @@ php artisan auditor:compare before.json after.json
 ~~~
 
 This records only a fixed set of normalized categories: app environment, debug mode, and database, cache, queue and session drivers. Unknown custom values are omitted; missing and unsupported values are marked without recording their contents. Connection/store names, application names, raw values, URLs, credentials, arbitrary environment strings and secret hashes are never serialized. This is compatibility evidence, not a full configuration dump or a claim that two environments are equivalent. A comparison is `complete` only when all categories have comparable evidence, `partial` when one or more categories are omitted, unavailable or unsupported, and `omitted` when either snapshot lacks the optional section. Partial results still report changes for categories that could be compared.
+
+Composer dependency evidence is also opt-in with `--dependencies`:
+
+~~~bash
+php artisan auditor:snapshot --dependencies --output=before.json
+php artisan auditor:snapshot --dependencies --output=after.json
+php artisan auditor:compare before.json after.json
+~~~
+
+This reads `composer.json` and `composer.lock` as files. It does not run Composer, install or update dependencies, access the network, or inspect `vendor/`. The snapshot includes only package name, locked version, production/development scope, and direct/transitive relationship. It never includes version constraints, repository definitions or URLs, source/dist URLs or references, credentials, or other package metadata. Package names and branch
+versions can still identify private projects; review the report before sharing it. Scope comes only from lockfile
+membership. Directness requires a compatible, unambiguous match to a root requirement; unresolved substitutes and
+root-package replacements are treated as incomplete evidence. Locked dependency links are checked for missing or incompatible packages, without re-resolving versions. Missing or malformed files are unavailable. A stale or
+unverifiable Composer content hash, missing development data, or a manifest/lock mismatch is partial. Comparisons
+withhold package differences unless both sides are observed. The content hash is a freshness check, not an integrity
+check: unchanged versions do not prove unchanged source revisions or dependency security.
 
 To include **live database schema shape**, explicitly enable the read-only schema collector on both sides:
 
@@ -1871,6 +1901,14 @@ No indicators means **only** that this limited analysis found no recognized indi
 
 # Change review
 
+Capture both snapshots with `--queue-jobs` to compare additions, removals and changes to direct queue job declarations. Partial or unavailable evidence suppresses queue differences and makes the overall comparison incomplete. If just one snapshot has queue evidence, the queue comparison is omitted. Other observed changes remain available.
+
+Capture both snapshots with `--registered-events` to compare raw registered listener lists, including ordering and duplicates. Incomplete or omitted evidence withholds differences. The raw registry excludes separately stored wildcard listeners and does not establish delivery or listener behavior.
+
+When both snapshots include observed scheduler metadata, the review compares the ordered structural sequence, not task identities. Incomplete scheduler evidence withholds scheduler differences without suppressing other results. Passive mode does not load a lazy schedule. Use both `--scheduler --resolve-scheduler` only when you intend to allow the trusted app's registration code. See [Context snapshots](snapshots.md) for the data and privacy boundaries.
+
+The snapshot comparison's `complete` flag is false when authorization, registered events, scheduler metadata or queue job declarations have an incomplete comparison. An omitted optional section has no effect on the flag. Check configuration and dependency coverage through their own section statuses.
+
 Use the **read-only** `auditor:review` command to combine saved evidence in one report:
 
 ~~~bash
@@ -1891,6 +1929,8 @@ The two inputs are snapshots previously created with `auditor:snapshot` in compa
 The report includes route and authorization changes from the existing snapshot comparator. When **both** snapshots include complete optional database schema sections, it also includes structural migration risk indicators. If neither snapshot includes a schema, the report explicitly marks schema review as not covered. A mismatch or incomplete snapshot fails rather than producing a clean result.
 
 When both snapshots were captured with `--configuration`, the review also compares the fixed, privacy-preserving configuration categories documented in [Context snapshots](snapshots.md). Configuration comparison coverage is explicitly `complete` or `partial`; a missing section in either snapshot is `omitted`, not unchanged. Partial comparisons retain changes supported by observed evidence and identify categories without comparable evidence. Configuration values outside the reviewed allowlists are never included.
+
+When both snapshots include complete `--dependencies` evidence, the review lists Composer package additions, removals, version changes, production/development scope changes, and direct/transitive relationship changes. Missing or partial lockfile evidence is shown as omitted or incomplete and does not produce inferred package differences. See [Context snapshots](snapshots.md) for the fields collected and privacy limits.
 
 To include a complete current audit's findings and compare them with a historical baseline:
 
@@ -2044,7 +2084,24 @@ cargo run --quiet --features auditor -- auditor:install --agent codex --dry-run
 cargo run --quiet --features auditor -- auditor:install --agent codex
 ```
 
-Migration signals identify selected syntactic operations, including drops, changes and raw SQL calls. Inspect the referenced source and confirm driver behavior before assigning consequences. Portable changes and migration signals are distinct from findings. `auditor:review` combines comparisons of two saved portable observations with optional validated findings, baseline and Rust migration-risk artifacts. It reads only the supplied files; it does not capture new evidence, run migrations or assess deployment safety. Review the output and supplied findings before sharing them.
+Migration signals identify selected syntactic operations, including drops, changes and raw SQL calls. Inspect the referenced source and confirm driver behavior before assigning consequences. Portable changes and migration signals are distinct from findings. `auditor:review` combines comparisons of two saved portable observations with optional validated findings, baseline and Rust migration-risk artifacts. By default it reads only the supplied files. It does not capture new evidence, run migrations or assess deployment safety. Review the output and supplied findings before sharing them.
+
+## Optional Git provenance
+
+Run the review from the checkout whose Git state you want to describe. These examples use the application's `auditor` feature described in the installation guide.
+
+```sh
+cargo run --quiet --features auditor -- auditor:review before.json after.json --git-base main --git-head HEAD > review.json
+cargo run --quiet --features auditor -- auditor:review before.json after.json --git-base main --git-head HEAD --format text
+```
+
+Both revisions are required when requesting provenance. The optional `git_provenance` field records their resolved full commit IDs, the current checkout ID, its attached or detached mode, shallow status and the working-tree state. A dirty checkout includes tracked or untracked changes reported by Git. It does not represent an exact copy of the checkout commit. Ignored files are outside the working-tree check. Git index settings such as assume-unchanged and sparse checkout can limit what status reports.
+
+Missing revisions remain null. Shallow history, failed inspection and unresolved identities are reported in `reasons` with incomplete or unavailable status. A failed working-tree check stays unknown. The reader uses local, read-only Git commands and does not fetch, switch revisions or execute historical application code. It excludes paths, remote URLs, credentials, commit messages, identities and file contents.
+
+Complete provenance requires all three commit IDs, known checkout and working-tree states, non-shallow history and no reasons. Incomplete provenance lists the reasons corresponding to missing or limited evidence. Unavailable provenance has null IDs and unknown states. `not_repository` requires Git's explicit absence diagnostic. `not_worktree` identifies a location outside a worktree, and `repository_inspection_failed` covers ambiguous or failed inspection without exposing Git diagnostics.
+
+Git metadata describes the checkout when the review runs. It cannot authenticate the supplied observations or establish which commit produced them. The requested head can differ from the checkout. The optional field belongs to the Rust review envelope and older strict readers may need updating to accept it. Reviews without Git options retain their existing JSON shape.
 
 `auditor:ci` fails on open findings at or above `--fail-on` (default `high`). With `--baseline`, only new open findings are considered. `--fail-on-regression` also fails on severity increases or reopened open findings and requires a version 2 baseline created with `auditor:baseline --with-status`. Version 1 baselines support new-finding checks only. Exit 0 means the selected policy passed; exit 1 means blocking findings or invalid input; exit 2 means command argument parsing failed. The command does not infer audit scope or inspect Git changes.
 
@@ -2054,7 +2111,7 @@ Migration signals identify selected syntactic operations, including drops, chang
 | --- | --- |
 | Context and snapshot workflows | Native provider, capture and comparison for all six portable sections. Route capture is opt-in and display-level. PHP snapshot and diff artifacts use their own schemas. |
 | Migration review | Registered, declared and applied evidence with structural operation candidates. Arbitrary Rust, helper calls, macros and transaction or locking behavior require source review and driver verification. |
-| Findings, baseline and review workflows | Shared JSON findings reports and baseline v1/v2 comparisons, a native versioned Rust change-review envelope, and an opt-in `auditor:ci` severity/new/regression gate. Rust does not generate PHP snapshot or PHP change-review artifacts, or provide SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion. |
+| Findings, baseline and review workflows | Shared JSON findings reports and baseline v1/v2 comparisons, a native versioned Rust change-review envelope with optional local Git provenance, and an opt-in `auditor:ci` severity/new/regression gate. Rust does not generate PHP snapshot or PHP change-review artifacts, or provide SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion. |
 | Ecosystem context and agent tools | Cargo metadata and project-local Codex and Claude skills. Composer advisory checks, Eloquent and PHP-specific rules, Laravel Boost adapters and the PHP MCP server are PHP integrations. |
 
 `auditor:report` accepts a shared JSON findings array or an object containing one. Supply `--domain` for each domain actually audited. Optional baseline input uses the shared v1 or v2 format. Version 2 records lifecycle status and enables reopened detection. Both versions can detect severity increases. An absent finding ID only indicates absence from the current input. The Rust library exposes schema validation for findings, reports, baselines, the PHP change-review artifact and the native Rust change-review artifact. Reports and change reviews serialize the supplied findings, so review sensitive details in those inputs before export.
@@ -2280,6 +2337,14 @@ go run -tags auditor . auditor:snapshot > before.json
 ```
 
 Configure the [evidence scopes](context.md) before capture. Ask the coding agent to use the installed Go audit skill, verify observations against source, and produce shared-schema findings. Use `auditor:report` and `auditor:baseline` on the supplied findings. `auditor:ci` is an opt-in policy gate for that explicit findings file; it does not inspect the source or infer audit scope. The native review command combines explicit inputs; it does not run an autonomous source audit.
+
+### Optional Git provenance
+
+Run `auditor:review --git-base BASE --git-head HEAD BEFORE AFTER` to include local Git provenance. Supply both flags together. Existing reviews omit the provenance field and remain valid.
+
+The result records resolved base and head commits, the independent checkout commit, worktree state, checkout mode, shallow history, reasons and `evidence_authenticated`, which is always false. Complete metadata requires resolved commits, known states and non-shallow history. A dirty checkout cannot reproduce a committed revision exactly. Incomplete results identify unresolved revisions or uncertain states. Unavailable results distinguish missing Git, no repository, no working tree and failed inspection.
+
+Collection uses local read-only Git commands with optional writes and lazy fetching disabled. Output excludes paths, remotes, credentials, identities, commit messages and file contents. Git provenance does not authenticate saved observations or establish which commit produced them.
 
 
 ---

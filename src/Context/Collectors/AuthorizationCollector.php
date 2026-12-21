@@ -10,6 +10,7 @@ use Illuminate\Routing\Router;
 use LaravelAuditor\Context\ContextCollector;
 use LaravelAuditor\Support\ApplicationPaths;
 use ReflectionClass;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -42,12 +43,27 @@ final class AuthorizationCollector implements ContextCollector
      */
     public function collect(): array
     {
-        return [
-            'gates' => $this->gates(),
-            'policies' => $this->policies(),
-            'policy_files' => $this->policyFiles(),
-            'middleware' => $this->authMiddleware(),
-        ];
+        $result = [];
+        $evidence = [];
+
+        foreach (['gates' => $this->gates(...), 'policies' => $this->policies(...), 'policy_files' => $this->policyFiles(...), 'middleware' => $this->authMiddleware(...)] as $field => $collect) {
+            if ($this->gate === null && in_array($field, ['gates', 'policies'], true)) {
+                $result[$field] = [];
+                $evidence[$field] = ['status' => 'unavailable', 'reason' => 'gate_unavailable'];
+
+                continue;
+            }
+
+            try {
+                $result[$field] = $collect();
+                $evidence[$field] = ['status' => 'complete', 'reason' => null];
+            } catch (Throwable) {
+                $result[$field] = [];
+                $evidence[$field] = ['status' => 'failed', 'reason' => 'collection_failed'];
+            }
+        }
+
+        return [...$result, 'evidence' => $evidence];
     }
 
     /**
@@ -68,7 +84,7 @@ final class AuthorizationCollector implements ContextCollector
 
             return array_map('strval', array_keys((array) $property->getValue($gate)));
         } catch (Throwable) {
-            return [];
+            throw new RuntimeException('Gate metadata unavailable.');
         }
     }
 
@@ -93,8 +109,10 @@ final class AuthorizationCollector implements ContextCollector
             $result = [];
 
             foreach ($policies as $model => $policy) {
-                if (is_string($policy)) {
-                    $result[is_string($model) ? $model : 'unknown'] = $policy;
+                if (is_string($model) && is_string($policy)) {
+                    $result[$model] = $policy;
+                } else {
+                    throw new RuntimeException('Invalid policy metadata.');
                 }
             }
 
@@ -102,7 +120,7 @@ final class AuthorizationCollector implements ContextCollector
 
             return $result;
         } catch (Throwable) {
-            return [];
+            throw new RuntimeException('Policy metadata unavailable.');
         }
     }
 
@@ -135,7 +153,7 @@ final class AuthorizationCollector implements ContextCollector
 
             return array_map('strval', array_keys((array) $alias));
         } catch (Throwable) {
-            return [];
+            throw new RuntimeException('Middleware metadata unavailable.');
         }
     }
 

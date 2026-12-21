@@ -340,7 +340,7 @@ func (c *ciCommand) Run(ctx context.Context, con *console.Console) error {
 	return console.Exit(1)
 }
 
-type reviewCommand struct{ migrationRiskFile string }
+type reviewCommand struct{ migrationRiskFile, gitBase, gitHead string }
 
 func (*reviewCommand) Name() string { return "auditor:review" }
 func (*reviewCommand) Description() string {
@@ -356,12 +356,17 @@ func (*reviewCommand) Arguments() []laravel.Argument {
 }
 func (c *reviewCommand) Flags(flags *flag.FlagSet) {
 	flags.StringVar(&c.migrationRiskFile, "migration-risk", "", "Saved Go migration risk JSON file")
+	flags.StringVar(&c.gitBase, "git-base", "", "Git base revision for local provenance")
+	flags.StringVar(&c.gitHead, "git-head", "", "Git head revision for local provenance")
 }
 func (c *reviewCommand) Run(ctx context.Context, con *console.Console) error {
 	return (jsonCommand{run: c.review}).Run(ctx, con)
 }
 
 func (c *reviewCommand) review(ctx context.Context, args []string) (any, error) {
+	if (c.gitBase == "") != (c.gitHead == "") {
+		return nil, errors.New("--git-base and --git-head must be supplied together")
+	}
 	before, err := readObservation(ctx, args[0])
 	if err != nil {
 		return nil, errors.New("cannot read or validate before observation")
@@ -397,11 +402,15 @@ func (c *reviewCommand) review(ctx context.Context, args []string) (any, error) 
 			baseline = compareFindings(previous, findings)
 		}
 	}
-	return record{"format": "laravel-auditor-go-change-review", "version": 1, "scope": "explicit_saved_observations",
+	result := record{"format": "laravel-auditor-go-change-review", "version": 1, "scope": "explicit_saved_observations",
 		"comparison": comparison, "findings_count": findingCount, "findings": report, "baseline": baseline,
 		"migration_risk": risk,
 		"limitations": []string{"Compare observations from the same application and intended scope.",
-			"Structural changes require human verification. An absent baseline finding is not proof of remediation."}}, nil
+			"Structural changes require human verification. An absent baseline finding is not proof of remediation."}}
+	if c.gitBase != "" {
+		result["git_provenance"] = gitProvenance(c.gitBase, c.gitHead, func(args ...string) gitResult { return gitInspection(".", args...) })
+	}
+	return result, nil
 }
 
 func validMigrationRisk(value any) bool {

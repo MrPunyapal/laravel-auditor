@@ -2,58 +2,553 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mrpunyapal/laravel-auditor/schema/go-change-review.schema.json",
   "type": "object",
-  "required": ["format", "version", "scope", "comparison", "findings_count", "findings", "baseline", "migration_risk", "limitations"],
+  "required": [
+    "format",
+    "version",
+    "scope",
+    "comparison",
+    "findings_count",
+    "findings",
+    "baseline",
+    "migration_risk",
+    "limitations"
+  ],
   "properties": {
-    "format": { "const": "laravel-auditor-go-change-review" },
-    "version": { "const": 1 },
-    "scope": { "const": "explicit_saved_observations" },
+    "format": {
+      "const": "laravel-auditor-go-change-review"
+    },
+    "version": {
+      "const": 1
+    },
+    "scope": {
+      "const": "explicit_saved_observations"
+    },
     "comparison": {
       "type": "object",
-      "required": ["routes", "route_order", "schema", "dependencies", "authorization", "migrations"],
-      "additionalProperties": { "$ref": "#/$defs/comparison" },
+      "required": [
+        "routes",
+        "route_order",
+        "schema",
+        "dependencies",
+        "authorization",
+        "migrations"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/comparison"
+      },
       "maxProperties": 6
     },
-    "findings_count": { "type": ["integer", "null"], "minimum": 0 },
-    "findings": { "type": ["array", "null"], "items": { "$ref": "finding.schema.json" } },
+    "findings_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "findings": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "finding.schema.json"
+      }
+    },
     "baseline": {
-      "type": ["object", "null"],
-      "required": ["new", "persistent", "absent", "regressions"],
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "new",
+        "persistent",
+        "absent",
+        "regressions"
+      ],
       "properties": {
-        "new": { "$ref": "#/$defs/strings" },
-        "persistent": { "$ref": "#/$defs/strings" },
-        "absent": { "$ref": "#/$defs/strings" },
-        "regressions": { "type": "array", "items": { "type": "object" } }
+        "new": {
+          "$ref": "#/$defs/strings"
+        },
+        "persistent": {
+          "$ref": "#/$defs/strings"
+        },
+        "absent": {
+          "$ref": "#/$defs/strings"
+        },
+        "regressions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
       },
       "additionalProperties": false
     },
-    "migration_risk": { "anyOf": [{ "type": "null" }, { "$ref": "go-migration-risk.schema.json" }] },
-    "limitations": { "$ref": "#/$defs/strings" }
+    "migration_risk": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "go-migration-risk.schema.json"
+        }
+      ]
+    },
+    "limitations": {
+      "$ref": "#/$defs/strings"
+    },
+    "git_provenance": {
+      "type": "object",
+      "required": [
+        "status",
+        "base",
+        "head",
+        "checkout",
+        "worktree",
+        "checkout_mode",
+        "shallow",
+        "reasons",
+        "evidence_authenticated"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "incomplete",
+            "unavailable"
+          ]
+        },
+        "base": {
+          "$ref": "#/$defs/commit"
+        },
+        "head": {
+          "$ref": "#/$defs/commit"
+        },
+        "checkout": {
+          "$ref": "#/$defs/commit"
+        },
+        "worktree": {
+          "enum": [
+            "clean",
+            "dirty",
+            "unknown"
+          ]
+        },
+        "checkout_mode": {
+          "enum": [
+            "attached",
+            "detached",
+            "unknown"
+          ]
+        },
+        "shallow": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "git_unavailable",
+              "not_repository",
+              "not_worktree",
+              "repository_inspection_failed",
+              "shallow_history",
+              "history_unknown",
+              "base_unresolved",
+              "head_unresolved",
+              "checkout_unresolved",
+              "checkout_mode_unknown",
+              "worktree_unknown"
+            ]
+          }
+        },
+        "evidence_authenticated": {
+          "const": false
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "base": {
+                "type": "null"
+              },
+              "head": {
+                "type": "null"
+              },
+              "checkout": {
+                "type": "null"
+              },
+              "worktree": {
+                "const": "unknown"
+              },
+              "checkout_mode": {
+                "const": "unknown"
+              },
+              "shallow": {
+                "type": "null"
+              },
+              "reasons": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "enum": [
+                    "git_unavailable",
+                    "not_repository",
+                    "not_worktree",
+                    "repository_inspection_failed"
+                  ]
+                }
+              }
+            }
+          },
+          "else": {
+            "$ref": "#/$defs/gitInspectionConsistency"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "incomplete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
   },
   "$defs": {
-    "strings": { "type": "array", "items": { "type": "string" } },
+    "strings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "comparison": {
       "oneOf": [
         {
           "type": "object",
-          "required": ["status"],
-          "properties": { "status": { "enum": ["not_requested", "incomplete", "incomparable"] } },
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "not_requested",
+                "incomplete",
+                "incomparable"
+              ]
+            }
+          },
           "additionalProperties": false
         },
         {
           "type": "object",
-          "required": ["status", "added", "removed", "modified", "order_changed"],
+          "required": [
+            "status",
+            "added",
+            "removed",
+            "modified",
+            "order_changed"
+          ],
           "properties": {
-            "status": { "const": "compared" },
-            "added": { "$ref": "#/$defs/identities" },
-            "removed": { "$ref": "#/$defs/identities" },
-            "modified": { "$ref": "#/$defs/identities" },
-            "order_changed": { "type": "boolean" }
+            "status": {
+              "const": "compared"
+            },
+            "added": {
+              "$ref": "#/$defs/identities"
+            },
+            "removed": {
+              "$ref": "#/$defs/identities"
+            },
+            "modified": {
+              "$ref": "#/$defs/identities"
+            },
+            "order_changed": {
+              "type": "boolean"
+            }
           },
           "additionalProperties": false
         }
       ]
     },
-    "identities": { "type": "array", "items": { "type": "array", "minItems": 2 } }
+    "identities": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2
+      }
+    },
+    "commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "gitInspectionConsistency": {
+      "properties": {
+        "reasons": {
+          "items": {
+            "enum": [
+              "shallow_history",
+              "history_unknown",
+              "base_unresolved",
+              "head_unresolved",
+              "checkout_unresolved",
+              "checkout_mode_unknown",
+              "worktree_unknown"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "base": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "const": "base_unresolved"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "not": {
+                  "contains": {
+                    "const": "base_unresolved"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "head": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "const": "head_unresolved"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "not": {
+                  "contains": {
+                    "const": "head_unresolved"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "checkout": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "const": "checkout_unresolved"
+                }
+              },
+              "checkout_mode": {
+                "not": {
+                  "const": "detached"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "not": {
+                  "contains": {
+                    "const": "checkout_unresolved"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "checkout_mode": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "const": "checkout_mode_unknown"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "not": {
+                  "contains": {
+                    "const": "checkout_mode_unknown"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "worktree": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "const": "worktree_unknown"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "not": {
+                  "contains": {
+                    "const": "worktree_unknown"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shallow": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "const": "shallow_history"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "not": {
+                  "contains": {
+                    "const": "shallow_history"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shallow": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "contains": {
+                  "const": "history_unknown"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasons": {
+                "not": {
+                  "contains": {
+                    "const": "history_unknown"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   },
   "additionalProperties": false
 }

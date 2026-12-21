@@ -62,7 +62,15 @@ php artisan auditor:context --list
 php artisan auditor:context project_info
 ```
 
-For explicitly requested compatibility comparisons, capture snapshots with `php artisan auditor:snapshot --configuration`. This includes only allowlisted normalized categories and never stores raw values, configured names, URLs, credentials, or secret hashes. Compare snapshots using `php artisan auditor:compare before.json after.json`.
+For explicitly requested compatibility comparisons, capture snapshots with `php artisan auditor:snapshot --configuration`. This includes only allowlisted normalized categories and never stores raw values, configured names, URLs, credentials, or secret hashes. To compare locked Composer dependencies, opt in with `php artisan auditor:snapshot --dependencies`; this reads `composer.json` and `composer.lock` as data without running Composer, installing dependencies, or accessing the network. Incomplete dependency evidence is reported without inferred package differences. Compare snapshots using `php artisan auditor:compare before.json after.json`.
+
+Authorization snapshot comparisons withhold differences for components with incomplete or legacy evidence. Check the reported evidence status before interpreting an empty diff. Registered gates, policies and middleware do not prove allow or deny behavior.
+
+Use `php artisan auditor:snapshot --registered-events` to compare raw registered listener metadata. Check for incomplete or omitted evidence before interpreting differences. This excludes separately stored wildcard listeners and cannot establish delivery or listener behavior.
+
+Use `php artisan auditor:snapshot --scheduler` only for explicit structural scheduler comparison. Passive capture reuses only registration Auditor previously verified in the same process; other cached schedules are unavailable. In a trusted application, add `--resolve-scheduler` to allow Laravel's ordinary registration code, which may have side effects. Auditor never runs a scheduled task or collects commands or payloads. Incomplete or unavailable evidence does not establish a difference in scheduled tasks.
+
+Use `php artisan auditor:snapshot --queue-jobs` on both sides to compare direct queue job declarations in the application's contained Jobs directory. Check the comparison status before interpreting missing differences. Declared interfaces and traits provide structural evidence only.
 
 ### 5. Run an audit
 

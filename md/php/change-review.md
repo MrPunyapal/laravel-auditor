@@ -7,6 +7,14 @@ slug: change-review
 
 # Change review
 
+Capture both snapshots with `--queue-jobs` to compare additions, removals and changes to direct queue job declarations. Partial or unavailable evidence suppresses queue differences and makes the overall comparison incomplete. If just one snapshot has queue evidence, the queue comparison is omitted. Other observed changes remain available.
+
+Capture both snapshots with `--registered-events` to compare raw registered listener lists, including ordering and duplicates. Incomplete or omitted evidence withholds differences. The raw registry excludes separately stored wildcard listeners and does not establish delivery or listener behavior.
+
+When both snapshots include observed scheduler metadata, the review compares the ordered structural sequence, not task identities. Incomplete scheduler evidence withholds scheduler differences without suppressing other results. Passive mode does not load a lazy schedule. Use both `--scheduler --resolve-scheduler` only when you intend to allow the trusted app's registration code. See [Context snapshots](snapshots.md) for the data and privacy boundaries.
+
+The snapshot comparison's `complete` flag is false when authorization, registered events, scheduler metadata or queue job declarations have an incomplete comparison. An omitted optional section has no effect on the flag. Check configuration and dependency coverage through their own section statuses.
+
 Use the **read-only** `auditor:review` command to combine saved evidence in one report:
 
 ~~~bash
@@ -27,6 +35,8 @@ The two inputs are snapshots previously created with `auditor:snapshot` in compa
 The report includes route and authorization changes from the existing snapshot comparator. When **both** snapshots include complete optional database schema sections, it also includes structural migration risk indicators. If neither snapshot includes a schema, the report explicitly marks schema review as not covered. A mismatch or incomplete snapshot fails rather than producing a clean result.
 
 When both snapshots were captured with `--configuration`, the review also compares the fixed, privacy-preserving configuration categories documented in [Context snapshots](snapshots.md). Configuration comparison coverage is explicitly `complete` or `partial`; a missing section in either snapshot is `omitted`, not unchanged. Partial comparisons retain changes supported by observed evidence and identify categories without comparable evidence. Configuration values outside the reviewed allowlists are never included.
+
+When both snapshots include complete `--dependencies` evidence, the review lists Composer package additions, removals, version changes, production/development scope changes, and direct/transitive relationship changes. Missing or partial lockfile evidence is shown as omitted or incomplete and does not produce inferred package differences. See [Context snapshots](snapshots.md) for the fields collected and privacy limits.
 
 To include a complete current audit's findings and compare them with a historical baseline:
 

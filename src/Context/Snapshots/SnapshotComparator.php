@@ -61,12 +61,18 @@ final class SnapshotComparator
         $oldAuth = $before['sections']['authorization'];
         $newAuth = $after['sections']['authorization'];
 
-        $authorization = [
-            'gates' => $this->listDiff($oldAuth['gates'], $newAuth['gates']),
-            'policy_files' => $this->listDiff($oldAuth['policy_files'], $newAuth['policy_files']),
-            'middleware_aliases' => $this->listDiff($oldAuth['middleware_aliases'], $newAuth['middleware_aliases']),
-            'policies' => $this->policyDiff($oldAuth['policies'], $newAuth['policies']),
-        ];
+        $authorization = [];
+        $authorizationEvidence = [];
+
+        foreach (['gates', 'policy_files', 'middleware_aliases', 'policies'] as $field) {
+            $oldStatus = $oldAuth['evidence'][$field]['status'] ?? 'legacy';
+            $newStatus = $newAuth['evidence'][$field]['status'] ?? 'legacy';
+            $compared = $oldStatus === 'complete' && $newStatus === 'complete';
+            $authorizationEvidence[$field] = ['status' => $compared ? 'compared' : 'incomplete', 'before' => $oldStatus, 'after' => $newStatus];
+            $authorization[$field] = $field === 'policies'
+                ? ($compared ? $this->policyDiff($oldAuth[$field], $newAuth[$field]) : ['added' => [], 'removed' => [], 'modified' => []])
+                : ($compared ? $this->listDiff($oldAuth[$field], $newAuth[$field]) : ['added' => [], 'removed' => []]);
+        }
 
         $authChanged = false;
 
@@ -110,12 +116,64 @@ final class SnapshotComparator
             $configurationChanged = $configuration['changed'] !== [];
         }
 
+        $dependencyChanges = [];
+        $dependencySummary = [];
+        $dependencyChanged = false;
+
+        if (array_key_exists('dependencies', $before['sections']) || array_key_exists('dependencies', $after['sections'])) {
+            $dependencies = DependencySnapshot::compare(
+                is_array($before['sections']['dependencies'] ?? null) ? $before['sections']['dependencies'] : null,
+                is_array($after['sections']['dependencies'] ?? null) ? $after['sections']['dependencies'] : null,
+            );
+            $dependencyChanges = ['dependencies' => $dependencies];
+
+            if ($dependencies['status'] === 'compared') {
+                $dependencySummary = [
+                    'dependencies_added' => count($dependencies['added']),
+                    'dependencies_removed' => count($dependencies['removed']),
+                    'dependencies_modified' => count($dependencies['modified']),
+                ];
+                $dependencyChanged = $dependencies['added'] !== [] || $dependencies['removed'] !== [] || $dependencies['modified'] !== [];
+            }
+        }
+
+        $eventChanges = [];
+        $eventChanged = false;
+
+        if (array_key_exists('registered_events', $before['sections']) || array_key_exists('registered_events', $after['sections'])) {
+            $events = RegisteredEventsSnapshot::compare(
+                is_array($before['sections']['registered_events'] ?? null) ? $before['sections']['registered_events'] : null,
+                is_array($after['sections']['registered_events'] ?? null) ? $after['sections']['registered_events'] : null,
+            );
+            $eventChanges = ['registered_events' => $events];
+            $eventChanged = $events['added'] !== [] || $events['removed'] !== [] || $events['modified'] !== [];
+        }
+
+        $schedulerChanges = [];
+
+        if (array_key_exists('scheduler', $before['sections']) || array_key_exists('scheduler', $after['sections'])) {
+            $schedulerChanges['scheduler'] = SchedulerSnapshot::compare($before['sections']['scheduler'] ?? null, $after['sections']['scheduler'] ?? null);
+        }
+
+        $jobChanges = [];
+        $jobsChanged = false;
+
+        if (isset($before['sections']['queue_jobs']) || isset($after['sections']['queue_jobs'])) {
+            $jobs = QueueJobsSnapshot::compare($before['sections']['queue_jobs'] ?? null, $after['sections']['queue_jobs'] ?? null);
+            $jobChanges['queue_jobs'] = $jobs;
+            $jobsChanged = $jobs['added'] !== [] || $jobs['removed'] !== [] || $jobs['modified'] !== [];
+        }
+
         return [
             'format' => 'laravel-auditor-snapshot-diff',
             'version' => SnapshotBuilder::VERSION,
-            'complete' => true,
+            'complete' => ! in_array('incomplete', array_column($authorizationEvidence, 'status'), true)
+                && ($events['status'] ?? null) !== 'incomplete'
+                && ($schedulerChanges['scheduler']['status'] ?? null) !== 'incomplete'
+                && ($jobChanges['queue_jobs']['status'] ?? null) !== 'incomplete',
             'provenance' => $provenance,
-            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged,
+            'authorization_evidence' => $authorizationEvidence,
+            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged || $eventChanged || ($schedulerChanges['scheduler']['changed'] ?? false) || $jobsChanged,
             'summary' => [
                 'routes_added' => count($added),
                 'routes_removed' => count($removed),
@@ -123,12 +181,17 @@ final class SnapshotComparator
                 'route_order_changed' => $orderChanged,
                 ...$schemaSummary,
                 ...$configurationSummary,
+                ...$dependencySummary,
             ],
             'changes' => [
                 'routes' => ['added' => $added, 'removed' => $removed, 'modified' => $modified],
                 'authorization' => $authorization,
                 ...$schemaChanges,
                 ...$configurationChanges,
+                ...$dependencyChanges,
+                ...$eventChanges,
+                ...$schedulerChanges,
+                ...$jobChanges,
                 'route_order' => [
                     'changed' => $orderChanged,
                     'before' => $orderChanged ? $this->routesInOrder($beforeShared, $oldRoutes) : [],
@@ -184,8 +247,41 @@ final class SnapshotComparator
             }
         }
 
+        if (array_key_exists('evidence', $authorization)) {
+            if (! is_array($authorization['evidence'])) {
+                throw new RuntimeException('Snapshot contains invalid authorization evidence.');
+            }
+
+            foreach (['gates', 'policies', 'policy_files', 'middleware_aliases'] as $field) {
+                $entry = $authorization['evidence'][$field] ?? null;
+
+                if (! is_array($entry) || ! array_key_exists('reason', $entry) ||
+                    ! (($entry['status'] ?? null) === 'complete' && $entry['reason'] === null ||
+                    ($entry['status'] ?? null) === 'unavailable' && $entry['reason'] === 'gate_unavailable' ||
+                    ($entry['status'] ?? null) === 'failed' && $entry['reason'] === 'collection_failed')) {
+                    throw new RuntimeException('Snapshot contains invalid authorization evidence.');
+                }
+            }
+        }
+
         if (array_key_exists('configuration', $sections)) {
             ConfigurationSnapshot::validate(is_array($sections['configuration']) ? $sections['configuration'] : []);
+        }
+
+        if (array_key_exists('dependencies', $sections)) {
+            DependencySnapshot::validate(is_array($sections['dependencies']) ? $sections['dependencies'] : []);
+        }
+
+        if (array_key_exists('registered_events', $sections)) {
+            RegisteredEventsSnapshot::validate(is_array($sections['registered_events']) ? $sections['registered_events'] : []);
+        }
+
+        if (array_key_exists('scheduler', $sections)) {
+            SchedulerSnapshot::validate(is_array($sections['scheduler']) ? $sections['scheduler'] : []);
+        }
+
+        if (array_key_exists('queue_jobs', $sections)) {
+            QueueJobsSnapshot::validate(is_array($sections['queue_jobs']) ? $sections['queue_jobs'] : []);
         }
     }
 

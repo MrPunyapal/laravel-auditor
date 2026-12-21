@@ -124,6 +124,10 @@ jobs:
           go version -m enabled | grep -F "$module"
           ./enabled auditor:snapshot > snapshot.json
           ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
+          git init -q
+          git -c user.name=Synthetic -c user.email=synthetic@example.invalid -c core.hooksPath= commit --allow-empty -qm fixture
+          ./enabled auditor:review --git-base HEAD --git-head HEAD snapshot.json snapshot.json > review.json
+          python3 -c 'import json; p=json.load(open("review.json"))["git_provenance"]; assert p["status"] == "complete" and p["evidence_authenticated"] is False'
           ./enabled auditor:install codex
           cmp "$GITHUB_WORKSPACE/packages/go/resources/skills/laravel-auditor-go/SKILL.md" .agents/skills/laravel-auditor-go/SKILL.md
           python3 - <<'PY'

@@ -1,0 +1,44 @@
+{
+    "name": "audit-fixture/root",
+    "require": {
+        "audit-fixture/runtime": "^1",
+        "composer": "^2",
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "audit-fixture/test-tool": "^2",
+        "audit-fixture/runtime": "^1"
+    },
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "audit-fixture/runtime",
+                "version": "1.2.0",
+                "type": "metapackage",
+                "require": {
+                    "audit-fixture/runtime-helper": "^1"
+                }
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "audit-fixture/runtime-helper",
+                "version": "1.0.0",
+                "type": "metapackage"
+            }
+        },
+        {
+            "type": "package",
+            "package": {
+                "name": "audit-fixture/test-tool",
+                "version": "2.0.0",
+                "type": "metapackage"
+            }
+        },
+        {
+            "packagist.org": false
+        }
+    ]
+}
