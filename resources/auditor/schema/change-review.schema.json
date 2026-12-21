@@ -42,6 +42,9 @@
                 "configuration": {
                     "type": "boolean"
                 },
+                "dependencies": {
+                    "type": "boolean"
+                },
                 "migration_source": {
                     "type": "boolean"
                 },
@@ -104,6 +107,116 @@
             "properties": {
                 "snapshot_comparison": {
                     "type": "object",
+                    "allOf": [
+                        {
+                            "if": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "authorization_evidence"
+                                        ],
+                                        "properties": {
+                                            "authorization_evidence": {
+                                                "not": {
+                                                    "properties": {
+                                                        "gates": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        },
+                                                        "policies": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        },
+                                                        "policy_files": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        },
+                                                        "middleware_aliases": {
+                                                            "properties": {
+                                                                "status": {
+                                                                    "const": "compared"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "required": [
+                                            "changes"
+                                        ],
+                                        "properties": {
+                                            "changes": {
+                                                "required": [
+                                                    "registered_events"
+                                                ],
+                                                "properties": {
+                                                    "registered_events": {
+                                                        "properties": {
+                                                            "status": {
+                                                                "const": "incomplete"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "required": ["changes"],
+                                        "properties": {
+                                            "changes": {
+                                                "required": ["scheduler"],
+                                                "properties": {
+                                                    "scheduler": {
+                                                        "properties": {"status": {"const": "incomplete"}}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "required": ["changes"],
+                                        "properties": {
+                                            "changes": {
+                                                "required": ["queue_jobs"],
+                                                "properties": {
+                                                    "queue_jobs": {
+                                                        "properties": {"status": {"const": "incomplete"}}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                ]
+                            },
+                            "then": {
+                                "properties": {
+                                    "complete": {
+                                        "const": false
+                                    }
+                                }
+                            },
+                            "else": {
+                                "properties": {
+                                    "complete": {
+                                        "const": true
+                                    }
+                                }
+                            }
+                        }
+                    ],
                     "required": [
                         "format",
                         "version",
@@ -121,7 +234,10 @@
                             "minimum": 1
                         },
                         "complete": {
-                            "const": true
+                            "type": "boolean"
+                        },
+                        "authorization_evidence": {
+                            "$ref": "#/$defs/authorizationEvidence"
                         },
                         "has_changes": {
                             "type": "boolean"
@@ -150,6 +266,9 @@
                                 "configuration_changed": {
                                     "$ref": "#/$defs/count"
                                 },
+                                "dependencies_added": {"$ref": "#/$defs/count"},
+                                "dependencies_removed": {"$ref": "#/$defs/count"},
+                                "dependencies_modified": {"$ref": "#/$defs/count"},
                                 "tables_added": {
                                     "$ref": "#/$defs/count"
                                 },
@@ -199,7 +318,17 @@
                                 },
                                 "configuration": {
                                     "$ref": "#/$defs/configurationComparison"
-                                }
+                                },
+                                "dependencies": {
+                                    "$ref": "#/$defs/composerDependencyComparison"
+                                },
+                                "registered_events": {
+                                    "$ref": "#/$defs/registeredEventComparison"
+                                },
+                                "scheduler": {
+                                    "$ref": "#/$defs/schedulerComparison"
+                                },
+                                "queue_jobs": {"$ref": "#/$defs/queueJobsComparison"}
                             }
                         },
                         "provenance": {
@@ -725,6 +854,207 @@
         }
     },
     "$defs": {
+        "queueJobsComparison": {
+            "type": "object",
+            "required": [
+                "status",
+                "added",
+                "removed",
+                "modified"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "status": {
+                    "enum": [
+                        "compared",
+                        "incomplete",
+                        "omitted"
+                    ]
+                },
+                "added": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/queueJobDeclaration"
+                    }
+                },
+                "removed": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/queueJobDeclaration"
+                    }
+                },
+                "modified": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "before",
+                            "after"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "before": {
+                                "$ref": "#/$defs/queueJobDeclaration"
+                            },
+                            "after": {
+                                "$ref": "#/$defs/queueJobDeclaration"
+                            }
+                        }
+                    }
+                }
+            },
+            "if": {
+                "properties": {
+                    "status": {
+                        "enum": [
+                            "incomplete",
+                            "omitted"
+                        ]
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "added": {
+                        "maxItems": 0
+                    },
+                    "removed": {
+                        "maxItems": 0
+                    },
+                    "modified": {
+                        "maxItems": 0
+                    }
+                }
+            }
+        },
+        "queueJobDeclaration": {
+            "type": "object",
+            "required": [
+                "class",
+                "interfaces",
+                "traits"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "class": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)*$"
+                },
+                "interfaces": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "enum": [
+                            "illuminate\\contracts\\queue\\shouldqueue",
+                            "illuminate\\contracts\\queue\\shouldqueueaftercommit",
+                            "illuminate\\contracts\\queue\\shouldbeunique",
+                            "illuminate\\contracts\\queue\\shouldbeuniqueuntilprocessing"
+                        ]
+                    },
+                    "contains": {
+                        "enum": [
+                            "illuminate\\contracts\\queue\\shouldqueue",
+                            "illuminate\\contracts\\queue\\shouldqueueaftercommit"
+                        ]
+                    }
+                },
+                "traits": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "enum": [
+                            "illuminate\\bus\\queueable",
+                            "illuminate\\foundation\\queue\\queueable"
+                        ]
+                    }
+                }
+            }
+        },
+        "schedulerRecord": {
+            "type": "object",
+            "required": ["expression", "timezone", "without_overlapping"],
+            "additionalProperties": false,
+            "properties": {
+                "expression": {"type": "string", "maxLength": 128, "pattern": "^[0-9*/,-]+( [0-9*/,-]+){4}$"},
+                "timezone": {"type": ["string", "null"], "maxLength": 128, "pattern": "^[A-Za-z0-9_+/-]+$"},
+                "without_overlapping": {"type": "boolean"}
+            }
+        },
+        "schedulerComparison": {
+            "type": "object",
+            "required": ["status", "changed", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete", "omitted"]},
+                "changed": {"type": "boolean"},
+                "before": {"type": "array", "items": {"$ref": "#/$defs/schedulerRecord"}},
+                "after": {"type": "array", "items": {"$ref": "#/$defs/schedulerRecord"}}
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"enum": ["incomplete", "omitted"]}}},
+                    "then": {"properties": {"changed": {"const": false}}}
+                },
+                {
+                    "if": {"properties": {"changed": {"const": false}}},
+                    "then": {"properties": {"before": {"maxItems": 0}, "after": {"maxItems": 0}}},
+                    "else": {"anyOf": [
+                        {"properties": {"before": {"minItems": 1}}},
+                        {"properties": {"after": {"minItems": 1}}}
+                    ]}
+                }
+            ]
+        },
+        "registeredEventComparison": {
+            "type": "object",
+            "required": ["status", "added", "removed", "modified"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete", "omitted"]},
+                "added": {"$ref": "#/$defs/registeredEventMap"},
+                "removed": {"$ref": "#/$defs/registeredEventMap"},
+                "modified": {
+                    "anyOf": [
+                        {"type": "array", "maxItems": 0},
+                        {"type": "object", "additionalProperties": {
+                            "type": "object", "required": ["before", "after"], "additionalProperties": false,
+                            "properties": {"before": {"$ref": "#/$defs/listenerList"}, "after": {"$ref": "#/$defs/listenerList"}}
+                        }}
+                    ]
+                }
+            },
+            "if": {"properties": {"status": {"enum": ["incomplete", "omitted"]}}},
+            "then": {"properties": {"added": {"type": "array", "maxItems": 0}, "removed": {"type": "array", "maxItems": 0}, "modified": {"type": "array", "maxItems": 0}}}
+        },
+        "registeredEventMap": {
+            "anyOf": [{"type": "array", "maxItems": 0}, {"type": "object", "additionalProperties": {"$ref": "#/$defs/listenerList"}}]
+        },
+        "listenerList": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 256}},
+        "authorizationEvidence": {
+            "type": "object",
+            "required": ["gates", "policies", "policy_files", "middleware_aliases"],
+            "additionalProperties": false,
+            "properties": {
+                "gates": {"$ref": "#/$defs/authorizationEvidenceComponent"},
+                "policies": {"$ref": "#/$defs/authorizationEvidenceComponent"},
+                "policy_files": {"$ref": "#/$defs/authorizationEvidenceComponent"},
+                "middleware_aliases": {"$ref": "#/$defs/authorizationEvidenceComponent"}
+            }
+        },
+        "authorizationEvidenceComponent": {
+            "type": "object",
+            "required": ["status", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete"]},
+                "before": {"enum": ["complete", "failed", "unavailable", "legacy"]},
+                "after": {"enum": ["complete", "failed", "unavailable", "legacy"]}
+            },
+            "if": {"properties": {"before": {"const": "complete"}, "after": {"const": "complete"}}},
+            "then": {"properties": {"status": {"const": "compared"}}},
+            "else": {"properties": {"status": {"const": "incomplete"}}}
+        },
         "count": {
             "type": "integer",
             "minimum": 0
@@ -896,6 +1226,140 @@
                 {
                     "if": {"properties": {"status": {"const": "omitted"}}, "required": ["status"]},
                     "then": {"properties": {"complete": {"const": false}, "changed": {"maxItems": 0}, "unchanged": {"maxItems": 0}, "evidence": {"maxItems": 0}}}
+                }
+            ]
+        },
+        "composerDependencyState": {
+            "type": "object",
+            "required": ["version", "scope", "relationship"],
+            "additionalProperties": false,
+            "properties": {
+                "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_~/\\-]{0,127}$"},
+                "scope": {"enum": ["production", "development", "production_and_development"]},
+                "relationship": {"enum": ["direct", "transitive"]}
+            }
+        },
+        "composerDependencyEntry": {
+            "type": "object",
+            "required": ["name", "version", "scope", "relationship"],
+            "additionalProperties": false,
+            "properties": {
+                "name": {"type": "string", "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+$"},
+                "version": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9.+_~/\\-]{0,127}$"},
+                "scope": {"enum": ["production", "development", "production_and_development"]},
+                "relationship": {"enum": ["direct", "transitive"]}
+            }
+        },
+        "composerDependencyModification": {
+            "type": "object",
+            "required": ["name", "before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "name": {"type": "string", "pattern": "^[a-z0-9_.-]+/[a-z0-9_.-]+$"},
+                "before": {"$ref": "#/$defs/composerDependencyState"},
+                "after": {"$ref": "#/$defs/composerDependencyState"}
+            }
+        },
+        "composerDependencyEvidenceSide": {
+            "type": "object",
+            "required": ["status"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["not_requested", "observed", "partial", "unavailable"]},
+                "reason": {
+                    "enum": [
+                        "development_dependencies_unavailable",
+                        "lockfile_freshness_unavailable",
+                        "lockfile_inconsistent",
+                        "lockfile_malformed",
+                        "lockfile_missing",
+                        "lockfile_unreadable",
+                        "manifest_lock_mismatch",
+                        "manifest_malformed",
+                        "manifest_missing",
+                        "manifest_unreadable"
+                    ]
+                }
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"enum": ["not_requested", "observed"]}}},
+                    "then": {"not": {"required": ["reason"]}},
+                    "else": {"required": ["reason"]}
+                },
+                {
+                    "if": {"properties": {"status": {"const": "partial"}}},
+                    "then": {"properties": {"reason": {"enum": ["development_dependencies_unavailable", "lockfile_freshness_unavailable", "manifest_lock_mismatch"]}}}
+                },
+                {
+                    "if": {"properties": {"status": {"const": "unavailable"}}},
+                    "then": {"properties": {"reason": {"enum": ["lockfile_inconsistent", "lockfile_malformed", "lockfile_missing", "lockfile_unreadable", "manifest_malformed", "manifest_missing", "manifest_unreadable"]}}}
+                }
+            ]
+        },
+        "composerDependencyEvidence": {
+            "type": "object",
+            "required": ["before", "after"],
+            "additionalProperties": false,
+            "properties": {
+                "before": {"$ref": "#/$defs/composerDependencyEvidenceSide"},
+                "after": {"$ref": "#/$defs/composerDependencyEvidenceSide"}
+            }
+        },
+        "composerDependencyComparison": {
+            "type": "object",
+            "required": ["status", "added", "removed", "modified", "evidence"],
+            "additionalProperties": false,
+            "properties": {
+                "status": {"enum": ["compared", "incomplete", "omitted"]},
+                "added": {"type": "array", "items": {"$ref": "#/$defs/composerDependencyEntry"}},
+                "removed": {"type": "array", "items": {"$ref": "#/$defs/composerDependencyEntry"}},
+                "modified": {"type": "array", "items": {"$ref": "#/$defs/composerDependencyModification"}},
+                "evidence": {"$ref": "#/$defs/composerDependencyEvidence"}
+            },
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"const": "compared"}}, "required": ["status"]},
+                    "then": {
+                        "properties": {
+                            "evidence": {
+                                "properties": {
+                                    "before": {"properties": {"status": {"const": "observed"}}, "required": ["status"]},
+                                    "after": {"properties": {"status": {"const": "observed"}}, "required": ["status"]}
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {"properties": {"status": {"const": "incomplete"}}, "required": ["status"]},
+                    "then": {
+                        "anyOf": [
+                            {"properties": {"evidence": {"properties": {"before": {"properties": {"status": {"enum": ["partial", "unavailable"]}}, "required": ["status"]}}}}},
+                            {"properties": {"evidence": {"properties": {"after": {"properties": {"status": {"enum": ["partial", "unavailable"]}}, "required": ["status"]}}}}}
+                        ],
+                        "properties": {
+                            "added": {"maxItems": 0},
+                            "removed": {"maxItems": 0},
+                            "modified": {"maxItems": 0},
+                            "evidence": {
+                                "properties": {
+                                    "before": {"properties": {"status": {"enum": ["observed", "partial", "unavailable"]}}},
+                                    "after": {"properties": {"status": {"enum": ["observed", "partial", "unavailable"]}}}
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {"properties": {"status": {"const": "omitted"}}, "required": ["status"]},
+                    "then": {
+                        "anyOf": [
+                            {"properties": {"evidence": {"properties": {"before": {"properties": {"status": {"const": "not_requested"}}, "required": ["status"]}}}}},
+                            {"properties": {"evidence": {"properties": {"after": {"properties": {"status": {"const": "not_requested"}}, "required": ["status"]}}}}}
+                        ],
+                        "properties": {"added": {"maxItems": 0}, "removed": {"maxItems": 0}, "modified": {"maxItems": 0}}
+                    }
                 }
             ]
         }

@@ -33,6 +33,7 @@ jobs:
         run: |
           go mod tidy -diff
           go mod verify
+          test "$(go list -m go.laravel.com)" = "go.laravel.com v0.4.0"
       - name: Native package integration
         run: go test -v ./...
       - name: Portable contract tests
@@ -105,7 +106,7 @@ jobs:
           from pathlib import Path
           data = json.loads(Path("download.json").read_text())
           checker = Path(os.environ["GITHUB_WORKSPACE"]) / ".github/scripts/check_registry_archive_readme.py"
-          subprocess.run(["python3", str(checker), "go", "0.2.1", data["Zip"]], check=True)
+          subprocess.run(["python3", str(checker), "go", "0.3.0", data["Zip"]], check=True)
           prefix = data["Path"] + "@" + data["Version"] + "/"
           with zipfile.ZipFile(data["Zip"]) as archive:
               names = set(archive.namelist())
@@ -123,6 +124,10 @@ jobs:
           go version -m enabled | grep -F "$module"
           ./enabled auditor:snapshot > snapshot.json
           ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
+          git init -q
+          git -c user.name=Synthetic -c user.email=synthetic@example.invalid -c core.hooksPath= commit --allow-empty -qm fixture
+          ./enabled auditor:review --git-base HEAD --git-head HEAD snapshot.json snapshot.json > review.json
+          python3 -c 'import json; p=json.load(open("review.json"))["git_provenance"]; assert p["status"] == "complete" and p["evidence_authenticated"] is False'
           ./enabled auditor:install codex
           cmp "$GITHUB_WORKSPACE/packages/go/resources/skills/laravel-auditor-go/SKILL.md" .agents/skills/laravel-auditor-go/SKILL.md
           python3 - <<'PY'

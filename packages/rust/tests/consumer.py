@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / ".github" / "scripts"))
 from check_registry_archive_readme import check_archive
 
 FRAMEWORK_FIXTURES = {
-    "0.2.0": ("46f28287150d7de2e8f39238d78473f697d6ed86", "0.2", "    Application::configure()\n        .with_migrations"),
+    "0.4.0": ("7ea488936809e5f708c9a137fec987337a674cbc", "0.4", "    Application::configure()\n        .with_migrations"),
 }
 CARGO = ["cargo", f"+{os.environ.get('AUDITOR_RUST_TOOLCHAIN', '1.99.0')}"]
 
@@ -311,12 +311,13 @@ fn inspect() { subject.authorize(Policy::view, data); }
     migrations = root / "database/migrations"
     migrations.mkdir(parents=True)
     (migrations / "direct.rs").write_text("laravel::cache::tables!();")
+    (migrations / "sessions.rs").write_text("laravel::session::table!();")
     (migrations / "opaque.rs").write_text("external::tables!();")
     partial = capture()
     assert partial["authorization"]["status"] == "partial"
     assert [record["kind"] for record in partial["authorization"]["records"]] == ["call_site"]
     assert partial["migrations"]["status"] == "partial"
-    assert [record["reference"] for record in partial["migrations"]["records"] if record["kind"] == "source_declaration"] == ["database/migrations/direct.rs"]
+    assert [record["reference"] for record in partial["migrations"]["records"] if record["kind"] == "source_declaration"] == ["database/migrations/direct.rs", "database/migrations/sessions.rs"]
     risk = json.loads(command(True, "auditor:migration-risk", "--source-root", str(root)).stdout)
     assert risk["status"] == "partial" and risk["signals"] == []
     print("Source: unavailable trees, valid empty evidence, aliases, malformed syntax and opaque macros verified.")
@@ -325,8 +326,8 @@ fn inspect() { subject.authorize(Policy::view, data); }
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.2.0"))
-    parser.add_argument("--expected-framework-version", default="0.2.0")
+    parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.4.0"))
+    parser.add_argument("--expected-framework-version", default="0.4.0")
     args = parser.parse_args()
     archive = args.archive.resolve()
     skeleton, framework_dependency, app_configuration = FRAMEWORK_FIXTURES[args.framework_version]
@@ -339,7 +340,7 @@ def main():
         run(["git", "checkout", "--detach", skeleton], app)
         insert(
             app / "Cargo.toml",
-            'laravel-rust = { version = "0.2",',
+            'laravel-rust = { version = "0.4",',
             'laravel-auditor = { path = ' + json.dumps(str(crate)) + ', optional = true }\n'
             'laravel-rust = { version = "' + framework_dependency + '",',
         )
@@ -359,9 +360,9 @@ def main():
         sqlite = configure_catalogs(app)
         sqlite_before = sqlite.read_bytes()
         migration = app / "database/migrations/2000_01_01_000002_fixture.rs"
-        migration.write_text('''use laravel::db::AnyTransaction;
+        migration.write_text('''use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     if false { tx.query("canary-source-secret").statement().await?; }
     Ok(())
 }
@@ -373,7 +374,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
 ''')
         insert(
             app / "src/routes/api.rs",
-            "    route.fallback(",
+            '    route.get("/version",',
             '    route.post("/audit-post", async || "ok");\n'
             '    route.put("/audit-put", async || "ok");\n'
             '    route.patch("/audit-patch", async || "ok");\n'
@@ -385,7 +386,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
             '    route.domain("{account}.example.test").group(|route| {\n'
             '        route.get("/audit-domain/{user}", async || "ok");\n'
             '    });\n'
-            "    route.fallback(",
+            '    route.get("/version",',
         )
         binary = Path(os.environ["CARGO_TARGET_DIR"]) / "debug/laravel-rust-skeleton"
 
@@ -409,6 +410,8 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         assert [(package["version"], package["source"]) for package in framework_packages] == [
             (args.expected_framework_version, "registry+https://github.com/rust-lang/crates.io-index")
         ], framework_packages
+        database_packages = [p for p in metadata["packages"] if p["name"] == "laravel-rust-database"]
+        assert len(database_packages) == 1 and database_packages[0]["version"].startswith("0.4."), database_packages
         help_text = command(True, "list").stdout
         assert all(f"auditor:{name}" in help_text for name in
                    ("context", "compare", "review", "ci", "report", "baseline", "migration-risk", "install"))
@@ -435,7 +438,9 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         ]
         assert sections["route_order"]["records"] == expected_order
         rows = {record["uri"]: record for record in sections["routes"]["records"]}
+        assert rows["/api/{fallback}"]["methods"] == ["GET", "HEAD"]
         assert rows["/api/audit-any"]["methods"] == ["ANY"]
+        assert rows["/api/{fallback}"]["methods"] == ["GET", "HEAD"]
         assert rows["/api/audit-any"]["method_semantics"] == "unknown"
         assert rows["/api/audit-head"]["methods"] == ["HEAD"]
         assert rows["/api/audit-head"]["method_semantics"] == "explicit"
@@ -495,6 +500,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         sections = json.loads(capture.stdout)["sections"]
         assert {record["kind"] for record in sections["authorization"]["records"]} >= {"policy_declaration", "ability_declaration", "call_site"}
         assert {"kind": "source_declaration", "reference": f"database/migrations/{migration.name}"} in sections["migrations"]["records"]
+        assert {"kind": "source_declaration", "reference": "database/migrations/0001_01_01_000001_create_sessions_table.rs"} in sections["migrations"]["records"]
         deps = sections["dependencies"]
         assert deps["status"] == "observed", deps
         versions = {record["version"]: record for record in deps["records"] if record["package"] == "example"}
@@ -587,6 +593,25 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         assert review["baseline"]["persistent"] and not review["baseline"]["regressions"]
         assert review["migration_risk"]["scope"] == "rust.syntax.database.migrations"
         assert "deployment safety" in " ".join(review["limitations"])
+        assert "git_provenance" not in review
+        # Exercise the installed command against a local, synthetic Git repository.
+        provenance_repo = temp / "provenance-fixture"
+        provenance_repo.mkdir()
+        run(["git", "init", "-b", "main"], provenance_repo)
+        (provenance_repo / "marker").write_text("synthetic")
+        run(["git", "add", "marker"], provenance_repo)
+        run(["git", "-c", "user.name=Synthetic", "-c", "user.email=synthetic@example.invalid",
+             "-c", "core.hooksPath=", "commit", "-m", "synthetic"], provenance_repo)
+        commit = run(["git", "rev-parse", "HEAD"], provenance_repo).stdout.strip()
+        args = [str(binary), "auditor:review", str(review_before), str(review_after),
+                "--git-base", "HEAD", "--git-head", "HEAD"]
+        git_review = json.loads(run(args, provenance_repo).stdout)["git_provenance"]
+        assert git_review["base"] == git_review["head"] == git_review["checkout"] == commit
+        assert git_review["status"] == "complete" and git_review["worktree"] == "clean"
+        (provenance_repo / "untracked-private").write_text("private")
+        text = run([*args, "--format", "text"], provenance_repo).stdout
+        assert "Git provenance: complete" in text and '"dirty"' in text
+        assert "untracked-private" not in text and str(provenance_repo) not in text
         malformed_risk = temp / "invalid-risk.json"
         malformed_risk.write_text("[]")
         assert command(True, "auditor:review", str(review_before), str(review_after),

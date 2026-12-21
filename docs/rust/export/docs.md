@@ -2,7 +2,7 @@
 
 > Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. The published crate 0.2.1 supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. The previous crate 0.1.0 requires exactly Laravel Rust `=0.1.5`. Laravel Rust 0.1.x is outside this compatibility range because Cargo treats the two framework lines as separate pre-1.0 APIs. The provider registers console commands only.
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust `>=0.4.0, <0.5.0` and Rust 1.99 or later. For Laravel Rust 0.2.x, use Auditor 0.2.1. Verify a single 0.4.x framework with `cargo tree --features auditor -i laravel-rust`. The provider registers console commands only.
 
 ## Start here
 
@@ -22,13 +22,13 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 ## Install with Cargo
 
-The published crate is `laravel-auditor` 0.2.1. It supports Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99 or later. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
+[`laravel-auditor` 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust `>=0.4.0, <0.5.0` and Rust 1.99 or later. For Laravel Rust 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
 
 Add the crate as an optional dependency and enable the SQLite collector when needed. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only:
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.2.1", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { version = "=0.3.0", optional = true, features = ["database-sqlite"] }
 ```
 
 For monorepo development, use this path dependency in place of the crates.io version requirement:
@@ -83,11 +83,11 @@ Compare observations from the same application and intended environment. Single-
 
 | Section | Scope and limits |
 | --- | --- |
-| Routes and order | `route-table.display` reflects the displayed native table, including retained fallback entries. It lists grouped and route-level middleware type names where representable. Laravel Rust 0.2.0 omits fallback flags and constraints from `RouteInfo`, and GET can include framework-provided HEAD. ANY keeps its display token. Nonempty route metadata is partial. Safe, unique display identities can still yield observed order. Order describes the displayed table, with retained fallbacks at the end. Global middleware, health checks, asset serving and dispatch precedence are outside this scope. |
+| Routes and order | `route-table.display` reflects the displayed native table, including retained fallback entries. It lists grouped and route-level middleware type names where representable. The framework adds a GET/HEAD API fallback. Laravel Rust 0.4.0 omits fallback flags and constraints from `RouteInfo`, and GET can include framework-provided HEAD. ANY keeps its display token. Nonempty route metadata is partial. Safe, unique display identities can still yield observed order. Order describes the displayed table, with retained fallbacks at the end. Global middleware, health checks, asset serving and dispatch precedence are outside this scope. |
 | Schema | `schema.<driver>.<alias>.base-tables` describes Laravel's configured reader. SQLite reads the main schema, PostgreSQL reads base tables on the active search path, and MySQL/MariaDB read the account-visible metadata in the selected database. MySQL and MariaDB always report partial coverage because `INFORMATION_SCHEMA` can hide tables and columns. Capture works with a restricted account. The catalog includes tables, columns, native types, nullability, generated/hidden flags, ordered index keys and paired foreign keys. PostgreSQL namespaces are retained. SQLite foreign keys get a structural identity derived from their ordered source and target columns and target table. If a native SQLite index is named `primary` and a synthetic rowid primary index projects to that name, both are omitted and coverage is partial. Unsupported index forms, untyped or literal-bearing types, implicit foreign key target columns, cross-database references and redactions also make coverage partial. Compare stable catalogs on the same connection and PostgreSQL search path. |
 | Cargo dependencies | `cargo.locked.workspace.manifest-dir.default.all-targets` covers resolved workspace dependency edges from `cargo metadata --format-version 1 --frozen`. An explicit `--target x86_64-unknown-linux-gnu` gives a target-specific scope. Cargo runs in the selected manifest's canonical parent directory. A workspace manifest uses the root's configuration. A member manifest also picks up that member's configuration. Cargo applies its normal ancestor and Cargo home configuration. Use the same manifest and invocation context when comparing. Prepare a current lockfile and local Cargo cache before capture. `direct` means an incoming edge from a workspace member. `scopes` includes incoming dependency kinds and `optional` for an activated edge backed by an optional declaration. Features are Cargo's unified default-feature resolution for this invocation. Inactive optional declarations and unreferenced workspace roots are outside the resolved package list. Source aliases digest workspace-relative manifest paths or sanitized remote identities, including the immutable Git revision. Effective patched packages retain their resolved identities. Registry or Git declarations make replacement coverage partial because metadata alone cannot establish the underlying source or vendor substitution. In that case `replacement: null` leaves replacement evidence unknown. |
 | Authorization | `rust.syntax.src` scans ordinary Rust syntax under `src/` for policy attributes, ability declarations and authorization call-site candidates. The supplied application root needs `Cargo.toml` and readable Rust source under `src/`. A missing or empty source tree fails capture. Malformed files, recognized authorization aliases and opaque `include!` calls make coverage partial. References are relative paths with per-file evidence ordinals. Macro expansion, semantic name resolution, runtime registration and authorization outcomes are outside this scope. |
-| Migrations | Source scope inspects conventional Rust files under `database/migrations/`. That directory can be absent for a verified source tree. Laravel Rust 0.2.x declares migrations with the module-level `laravel::db::migrations!` macro and passes its generated function to the builder; Auditor reads registered names from the resulting runtime registry. `--connection` reads applied names from the configured reader's migrations ledger. Proven absent ledgers contribute no applied records. Unreadable or ambiguous ledger lookups make coverage partial and preserve registered and source evidence. Duplicate applied names are omitted. Source, registered and applied records have distinct kinds and can legitimately disagree. |
+| Migrations | Source scope inspects conventional Rust files under `database/migrations/`. That directory can be absent for a verified source tree. Laravel Rust 0.4.x declares migrations with the module-level `laravel::db::migrations!` macro and passes its generated function to the builder; Auditor uses the database component’s internal enumeration trait to read registered names. Source capture recognizes `laravel::session::table!()` independently. `--connection` reads applied names from the configured reader's migrations ledger. Proven absent ledgers contribute no applied records. Unreadable or ambiguous ledger lookups make coverage partial and preserve registered and source evidence. Duplicate applied names are omitted. Source, registered and applied records have distinct kinds and can legitimately disagree. |
 
 Use a development application and a read-only database account or a disposable database fixture. The framework can run application-defined boot or connection initialization code when it opens the configured connection. Auditor itself issues catalog reads and, when selected, reads migration names. It does not query application rows or emit defaults, comments, expressions, credentials, raw source, absolute paths or raw driver errors. Route literals, identifier names, feature names and repository-relative references are application-controlled. Review those fields before sharing an observation. The portable reader validates structure and coverage, and callers remain responsible for the sensitivity of imported data.
 
@@ -113,7 +113,24 @@ cargo run --quiet --features auditor -- auditor:install --agent codex --dry-run
 cargo run --quiet --features auditor -- auditor:install --agent codex
 ```
 
-Migration signals identify selected syntactic operations, including drops, changes and raw SQL calls. Inspect the referenced source and confirm driver behavior before assigning consequences. Portable changes and migration signals are distinct from findings. `auditor:review` combines comparisons of two saved portable observations with optional validated findings, baseline and Rust migration-risk artifacts. It reads only the supplied files; it does not capture new evidence, run migrations or assess deployment safety. Review the output and supplied findings before sharing them.
+Migration signals identify selected syntactic operations, including drops, changes and raw SQL calls. Inspect the referenced source and confirm driver behavior before assigning consequences. Portable changes and migration signals are distinct from findings. `auditor:review` combines comparisons of two saved portable observations with optional validated findings, baseline and Rust migration-risk artifacts. By default it reads only the supplied files. It does not capture new evidence, run migrations or assess deployment safety. Review the output and supplied findings before sharing them.
+
+## Optional Git provenance
+
+Run the review from the checkout whose Git state you want to describe. These examples use the application's `auditor` feature described in the installation guide.
+
+```sh
+cargo run --quiet --features auditor -- auditor:review before.json after.json --git-base main --git-head HEAD > review.json
+cargo run --quiet --features auditor -- auditor:review before.json after.json --git-base main --git-head HEAD --format text
+```
+
+Both revisions are required when requesting provenance. The optional `git_provenance` field records their resolved full commit IDs, the current checkout ID, its attached or detached mode, shallow status and the working-tree state. A dirty checkout includes tracked or untracked changes reported by Git. It does not represent an exact copy of the checkout commit. Ignored files are outside the working-tree check. Git index settings such as assume-unchanged and sparse checkout can limit what status reports.
+
+Missing revisions remain null. Shallow history, failed inspection and unresolved identities are reported in `reasons` with incomplete or unavailable status. A failed working-tree check stays unknown. The reader uses local, read-only Git commands and does not fetch, switch revisions or execute historical application code. It excludes paths, remote URLs, credentials, commit messages, identities and file contents.
+
+Complete provenance requires all three commit IDs, known checkout and working-tree states, non-shallow history and no reasons. Incomplete provenance lists the reasons corresponding to missing or limited evidence. Unavailable provenance has null IDs and unknown states. `not_repository` requires Git's explicit absence diagnostic. `not_worktree` identifies a location outside a worktree, and `repository_inspection_failed` covers ambiguous or failed inspection without exposing Git diagnostics.
+
+Git metadata describes the checkout when the review runs. It cannot authenticate the supplied observations or establish which commit produced them. The requested head can differ from the checkout. The optional field belongs to the Rust review envelope and older strict readers may need updating to accept it. Reviews without Git options retain their existing JSON shape.
 
 `auditor:ci` fails on open findings at or above `--fail-on` (default `high`). With `--baseline`, only new open findings are considered. `--fail-on-regression` also fails on severity increases or reopened open findings and requires a version 2 baseline created with `auditor:baseline --with-status`. Version 1 baselines support new-finding checks only. Exit 0 means the selected policy passed; exit 1 means blocking findings or invalid input; exit 2 means command argument parsing failed. The command does not infer audit scope or inspect Git changes.
 
@@ -123,7 +140,7 @@ Migration signals identify selected syntactic operations, including drops, chang
 | --- | --- |
 | Context and snapshot workflows | Native provider, capture and comparison for all six portable sections. Route capture is opt-in and display-level. PHP snapshot and diff artifacts use their own schemas. |
 | Migration review | Registered, declared and applied evidence with structural operation candidates. Arbitrary Rust, helper calls, macros and transaction or locking behavior require source review and driver verification. |
-| Findings, baseline and review workflows | Shared JSON findings reports and baseline v1/v2 comparisons, a native versioned Rust change-review envelope, and an opt-in `auditor:ci` severity/new/regression gate. Rust does not generate PHP snapshot or PHP change-review artifacts, or provide SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion. |
+| Findings, baseline and review workflows | Shared JSON findings reports and baseline v1/v2 comparisons, a native versioned Rust change-review envelope with optional local Git provenance, and an opt-in `auditor:ci` severity/new/regression gate. Rust does not generate PHP snapshot or PHP change-review artifacts, or provide SARIF, GitHub annotations, Git diff scope, or dependency advisory ingestion. |
 | Ecosystem context and agent tools | Cargo metadata and project-local Codex and Claude skills. Composer advisory checks, Eloquent and PHP-specific rules, Laravel Boost adapters and the PHP MCP server are PHP integrations. |
 
 `auditor:report` accepts a shared JSON findings array or an object containing one. Supply `--domain` for each domain actually audited. Optional baseline input uses the shared v1 or v2 format. Version 2 records lifecycle status and enables reopened detection. Both versions can detect severity increases. An absent finding ID only indicates absence from the current input. The Rust library exposes schema validation for findings, reports, baselines, the PHP change-review artifact and the native Rust change-review artifact. Reports and change reviews serialize the supplied findings, so review sensitive details in those inputs before export.
@@ -143,7 +160,7 @@ Install the Codex or Claude skill using the commands above, capture relevant evi
 
 ## Validation and packaging
 
-Run the following from the repository root. The packaged-crate test installs the extracted crate into the pinned official Laravel Rust v0.2.0 application skeleton. The exact-minimum lane resolves framework 0.2.0; the scheduled/manual compatibility lane resolves the latest stable 0.2.x crate while keeping the same pinned application skeleton. Both assert the exact resolved framework package through `cargo metadata`. SQLite runs locally by default. CI adds PostgreSQL 16, MySQL 8.4 and MariaDB 11.8 fixtures, including restricted views of catalog metadata and migration ledgers.
+Run the following from the repository root. The packaged-crate test installs the extracted crate into the pinned official Laravel Rust v0.4.0 application skeleton. The exact-minimum lane resolves framework 0.4.0; the scheduled/manual compatibility lane resolves the latest stable 0.4.x crate while keeping the same pinned application skeleton. Both assert the exact resolved framework package through `cargo metadata`. SQLite runs locally by default. CI adds PostgreSQL 16, MySQL 8.4 and MariaDB 11.8 fixtures, including restricted views of catalog metadata and migration ledgers.
 
 ```sh
 python3 packages/sync-native-resources.py --package rust --check
@@ -152,7 +169,7 @@ cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --all-features
 cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --no-default-features
 cargo +1.99.0 clippy --manifest-path packages/rust/Cargo.toml --all-targets --all-features -- -D warnings
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.2.1.crate --framework-version 0.2.0 --expected-framework-version 0.2.0
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.3.0.crate --framework-version 0.4.0 --expected-framework-version 0.4.0
 ```
 
 Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The scheduled lane reports newer upstream minor releases for human review but never widens the dependency range or updates the manifest automatically. The crate manifest permits crates.io publication only; packaging and verification do not publish. See the [release preparation guide](../overview/releasing.md).

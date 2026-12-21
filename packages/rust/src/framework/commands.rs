@@ -10,7 +10,8 @@ use crate::findings::{Artifact, Baseline as SavedBaseline, Findings};
 use crate::{Observation, Section};
 
 use super::{
-    dependencies, failed, not_requested, observed, routes, safe_identifier, source, unavailable,
+    dependencies, failed, git, not_requested, observed, routes, safe_identifier, source,
+    unavailable,
 };
 
 /// Capture selected application evidence as a portable observation.
@@ -277,14 +278,28 @@ pub(super) struct Review {
     /// Optional Rust migration-risk output from auditor:migration-risk.
     #[arg(long)]
     migration_risk: Option<PathBuf>,
+    /// Requested base revision in the current Git repository.
+    #[arg(long, requires = "git_head")]
+    git_base: Option<String>,
+    /// Requested head revision in the current Git repository.
+    #[arg(long, requires = "git_base")]
+    git_head: Option<String>,
+    /// Output format for the review.
+    #[arg(long, default_value = "json", value_parser = ["json", "text"])]
+    format: String,
 }
 
 #[laravel::console::command]
 impl Review {
     async fn handle(self, console: &mut Console) -> laravel::Result<u8> {
+        let text_output = self.format == "text";
         match self.render() {
             Ok(value) => {
-                console.line(value.to_string());
+                console.line(if text_output {
+                    review_text(&value)
+                } else {
+                    value.to_string()
+                });
                 Ok(0)
             }
             Err(message) => {
@@ -344,7 +359,7 @@ impl Review {
             })
             .transpose()?;
         let values = findings.as_ref().map(Findings::values);
-        let value = json!({
+        let mut value = json!({
             "format": "laravel-auditor-rust-change-review",
             "version": 1,
             "scope": "explicit_saved_observations",
@@ -359,11 +374,39 @@ impl Review {
                 "An absent baseline finding is not proof of remediation."
             ]
         });
+        if let (Some(base), Some(head)) = (&self.git_base, &self.git_head) {
+            value["git_provenance"] = git::collect(base, head);
+        }
         Artifact::RustChangeReview
             .read(&value.to_string())
             .map_err(|_| "could not validate change-review output")?;
         Ok(value)
     }
+}
+
+fn review_text(review: &Value) -> String {
+    let mut lines = vec!["Rust change review".to_owned()];
+    if let Some(git) = review.get("git_provenance") {
+        lines.push(format!(
+            "Git provenance: {}",
+            git["status"].as_str().unwrap_or("unknown")
+        ));
+        for field in [
+            "base",
+            "head",
+            "checkout",
+            "worktree",
+            "checkout_mode",
+            "shallow",
+        ] {
+            lines.push(format!("  {field}: {}", git[field]));
+        }
+        lines.push(format!("  limitations: {}", git["reasons"]));
+        lines.push("Git metadata does not authenticate the supplied observations.".to_owned());
+    }
+    lines.push("Review data".to_owned());
+    lines.push(serde_json::to_string_pretty(review).unwrap_or_else(|_| review.to_string()));
+    lines.join("\n")
 }
 
 fn finding_ids(findings: &Value) -> Vec<String> {
@@ -580,5 +623,45 @@ fn emit(result: Result<Value, &'static str>, console: &mut Console) -> u8 {
             console.error(error);
             1
         }
+    }
+}
+
+#[cfg(test)]
+mod review_tests {
+    use super::*;
+    use clap::Parser;
+
+    #[test]
+    fn git_options_are_paired_and_default_output_remains_json() {
+        let default = Review::try_parse_from(["auditor:review", "before", "after"]).unwrap();
+        assert!(default.git_base.is_none() && default.git_head.is_none());
+        assert_eq!(default.format, "json");
+        assert!(
+            Review::try_parse_from(["auditor:review", "before", "after", "--git-base", "main"])
+                .is_err()
+        );
+        assert!(
+            Review::try_parse_from(["auditor:review", "before", "after", "--git-head", "HEAD"])
+                .is_err()
+        );
+        let requested = Review::try_parse_from([
+            "auditor:review",
+            "before",
+            "after",
+            "--git-base",
+            "main",
+            "--git-head",
+            "HEAD",
+            "--format",
+            "text",
+        ])
+        .unwrap();
+        assert_eq!(requested.format, "text");
+        let text = review_text(&json!({"git_provenance": {
+            "status": "incomplete", "worktree": "unknown", "reasons": ["base_unresolved"]
+        }}));
+        assert!(text.contains("Git provenance: incomplete"));
+        assert!(text.contains("base_unresolved"));
+        assert!(text.contains("does not authenticate"));
     }
 }

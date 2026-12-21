@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaravelAuditor\Context\Snapshots;
 
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Routing\Router;
 use LaravelAuditor\Context\ContextRegistry;
 use RuntimeException;
@@ -20,12 +21,13 @@ final class SnapshotBuilder
     public function __construct(
         private readonly ContextRegistry $context,
         private readonly Router $router,
+        private readonly ?SchedulerSnapshot $scheduler = null,
     ) {}
 
     /**
      * @return array<string, mixed>
      */
-    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false): array
+    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false, bool $withDependencies = false, bool $withRegisteredEvents = false, bool $withScheduler = false, bool $resolveScheduler = false, bool $withQueueJobs = false): array
     {
         $provenance = $withProvenance ? SnapshotProvenance::capture() : null;
         $routes = $this->context->get('routes')->collect();
@@ -95,6 +97,12 @@ final class SnapshotBuilder
                 'policies' => $policies,
                 'policy_files' => $files,
                 'middleware_aliases' => $middleware,
+                ...(isset($authorization['evidence']) ? ['evidence' => [
+                    'gates' => $authorization['evidence']['gates'],
+                    'policies' => $authorization['evidence']['policies'],
+                    'policy_files' => $authorization['evidence']['policy_files'],
+                    'middleware_aliases' => $authorization['evidence']['middleware'],
+                ]] : []),
             ],
         ];
 
@@ -104,6 +112,22 @@ final class SnapshotBuilder
 
         if ($withConfiguration) {
             $sections['configuration'] = ConfigurationSnapshot::capture();
+        }
+
+        if ($withDependencies) {
+            $sections['dependencies'] = DependencySnapshot::capture(base_path());
+        }
+
+        if ($withRegisteredEvents) {
+            $sections['registered_events'] = RegisteredEventsSnapshot::capture(app(Dispatcher::class));
+        }
+
+        if ($withScheduler) {
+            $sections['scheduler'] = ($this->scheduler ?? new SchedulerSnapshot)->capture($resolveScheduler ? app() : null);
+        }
+
+        if ($withQueueJobs) {
+            $sections['queue_jobs'] = QueueJobsSnapshot::capture(base_path(), app_path());
         }
 
         return [

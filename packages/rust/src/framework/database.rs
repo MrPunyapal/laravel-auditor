@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use laravel::Application;
-use laravel::db::{AnyConnection, AnyRow, DatabaseManager, Driver, Migrations};
+use laravel::db::{Connection, DatabaseManager, Driver, Migrations, Row};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -26,6 +26,9 @@ pub(super) async fn capture(app: &Application, alias: &str) -> (Value, Value) {
 }
 
 pub(super) async fn registered(app: &Application) -> Vec<String> {
+    // The facade still exposes Migrations, but no longer re-exports by_name.
+    use laravel_database::db::migrations::MigrationsInternals;
+
     app.resolve::<Migrations>()
         .await
         .by_name()
@@ -34,7 +37,7 @@ pub(super) async fn registered(app: &Application) -> Vec<String> {
         .collect()
 }
 
-async fn applied(connection: &AnyConnection, alias: &str) -> Value {
+async fn applied(connection: &Connection, alias: &str) -> Value {
     let scope = format!("migrations.ledger.{alias}");
     let driver = connection.driver();
     let existence = match driver {
@@ -97,13 +100,12 @@ async fn applied(connection: &AnyConnection, alias: &str) -> Value {
 
 #[cfg(feature = "database-mysql")]
 fn mysql_missing_table(error: &laravel::Error) -> bool {
-    use laravel::db::sqlx::{self, mysql::MySqlDatabaseError};
+    use laravel::db::DatabaseError;
 
     error
-        .downcast_ref::<sqlx::Error>()
-        .and_then(sqlx::Error::as_database_error)
-        .and_then(|error| error.try_downcast_ref::<MySqlDatabaseError>())
-        .is_some_and(|error| error.number() == 1146)
+        .downcast_ref::<DatabaseError>()
+        .and_then(DatabaseError::as_server_error)
+        .is_some_and(|error| error.mysql_errno == Some(1146))
 }
 
 fn driver_name(driver: Driver) -> &'static str {
@@ -161,11 +163,7 @@ impl Table<'_> {
     }
 }
 
-async fn collect(
-    connection: &AnyConnection,
-    alias: &str,
-    driver: &str,
-) -> laravel::Result<Catalog> {
+async fn collect(connection: &Connection, alias: &str, driver: &str) -> laravel::Result<Catalog> {
     let mut catalog = Catalog::default();
     if matches!(connection.driver(), Driver::MySql | Driver::MariaDb) {
         // INFORMATION_SCHEMA exposes an account-dependent subset. A successful
@@ -227,10 +225,10 @@ async fn collect(
 }
 
 async fn table_query(
-    connection: &AnyConnection,
+    connection: &Connection,
     table: &Table<'_>,
     sql: &'static str,
-) -> laravel::Result<Vec<AnyRow>> {
+) -> laravel::Result<Vec<Row>> {
     connection
         .query(sql)
         .bind(table.name.to_owned())
@@ -256,12 +254,12 @@ fn safe_type(value: &str) -> bool {
     !modifiers
 }
 
-fn flag(row: &AnyRow, key: &str) -> laravel::Result<bool> {
+fn flag(row: &Row, key: &str) -> laravel::Result<bool> {
     row.try_get::<i64>(key).map(|value| value != 0)
 }
 
 async fn indexes(
-    connection: &AnyConnection,
+    connection: &Connection,
     table: &Table<'_>,
     catalog: &mut Catalog,
 ) -> laravel::Result<()> {
@@ -329,7 +327,7 @@ async fn indexes(
 }
 
 async fn foreign_keys(
-    connection: &AnyConnection,
+    connection: &Connection,
     table: &Table<'_>,
     catalog: &mut Catalog,
 ) -> laravel::Result<()> {

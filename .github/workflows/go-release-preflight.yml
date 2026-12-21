@@ -11,6 +11,7 @@ on:
     paths:
       - 'packages/go/CHANGELOG.md'
       - 'packages/go/go.mod'
+      - '.github/scripts/go_consumer.py'
       - '.github/workflows/go-release-preflight.yml'
 
 permissions:
@@ -158,4 +159,5 @@ jobs:
           fi
           ./enabled auditor:snapshot > snapshot.json
           ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
+          python3 "$GITHUB_WORKSPACE/.github/scripts/go_consumer.py" "$VERSION"
           echo "Local candidate archive verified; no public release was created."

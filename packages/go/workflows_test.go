@@ -244,3 +244,20 @@ func TestReviewRejectsUnsafeMigrationReferences(t *testing.T) {
 		})
 	}
 }
+
+func TestReviewGitFlagsPaired(t *testing.T) {
+	app := boot(t, true)
+	path := filepath.Join(t.TempDir(), "observation.json")
+	if err := os.WriteFile(path, []byte(emptyObservation), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, flag := range []string{"--git-base", "--git-head"} {
+		if _, err := call(t, app, "auditor:review", flag, "HEAD", path, path); err == nil {
+			t.Fatalf("%s accepted alone", flag)
+		}
+	}
+	out, err := call(t, app, "auditor:review", "--git-base", "HEAD", "--git-head", "HEAD", path, path)
+	if err != nil || !strings.Contains(out, "\"git_provenance\"") {
+		t.Fatalf("paired flags: %v %s", err, out)
+	}
+}

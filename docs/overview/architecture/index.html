@@ -50,7 +50,7 @@
                     <p class="doc-description">Independent PHP, Rust and Go packages with shared evidence contracts and explicit coverage boundaries.</p>
                 </header>
                 <div class="doc-body">
-                    <p>PHP v0.8.0, Rust 0.2.1 and Go v0.2.1 are published. Install Rust from <a href="https://crates.io/crates/laravel-auditor">crates.io</a> and Go from the <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1">versioned module</a>. Each distribution is independently versioned and verified against its release source.</p>
+                    <p>PHP v0.8.0, <a href="https://crates.io/crates/laravel-auditor/0.3.0">Rust 0.3.0</a> and <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0">Go v0.3.0</a> are published independently. The native packages share portable observation v1.</p>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -67,13 +67,13 @@
 </tr>
 <tr>
 <td>Rust</td>
-<td>Published crate 0.2.1 requires Laravel Rust <code>&gt;=0.2.0, &lt;0.3.0</code>; Rust 1.99+ (1.99.0 and 1.100.1 tested). Historical 0.1.0 requires Laravel Rust <code>=0.1.5</code>.</td>
-<td><a href="https://crates.io/crates/laravel-auditor/0.2.1">crate 0.2.1</a> · <a href="../../rust/">Rust guide</a></td>
+<td>Crate 0.3.0 supports Laravel Rust 0.4.x. Crate 0.2.1 requires Laravel Rust <code>&gt;=0.2.0, &lt;0.3.0</code>; Rust 1.99+ (1.99.0 and 1.100.1 tested). Historical 0.1.0 requires Laravel Rust <code>=0.1.5</code>.</td>
+<td><a href="https://crates.io/crates/laravel-auditor/0.3.0">crate 0.3.0</a> · <a href="https://crates.io/crates/laravel-auditor/0.2.1">crate 0.2.1</a> · <a href="../../rust/">Rust guide</a></td>
 </tr>
 <tr>
 <td>Go</td>
-<td>Published module v0.2.1 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27 (1.27.0 and 1.27.4 tested). Historical v0.1.0 targets Laravel Go v0.1.1.</td>
-<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1">module v0.2.1</a> · <a href="../../go/">Go guide</a></td>
+<td>Module v0.3.0 targets Laravel Go v0.4.0. Module v0.2.1 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27+ (1.27.0 and 1.27.5 tested). Historical v0.1.0 targets Laravel Go v0.1.1.</td>
+<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0">module v0.3.0</a> · <a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1">module v0.2.1</a> · <a href="../../go/">Go guide</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -151,6 +151,7 @@
 </table></div>
 <p>Full PHP workflow parity is not claimed. Native commands have different flags and artifact formats. Consult each native guide for exact commands, disclosure configuration and unsupported features. PHP snapshot v1 is not portable observation v1. Compare portable observations only when producer language/framework, section scope and intended application environment match; this is not cross-framework equivalence verification.</p>
 <h2 id="evidence-boundaries">Evidence boundaries</h2>
+<p>Rust database features enumerate registered migrations through <code>MigrationsInternals::by_name</code> in <code>laravel-rust-database</code>. The <a href="https://github.com/MrPunyapal/laravel-auditor/actions/workflows/rust.yml">weekly Rust workflow</a> checks the latest supported patch against the official app and verifies registered migration names. A change to that internal trait requires review. Source declarations and applied ledger entries cannot establish registration.</p>
 <p>Native capture boots trusted application code. Explicitly enable audit integration only in development/test builds, using an optional application Cargo feature or a Go build tag. Default production builds exclude Auditor when the documented registration pattern is used. Optional dependencies can remain in manifests or lockfiles without being linked.</p>
 <p>Route metadata cannot establish complete effective middleware, precedence or authorization. Source inspection is limited to selected recognizable declarations and calls, never execution of migration source. Catalogs can have restricted visibility, particularly MySQL/MariaDB; unsupported or redacted data must remain partial or unavailable. Dependencies require local resolution metadata; unknown replacement identities remain partial. Collectors exclude database rows, raw credentials and source dumps. Review disclosure policies and caller-supplied findings before sharing artifacts. A comparison of incomplete evidence is not a clean audit.</p>
 <h2 id="release-and-validation">Release and validation</h2>
