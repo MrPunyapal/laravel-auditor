@@ -27,7 +27,7 @@ final class SnapshotBuilder
     /**
      * @return array<string, mixed>
      */
-    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false, bool $withDependencies = false, bool $withRegisteredEvents = false, bool $withScheduler = false, bool $resolveScheduler = false): array
+    public function capture(bool $withSchema = false, bool $withProvenance = false, bool $withConfiguration = false, bool $withDependencies = false, bool $withRegisteredEvents = false, bool $withScheduler = false, bool $resolveScheduler = false, bool $withQueueJobs = false): array
     {
         $provenance = $withProvenance ? SnapshotProvenance::capture() : null;
         $routes = $this->context->get('routes')->collect();
@@ -124,6 +124,10 @@ final class SnapshotBuilder
 
         if ($withScheduler) {
             $sections['scheduler'] = ($this->scheduler ?? new SchedulerSnapshot)->capture($resolveScheduler ? app() : null);
+        }
+
+        if ($withQueueJobs) {
+            $sections['queue_jobs'] = QueueJobsSnapshot::capture(base_path(), app_path());
         }
 
         return [

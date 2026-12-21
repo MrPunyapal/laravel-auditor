@@ -143,6 +143,23 @@ final class ChangeReviewRenderer
             }
         }
 
+        if (isset($changes['queue_jobs'])) {
+            $jobs = $changes['queue_jobs'];
+            $lines[] = '';
+            $lines[] = self::heading('Direct queue job declarations', $markdown);
+
+            if ($jobs['status'] !== 'compared') {
+                $lines[] = 'Queue job evidence is '.$jobs['status'].'. Declaration differences are withheld.';
+            } else {
+                foreach (['added', 'removed', 'modified'] as $kind) {
+                    $lines[] = ucfirst($kind).' declarations: '.count($jobs[$kind]);
+                    foreach ($jobs[$kind] as $entry) {
+                        $lines[] = '- '.self::value($entry, $markdown);
+                    }
+                }
+            }
+        }
+
         if (isset($changes['scheduler'])) {
             $scheduler = $changes['scheduler'];
             $lines[] = '';

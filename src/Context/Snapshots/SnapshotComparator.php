@@ -155,15 +155,25 @@ final class SnapshotComparator
             $schedulerChanges['scheduler'] = SchedulerSnapshot::compare($before['sections']['scheduler'] ?? null, $after['sections']['scheduler'] ?? null);
         }
 
+        $jobChanges = [];
+        $jobsChanged = false;
+
+        if (isset($before['sections']['queue_jobs']) || isset($after['sections']['queue_jobs'])) {
+            $jobs = QueueJobsSnapshot::compare($before['sections']['queue_jobs'] ?? null, $after['sections']['queue_jobs'] ?? null);
+            $jobChanges['queue_jobs'] = $jobs;
+            $jobsChanged = $jobs['added'] !== [] || $jobs['removed'] !== [] || $jobs['modified'] !== [];
+        }
+
         return [
             'format' => 'laravel-auditor-snapshot-diff',
             'version' => SnapshotBuilder::VERSION,
             'complete' => ! in_array('incomplete', array_column($authorizationEvidence, 'status'), true)
                 && ($events['status'] ?? null) !== 'incomplete'
-                && ($schedulerChanges['scheduler']['status'] ?? null) !== 'incomplete',
+                && ($schedulerChanges['scheduler']['status'] ?? null) !== 'incomplete'
+                && ($jobChanges['queue_jobs']['status'] ?? null) !== 'incomplete',
             'provenance' => $provenance,
             'authorization_evidence' => $authorizationEvidence,
-            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged || $eventChanged || ($schedulerChanges['scheduler']['changed'] ?? false),
+            'has_changes' => $added !== [] || $removed !== [] || $modified !== [] || $authChanged || $orderChanged || $schemaChanged || $configurationChanged || $dependencyChanged || $eventChanged || ($schedulerChanges['scheduler']['changed'] ?? false) || $jobsChanged,
             'summary' => [
                 'routes_added' => count($added),
                 'routes_removed' => count($removed),
@@ -181,6 +191,7 @@ final class SnapshotComparator
                 ...$dependencyChanges,
                 ...$eventChanges,
                 ...$schedulerChanges,
+                ...$jobChanges,
                 'route_order' => [
                     'changed' => $orderChanged,
                     'before' => $orderChanged ? $this->routesInOrder($beforeShared, $oldRoutes) : [],
@@ -267,6 +278,10 @@ final class SnapshotComparator
 
         if (array_key_exists('scheduler', $sections)) {
             SchedulerSnapshot::validate(is_array($sections['scheduler']) ? $sections['scheduler'] : []);
+        }
+
+        if (array_key_exists('queue_jobs', $sections)) {
+            QueueJobsSnapshot::validate(is_array($sections['queue_jobs']) ? $sections['queue_jobs'] : []);
         }
     }
 
