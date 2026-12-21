@@ -73,3 +73,21 @@ invalid_scheduler['results']['snapshot_comparison']['changes']['scheduler']['aft
     {'expression': '0 1 * * *', 'timezone': None, 'without_overlapping': False},
 ]
 assert not validator.is_valid(invalid_scheduler)
+
+for report, state, complete in zip(reports[9:], ['compared', 'incomplete', 'omitted'], [True, False, True], strict=True):
+    comparison = report['results']['snapshot_comparison']
+    assert comparison['complete'] is complete
+    assert comparison['changes']['queue_jobs']['status'] == state
+    contradictory = copy.deepcopy(report)
+    contradictory['results']['snapshot_comparison']['complete'] = not complete
+    assert not validator.is_valid(contradictory)
+
+assert 'queue_jobs' not in reports[0]['results']['snapshot_comparison']['changes']
+queue_addition = reports[9]['results']['snapshot_comparison']['changes']['queue_jobs']['added'][0]
+for report in reports[10:12]:
+    impossible = copy.deepcopy(report)
+    impossible['results']['snapshot_comparison']['changes']['queue_jobs']['added'].append(queue_addition)
+    assert not validator.is_valid(impossible)
+invalid_job = copy.deepcopy(reports[9])
+invalid_job['results']['snapshot_comparison']['changes']['queue_jobs']['added'][0]['interfaces'] = ['fixture\\shouldqueue']
+assert not validator.is_valid(invalid_job)

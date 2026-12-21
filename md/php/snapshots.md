@@ -7,6 +7,12 @@ slug: snapshots
 
 # Context snapshots
 
+Capture source-only queue job evidence with `php artisan auditor:snapshot --queue-jobs --output=before.json`. Auditor walks regular PHP files under the configured application directory’s `Jobs` subtree, provided the directory is contained inside the project. It skips linked or redirected paths and bounds inspection to 1,024 filesystem entries, 12 nested directories, 256 KiB per file and 4 MiB of source.
+
+The inventory includes named concrete classes that directly declare Laravel’s `ShouldQueue` or `ShouldQueueAfterCommit`. It records class names and approved direct queue interfaces and `Queueable` traits. It resolves ordinary class imports, aliases and imported prefixes. Grouped class imports, bracketed or multiple namespace blocks, executable file scope, conditional declarations and malformed source make evidence partial. An unresolved parent or interface on an otherwise unclassified concrete class also makes evidence partial. A missing or inaccessible root is unavailable. An inspected empty directory is observed.
+
+Collection reads source as text without loading job classes or running job code. The output includes declaration identifiers only and excludes paths, source text and operational queue values. The inventory cannot establish dispatch, inherited behavior, uniqueness or broker activity.
+
 Capture before and after application metadata:
 
 ~~~bash

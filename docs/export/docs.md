@@ -1646,6 +1646,12 @@ The full workflow and worker brief are defined in the `laravel-audit-dsa` skill 
 
 # Context snapshots
 
+Capture source-only queue job evidence with `php artisan auditor:snapshot --queue-jobs --output=before.json`. Auditor walks regular PHP files under the configured application directory’s `Jobs` subtree, provided the directory is contained inside the project. It skips linked or redirected paths and bounds inspection to 1,024 filesystem entries, 12 nested directories, 256 KiB per file and 4 MiB of source.
+
+The inventory includes named concrete classes that directly declare Laravel’s `ShouldQueue` or `ShouldQueueAfterCommit`. It records class names and approved direct queue interfaces and `Queueable` traits. It resolves ordinary class imports, aliases and imported prefixes. Grouped class imports, bracketed or multiple namespace blocks, executable file scope, conditional declarations and malformed source make evidence partial. An unresolved parent or interface on an otherwise unclassified concrete class also makes evidence partial. A missing or inaccessible root is unavailable. An inspected empty directory is observed.
+
+Collection reads source as text without loading job classes or running job code. The output includes declaration identifiers only and excludes paths, source text and operational queue values. The inventory cannot establish dispatch, inherited behavior, uniqueness or broker activity.
+
 Capture before and after application metadata:
 
 ~~~bash
@@ -1893,11 +1899,13 @@ No indicators means **only** that this limited analysis found no recognized indi
 
 # Change review
 
+Capture both snapshots with `--queue-jobs` to compare additions, removals and changes to direct queue job declarations. Partial or unavailable evidence suppresses queue differences and makes the overall comparison incomplete. If just one snapshot has queue evidence, the queue comparison is omitted. Other observed changes remain available.
+
 Capture both snapshots with `--registered-events` to compare raw registered listener lists, including ordering and duplicates. Incomplete or omitted evidence withholds differences. The raw registry excludes separately stored wildcard listeners and does not establish delivery or listener behavior.
 
 When both snapshots include observed scheduler metadata, the review compares the ordered structural sequence, not task identities. Incomplete scheduler evidence withholds scheduler differences without suppressing other results. Passive mode does not load a lazy schedule. Use both `--scheduler --resolve-scheduler` only when you intend to allow the trusted app's registration code. See [Context snapshots](snapshots.md) for the data and privacy boundaries.
 
-The snapshot comparison's `complete` flag is false when authorization or a requested registered-event comparison is incomplete. Omitted event evidence does not make the flag false. This flag does not guarantee coverage of optional configuration, dependency or other evidence. Check each section's status separately.
+The snapshot comparison's `complete` flag is false when authorization, registered events, scheduler metadata or queue job declarations have an incomplete comparison. An omitted optional section has no effect on the flag. Check configuration and dependency coverage through their own section statuses.
 
 Use the **read-only** `auditor:review` command to combine saved evidence in one report:
 

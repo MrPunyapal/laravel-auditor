@@ -70,6 +70,8 @@ Use `php artisan auditor:snapshot --registered-events` to compare raw registered
 
 Use `php artisan auditor:snapshot --scheduler` only for explicit structural scheduler comparison. Passive capture reuses only registration Auditor previously verified in the same process; other cached schedules are unavailable. In a trusted application, add `--resolve-scheduler` to allow Laravel's ordinary registration code, which may have side effects. Auditor never runs a scheduled task or collects commands or payloads. Incomplete or unavailable evidence does not establish a difference in scheduled tasks.
 
+Use `php artisan auditor:snapshot --queue-jobs` on both sides to compare direct queue job declarations in the application's contained Jobs directory. Check the comparison status before interpreting missing differences. Declared interfaces and traits provide structural evidence only.
+
 ### 5. Run an audit
 
 Ask the agent to use the `laravel-audit` skill to perform a structured, evidence-based audit of the application.

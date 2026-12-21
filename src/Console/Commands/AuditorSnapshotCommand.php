@@ -21,6 +21,7 @@ class AuditorSnapshotCommand extends Command
         {--registered-events : Include raw registered event listener metadata}
         {--scheduler : Include structural metadata from a schedule verified by Auditor in this process}
         {--resolve-scheduler : With --scheduler, allow Laravel registration code with possible application side effects}
+        {--queue-jobs : Inspect direct queue job declarations in the application Jobs directory}
         {--with-provenance : Record non-secret capture metadata and observed Git state}';
 
     protected $description = 'Capture the current routes and authorization registry as versioned JSON.';
@@ -52,6 +53,7 @@ class AuditorSnapshotCommand extends Command
                     (bool) $this->option('registered-events'),
                     $withScheduler,
                     $resolveScheduler,
+                    (bool) $this->option('queue-jobs'),
                 ),
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
             ).PHP_EOL;

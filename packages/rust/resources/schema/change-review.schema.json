@@ -185,6 +185,19 @@
                                                 }
                                             }
                                         }
+                                    },
+                                    {
+                                        "required": ["changes"],
+                                        "properties": {
+                                            "changes": {
+                                                "required": ["queue_jobs"],
+                                                "properties": {
+                                                    "queue_jobs": {
+                                                        "properties": {"status": {"const": "incomplete"}}
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 ]
                             },
@@ -314,7 +327,8 @@
                                 },
                                 "scheduler": {
                                     "$ref": "#/$defs/schedulerComparison"
-                                }
+                                },
+                                "queue_jobs": {"$ref": "#/$defs/queueJobsComparison"}
                             }
                         },
                         "provenance": {
@@ -840,6 +854,123 @@
         }
     },
     "$defs": {
+        "queueJobsComparison": {
+            "type": "object",
+            "required": [
+                "status",
+                "added",
+                "removed",
+                "modified"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "status": {
+                    "enum": [
+                        "compared",
+                        "incomplete",
+                        "omitted"
+                    ]
+                },
+                "added": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/queueJobDeclaration"
+                    }
+                },
+                "removed": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/queueJobDeclaration"
+                    }
+                },
+                "modified": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "before",
+                            "after"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "before": {
+                                "$ref": "#/$defs/queueJobDeclaration"
+                            },
+                            "after": {
+                                "$ref": "#/$defs/queueJobDeclaration"
+                            }
+                        }
+                    }
+                }
+            },
+            "if": {
+                "properties": {
+                    "status": {
+                        "enum": [
+                            "incomplete",
+                            "omitted"
+                        ]
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "added": {
+                        "maxItems": 0
+                    },
+                    "removed": {
+                        "maxItems": 0
+                    },
+                    "modified": {
+                        "maxItems": 0
+                    }
+                }
+            }
+        },
+        "queueJobDeclaration": {
+            "type": "object",
+            "required": [
+                "class",
+                "interfaces",
+                "traits"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "class": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)*$"
+                },
+                "interfaces": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "enum": [
+                            "illuminate\\contracts\\queue\\shouldqueue",
+                            "illuminate\\contracts\\queue\\shouldqueueaftercommit",
+                            "illuminate\\contracts\\queue\\shouldbeunique",
+                            "illuminate\\contracts\\queue\\shouldbeuniqueuntilprocessing"
+                        ]
+                    },
+                    "contains": {
+                        "enum": [
+                            "illuminate\\contracts\\queue\\shouldqueue",
+                            "illuminate\\contracts\\queue\\shouldqueueaftercommit"
+                        ]
+                    }
+                },
+                "traits": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                        "enum": [
+                            "illuminate\\bus\\queueable",
+                            "illuminate\\foundation\\queue\\queueable"
+                        ]
+                    }
+                }
+            }
+        },
         "schedulerRecord": {
             "type": "object",
             "required": ["expression", "timezone", "without_overlapping"],

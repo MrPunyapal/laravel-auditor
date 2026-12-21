@@ -51,10 +51,24 @@ $allIncomplete['sections']['scheduler'] = $schedulerPartial['sections']['schedul
 $allObserved = $eventsBefore;
 $allObserved['sections']['scheduler'] = $schedulerObserved['sections']['scheduler'];
 
+$jobsBefore = $snapshot;
+$jobsBefore['sections']['queue_jobs'] = ['status' => 'observed', 'reason' => null, 'entries' => []];
+$jobsAfter = $jobsBefore;
+$jobsAfter['sections']['queue_jobs']['entries'][] = [
+    'class' => 'Fixture\\SendJob',
+    'interfaces' => ['illuminate\\contracts\\queue\\shouldqueue'],
+    'traits' => ['illuminate\\bus\\queueable'],
+];
+$jobsPartial = $jobsAfter;
+$jobsPartial['sections']['queue_jobs']['status'] = 'partial';
+$jobsPartial['sections']['queue_jobs']['reason'] = 'incomplete_source';
+
 echo json_encode([
     $builder->review($snapshot, $snapshot), $builder->review($snapshot, $incomplete),
     $builder->review($eventsBefore, $eventsAfter), $builder->review($eventsBefore, $eventsPartial),
     $builder->review($snapshot, $eventsBefore),
     $builder->review($schedulerObserved, $schedulerObserved), $builder->review($schedulerObserved, $schedulerPartial),
     $builder->review($snapshot, $schedulerObserved), $builder->review($allObserved, $allIncomplete),
+    $builder->review($jobsBefore, $jobsAfter), $builder->review($jobsBefore, $jobsPartial),
+    $builder->review($snapshot, $jobsAfter),
 ], JSON_THROW_ON_ERROR);
