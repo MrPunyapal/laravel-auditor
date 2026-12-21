@@ -56,13 +56,30 @@ it('withholds unsupported PHP source forms', function (string $source) {
     'invalid syntax' => 'class Job {',
 ]);
 
+it('applies class and trait imports at their declaration position', function () {
+    $source = <<<'PHP'
+        <?php
+        namespace Synthetic\Jobs;
+        class Before implements Queued {}
+        class BeforeTrait implements \Illuminate\Contracts\Queue\ShouldQueue { use Behavior; }
+        use Illuminate\Contracts\Queue\ShouldQueue as Queued;
+        use Illuminate\Bus\Queueable as Behavior;
+        class After implements Queued { use Behavior; }
+        PHP;
+
+    $result = QueueJobDeclarations::inspect($source);
+    expect($result['partial'])->toBeTrue()
+        ->and(array_column($result['entries'], 'class'))->toBe(['Synthetic\Jobs\BeforeTrait', 'Synthetic\Jobs\After'])
+        ->and(array_column($result['entries'], 'traits'))->toBe([[], ['illuminate\bus\queueable']]);
+});
+
 it('captures the synthetic application Jobs tree through Artisan and never executes it', function () {
     $base = realpath(sys_get_temp_dir()).DIRECTORY_SEPARATOR.'auditor-jobs-'.uniqid();
     $appPath = $base.'/app';
     $root = $appPath.'/Jobs';
     $originalAppPath = app_path();
     $originalBase = base_path();
-    mkdir($root, 0777, true);
+    mkdir($appPath, 0777, true);
 
     try {
         app()->setBasePath($base);
@@ -77,6 +94,12 @@ it('captures the synthetic application Jobs tree through Artisan and never execu
         $empty = $capture(true);
         expect($empty['sections']['queue_jobs']['status'])->toBe('observed')
             ->and($empty['sections']['queue_jobs']['entries'])->toBe([]);
+
+        file_put_contents($root, 'ordinary file');
+        expect($capture(true)['sections']['queue_jobs']['status'])->toBe('unavailable');
+        unlink($root);
+        mkdir($root);
+        expect($capture(true)['sections']['queue_jobs'])->toBe($empty['sections']['queue_jobs']);
 
         file_put_contents($root.'/B.php', '<?php namespace Fixture; class Second implements \Illuminate\Contracts\Queue\ShouldQueue {}');
         file_put_contents($root.'/A.php', '<?php namespace Fixture; class First implements \Illuminate\Contracts\Queue\ShouldQueue {}');
@@ -122,15 +145,35 @@ it('captures the synthetic application Jobs tree through Artisan and never execu
         if (@symlink($base.'/external.php', $root.'/Link.php')) {
             expect(array_column($capture(true)['sections']['queue_jobs']['entries'], 'class'))->toBe(['Fixture\First']);
         }
-    } finally {
-        app()->setBasePath($originalBase);
-        app()->useAppPath($originalAppPath);
-        foreach (['A.php', 'B.php', 'Link.php', 'executed'] as $file) {
+
+        if (DIRECTORY_SEPARATOR === '/') {
+            file_put_contents($root.'/Native\\Name.php', '<?php namespace Fixture; class NativeName implements \Illuminate\Contracts\Queue\ShouldQueue {}');
+            expect(array_column($capture(true)['sections']['queue_jobs']['entries'], 'class'))->toBe(['Fixture\First', 'Fixture\NativeName']);
+        }
+
+        foreach (['A.php', 'B.php', 'Link.php', 'Native\\Name.php'] as $file) {
             if (is_file($root.'/'.$file)) {
                 unlink($root.'/'.$file);
             }
         }
         rmdir($root);
+        $last = $comparator->compare($observed, $capture(true))['changes']['queue_jobs'];
+        expect($last['status'])->toBe('compared')
+            ->and(array_column($last['removed'], 'class'))->toBe(['Fixture\First', 'Fixture\Second']);
+    } finally {
+        app()->setBasePath($originalBase);
+        app()->useAppPath($originalAppPath);
+        foreach (['A.php', 'B.php', 'Link.php', 'Native\\Name.php', 'executed'] as $file) {
+            if (is_file($root.'/'.$file)) {
+                unlink($root.'/'.$file);
+            }
+        }
+
+        if (is_dir($root)) {
+            rmdir($root);
+        } elseif (is_file($root)) {
+            unlink($root);
+        }
         rmdir($appPath);
 
         if (is_file($base.'/external.php')) {

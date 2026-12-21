@@ -18,30 +18,37 @@ final class QueueJobsSnapshot
     /** @return array<string, mixed> */
     public static function capture(string $basePath, string $appPath): array
     {
-        $base = str_replace('\\', '/', rtrim($basePath, '/\\'));
-        $app = str_replace('\\', '/', rtrim($appPath, '/\\'));
+        $separators = DIRECTORY_SEPARATOR === '\\' ? '/\\' : '/';
+        $base = rtrim($basePath, $separators);
+        $app = rtrim($appPath, $separators);
+        $baseKey = self::pathKey($base);
+        $appKey = self::pathKey($app);
 
-        if (! str_starts_with($app, $base.'/') || ! self::containedDirectory($base)) {
+        if (! str_starts_with($appKey, $baseKey.'/') || ! self::containedDirectory($base)) {
             return ['status' => 'unavailable', 'reason' => 'unsafe_root', 'entries' => []];
         }
         $directory = $base;
-        foreach (explode('/', substr($app, strlen($base) + 1)) as $component) {
+        foreach (explode('/', substr($appKey, strlen($baseKey) + 1)) as $component) {
             if (in_array($component, ['', '.', '..'], true)) {
                 return ['status' => 'unavailable', 'reason' => 'unsafe_root', 'entries' => []];
             }
-            $directory .= '/'.$component;
+            $directory .= DIRECTORY_SEPARATOR.$component;
 
             if (! self::containedDirectory($directory)) {
                 return ['status' => 'unavailable', 'reason' => 'unsafe_root', 'entries' => []];
             }
         }
-        $root = $app.'/Jobs';
+        $root = $app.DIRECTORY_SEPARATOR.'Jobs';
 
         if (is_link($root) || (file_exists($root) && ! self::containedDirectory($root))) {
             return ['status' => 'unavailable', 'reason' => 'unsafe_root', 'entries' => []];
         }
 
         if (! is_dir($root)) {
+            if (self::jobsDirectoryAbsent($app)) {
+                return ['status' => 'observed', 'reason' => null, 'entries' => []];
+            }
+
             return ['status' => 'unavailable', 'reason' => 'root_unavailable', 'entries' => []];
         }
 
@@ -71,7 +78,7 @@ final class QueueJobsSnapshot
                     if (! $item instanceof SplFileInfo) {
                         return ['status' => 'unavailable', 'reason' => 'root_unavailable', 'entries' => []];
                     }
-                    $path = str_replace('\\', '/', $item->getPathname());
+                    $path = $item->getPathname();
 
                     if ($item->isLink() || ! self::samePath($path)) {
                         $partial = true;
@@ -94,7 +101,7 @@ final class QueueJobsSnapshot
             return ['status' => 'unavailable', 'reason' => 'root_unavailable', 'entries' => []];
         }
 
-        sort($files, SORT_STRING);
+        usort($files, static fn (string $left, string $right): int => strcmp(self::pathKey($left), self::pathKey($right)));
         foreach ($files as $path) {
             if (! self::samePath($path) || is_link($path) || ! is_file($path)) {
                 $partial = true;
@@ -156,12 +163,37 @@ final class QueueJobsSnapshot
         return is_dir($path) && ! is_link($path) && self::samePath($path);
     }
 
+    private static function jobsDirectoryAbsent(string $app): bool
+    {
+        // A failed stat alone cannot distinguish a missing entry from inaccessible metadata.
+        try {
+            $parent = new FilesystemIterator($app, FilesystemIterator::SKIP_DOTS);
+            $seen = 0;
+            for ($parent->rewind(); $parent->valid(); $parent->next()) {
+                $name = $parent->getFilename();
+
+                if (++$seen > 1_024 || $name === 'Jobs' || (DIRECTORY_SEPARATOR === '\\' && strcasecmp($name, 'Jobs') === 0)) {
+                    return false;
+                }
+            }
+
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    private static function pathKey(string $path): string
+    {
+        return DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $path) : $path;
+    }
+
     private static function samePath(string $path): bool
     {
         clearstatcache(true, $path);
         $resolved = realpath($path);
 
-        return $resolved !== false && str_replace('\\', '/', $resolved) === $path;
+        return $resolved !== false && self::pathKey($resolved) === self::pathKey($path);
     }
 
     private static function validEntry(mixed $entry): bool

@@ -57,6 +57,7 @@ final class QueueJobDeclarations
                 $namespace = $tokens[++$i]->text;
                 $i++;
             } elseif ($token->is(T_USE)) {
+                // PHP applies an import to names that follow it in this namespace block.
                 if (($tokens[$i + 1] ?? null)?->is([T_FUNCTION, T_CONST])) {
                     if (! self::skip($tokens, $i, [';'], ['{' => '}'])) {
                         return $unsupported;
