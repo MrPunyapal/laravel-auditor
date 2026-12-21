@@ -342,7 +342,9 @@ php artisan auditor:review before.json after.json --output=review.json
 php artisan auditor:review before.json after.json --format=markdown
 ```
 
-See [Change review](https://mrpunyapal.github.io/laravel-auditor/change-review/) for evidence requirements and limitations. This command does not execute migrations or run an AI audit.
+For Laravel 12 and 13, PHP v0.9.0 adds opt-in snapshots for selected configuration, Composer dependencies, registered event listeners, scheduler metadata, and direct queue job declarations. Change reviews withhold authorization differences when either snapshot lacks complete evidence. See [Context snapshots](https://mrpunyapal.github.io/laravel-auditor/php/snapshots/) for the capture flags and what each snapshot includes.
+
+See [Change review](https://mrpunyapal.github.io/laravel-auditor/php/change-review/) for evidence requirements and limitations. This command does not execute migrations or run an AI audit.
 
 Use `auditor:snapshot --with-provenance` to record Git and runtime metadata. With clean saved snapshots, `auditor:review --base=origin/main` checks the recorded revisions against the local merge base and HEAD. The [GitHub Actions example](resources/auditor/examples/change-review.yml) uses trusted capture artifacts and can gate regressions against a status-aware baseline.
 

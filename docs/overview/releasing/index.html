@@ -63,9 +63,9 @@
 <tbody>
 <tr>
 <td>Composer</td>
-<td>v0.8.0</td>
-<td>v0.8.0</td>
-<td>Published on <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor">Packagist</a> as v0.8.0; existing package name and public contracts remain unchanged</td>
+<td>v0.9.0</td>
+<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.9.0">v0.9.0</a></td>
+<td>Published on <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.9.0">Packagist</a>; fresh registry install verified on Laravel 13</td>
 </tr>
 <tr>
 <td>Cargo</td>
@@ -107,7 +107,7 @@
 </tbody>
 </table></div>
 <p>Versions are independent from portable observation v1. The repository's historical root tags remain PHP versions. A Go subdirectory module must use its directory-prefixed version tag; v2+ also requires a corresponding module path suffix. See the <a href="https://go.dev/ref/mod#vcs-version">Go module reference</a> and <a href="https://doc.rust-lang.org/cargo/reference/publishing.html">Cargo publishing guide</a>.</p>
-<p>Rust 0.2.0 raises the framework minimum from Laravel Rust 0.1.5 to the 0.2.x line; Cargo treats these pre-1.0 framework lines as distinct crate types. Go v0.2.0 raises its minimum from Laravel Go v0.1.1 to v0.2.0. PHP remains v0.8.0.</p>
+<p>Rust 0.2.0 raises the framework minimum from Laravel Rust 0.1.5 to the 0.2.x line; Cargo treats these pre-1.0 framework lines as distinct crate types. Go v0.2.0 raises its minimum from Laravel Go v0.1.1 to v0.2.0. Neither of those native releases changed the PHP package version.</p>
 <h2 id="framework-release-alerts">Framework release alerts</h2>
 <p><a href="https://github.com/MrPunyapal/laravel-auditor/actions/workflows/native-framework-alerts.yml">Native framework release alerts</a> compares the crates.io index and public Go proxy with the checked-in native manifests daily. A default-branch manual run also creates issues. Pull requests only preview the results. Registry failures fail the job independently of the framework build.</p>
 <p>Each newer stable minor or major line gets one maintenance issue per language. Keep its generated title when closing or deferring it so subsequent patch releases do not reopen the discussion. Review the upstream migration guide, update the official skeleton pin, check actual dependency resolution and rerun the package preflight before requesting approval. A notification never changes dependencies, creates tags or publishes a package.</p>
