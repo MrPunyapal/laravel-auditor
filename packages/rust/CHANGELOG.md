@@ -1,5 +1,10 @@
 # Laravel Auditor for Rust — Changelog
 
+## 0.4.0
+
+- Target Laravel Rust 0.5.x on Rust 1.99+, upgrading the framework and database component together. Continue using Auditor 0.3.0 with Laravel Rust 0.4.x.
+- Update the official application fixture and compatible-patch qualification for Laravel Rust 0.5.0. Portable observation v1 and the PHP/Go editions remain unchanged.
+
 ## [0.3.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.3.0) — 2026-12-18
 
 - Target Laravel Rust 0.4.x on Rust 1.99+. Use Auditor 0.2.1 with Laravel Rust 0.2.x.
