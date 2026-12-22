@@ -1,5 +1,12 @@
 # Laravel Auditor for Go — Changelog
 
+## [v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.0) — 2026-12-22
+
+- Target Laravel Go v0.5.0 and Go 1.27+; retain Auditor v0.3.0 for Laravel Go v0.4.0.
+- Verify the packaged module with and without the auditor build tag in the official v0.5.0 application.
+- Include optional Git provenance in change reviews without embedding raw source or authenticating evidence.
+- The portable observation v1 contract is unchanged.
+
 ## [v0.3.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.3.0) — 2026-12-18
 
 - Require Laravel Go v0.4.0 and Go 1.27+. Keep Auditor v0.2.1 for Laravel Go v0.2.0.

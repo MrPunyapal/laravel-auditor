@@ -7,14 +7,14 @@ import sys
 import tempfile
 
 MODULE = "github.com/MrPunyapal/laravel-auditor/packages/go"
-SKELETON = "6f005f8fb63e8beddbe2ee063b87bc764afaa156"  # laravel/go v0.4.0
+SKELETON = "c849ba1bbb40510e741e1e896210f492895a72f8"  # laravel/go v0.5.0
 
 
 def verify(app, version):
     def run(*args):
         return subprocess.check_output(args, cwd=app, text=True).strip()
 
-    run("git", "clone", "--quiet", "--depth=1", "--branch=v0.4.0", "https://github.com/laravel/go.git", ".")
+    run("git", "clone", "--quiet", "--depth=1", "--branch=v0.5.0", "https://github.com/laravel/go.git", ".")
     assert run("git", "rev-parse", "HEAD") == SKELETON
     main = app / "main.go"
     original = main.read_text()
@@ -50,25 +50,25 @@ func auditorPackages() []laravel.Package {{
     run("go", "mod", "edit", f"-require={MODULE}@{version}")
     run("go", "mod", "tidy")
     assert run("go", "list", "-m", MODULE) == f"{MODULE} {version}"
-    assert run("go", "list", "-m", "go.laravel.com") == "go.laravel.com v0.4.0"
+    assert run("go", "list", "-m", "go.laravel.com") == "go.laravel.com v0.5.0"
     routes = []
     for enabled in (False, True):
         binary = str(app / ("enabled" if enabled else "default"))
         run("go", "build", *(["-tags", "auditor"] if enabled else []), "-o", binary, ".")
         modules = run("go", "version", "-m", binary)
         assert (MODULE in modules) == enabled
-        assert modules.count("dep\tgo.laravel.com\tv0.4.0\t") == 1
+        assert modules.count("dep\tgo.laravel.com\tv0.5.0\t") == 1
         assert ("auditor:snapshot" in run(binary, "list")) == enabled
         routes.append(json.loads(run(binary, "route:list", "--json")))
     assert routes[0] == routes[1]
     snapshot = json.loads(run(binary, "auditor:snapshot"))
-    assert snapshot["producer"]["framework_version"] == "v0.4.0"
+    assert snapshot["producer"]["framework_version"] == "v0.5.0"
     sections = snapshot["sections"]
     records = {item["uri"]: item for item in sections["routes"]["records"]}
     assert records["/{fallback...}"]["methods"] == ["GET", "HEAD"]
     assert records["/api/version"]["method_semantics"] == "unknown"
     assert len([m for m in sections["migrations"]["records"] if m["kind"] == "source_declaration"]) == 4
-    print("Official v0.4.0 app verified with and without Auditor", version)
+    print("Official v0.5.0 app verified with and without Auditor", version)
 
 
 if __name__ == "__main__":
