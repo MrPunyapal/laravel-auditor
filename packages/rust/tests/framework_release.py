@@ -19,15 +19,15 @@ for item in versions:
     if not match:
         continue
     minor = int(match.group(1))
-    if minor == 4:
+    if minor == 5:
         compatible.append((int(match.group(2)), version))
-    elif minor > 4:
+    elif minor > 5:
         newer.append((minor, int(match.group(2)), version))
 if not compatible:
-    raise SystemExit("No stable Laravel Rust 0.4.x release found on crates.io")
+    raise SystemExit("No stable Laravel Rust 0.5.x release found on crates.io")
 latest = max(compatible)[1]
 with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
     output.write(f"latest_compatible={latest}\n")
 print(f"Latest compatible Laravel Rust release: {latest}")
 if newer:
-    print(f"::notice::Newer Laravel Rust minor release detected ({max(newer)[2]}). Compatibility range remains <0.5.0 pending review.")
+    print(f"::notice::Newer Laravel Rust minor release detected ({max(newer)[2]}). Compatibility range remains <0.6.0 pending review.")

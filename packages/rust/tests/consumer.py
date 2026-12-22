@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / ".github" / "scripts"))
 from check_registry_archive_readme import check_archive
 
 FRAMEWORK_FIXTURES = {
-    "0.4.0": ("7ea488936809e5f708c9a137fec987337a674cbc", "0.4", "    Application::configure()\n        .with_migrations"),
+    "0.5.0": ("2b825621c61a6118256dcc3186a084f18ef2da4b", "0.5", "    Application::configure()\n        .with_migrations"),
 }
 CARGO = ["cargo", f"+{os.environ.get('AUDITOR_RUST_TOOLCHAIN', '1.99.0')}"]
 
@@ -326,8 +326,8 @@ fn inspect() { subject.authorize(Policy::view, data); }
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.4.0"))
-    parser.add_argument("--expected-framework-version", default="0.4.0")
+    parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.5.0"))
+    parser.add_argument("--expected-framework-version", default="0.5.0")
     args = parser.parse_args()
     archive = args.archive.resolve()
     skeleton, framework_dependency, app_configuration = FRAMEWORK_FIXTURES[args.framework_version]
@@ -340,7 +340,7 @@ def main():
         run(["git", "checkout", "--detach", skeleton], app)
         insert(
             app / "Cargo.toml",
-            'laravel-rust = { version = "0.4",',
+            'laravel-rust = { version = "0.5",',
             'laravel-auditor = { path = ' + json.dumps(str(crate)) + ', optional = true }\n'
             'laravel-rust = { version = "' + framework_dependency + '",',
         )
@@ -411,7 +411,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
             (args.expected_framework_version, "registry+https://github.com/rust-lang/crates.io-index")
         ], framework_packages
         database_packages = [p for p in metadata["packages"] if p["name"] == "laravel-rust-database"]
-        assert len(database_packages) == 1 and database_packages[0]["version"].startswith("0.4."), database_packages
+        assert len(database_packages) == 1 and database_packages[0]["version"].startswith(framework_dependency + "."), database_packages
         help_text = command(True, "list").stdout
         assert all(f"auditor:{name}" in help_text for name in
                    ("context", "compare", "review", "ci", "report", "baseline", "migration-risk", "install"))
