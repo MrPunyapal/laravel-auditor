@@ -7,7 +7,7 @@ slug: installation
 
 ## Install with Cargo
 
-`laravel-auditor` 0.4.0 supports Laravel Rust `>=0.5.0, <0.6.0` and Rust 1.99 or later. For Laravel Rust 0.4.x, keep [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
+[`laravel-auditor` 0.4.0](https://crates.io/crates/laravel-auditor/0.4.0) supports Laravel Rust `>=0.5.0, <0.6.0` and Rust 1.99 or later. For Laravel Rust 0.4.x, keep [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
 
 Add the crate as an optional dependency and enable the SQLite collector when needed. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only:
 
