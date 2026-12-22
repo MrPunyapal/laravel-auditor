@@ -33,7 +33,7 @@ jobs:
         run: |
           go mod tidy -diff
           go mod verify
-          test "$(go list -m go.laravel.com)" = "go.laravel.com v0.4.0"
+          test "$(go list -m go.laravel.com)" = "go.laravel.com v0.5.0"
       - name: Native package integration
         run: go test -v ./...
       - name: Portable contract tests
@@ -106,7 +106,7 @@ jobs:
           from pathlib import Path
           data = json.loads(Path("download.json").read_text())
           checker = Path(os.environ["GITHUB_WORKSPACE"]) / ".github/scripts/check_registry_archive_readme.py"
-          subprocess.run(["python3", str(checker), "go", "0.3.0", data["Zip"]], check=True)
+          subprocess.run(["python3", str(checker), "go", "0.4.0", data["Zip"]], check=True)
           prefix = data["Path"] + "@" + data["Version"] + "/"
           with zipfile.ZipFile(data["Zip"]) as archive:
               names = set(archive.namelist())
