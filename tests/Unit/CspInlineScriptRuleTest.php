@@ -21,28 +21,37 @@ it('always applies as a security rule', function () {
         ->and($rule->applies('13.0.0', []))->toBeTrue();
 });
 
-it('targets inline scripts allowed by the policy or missing its nonce', function (string $case) {
+it('targets policies that effectively permit unprotected inline scripts', function (string $case) {
     expect(cspInlineScriptRule()->description)->toContain($case);
 })->with([
-    'unsafe-inline for scripts' => '`unsafe-inline` for scripts',
-    'script-src' => '`script-src`',
+    'every enforced policy' => 'Every enforced Content Security Policy',
+    'unsafe-inline for scripts' => '`unsafe-inline` is effective for scripts',
     'default-src fallback' => '`default-src` fallback',
-    'script without the nonce' => 'inline `<script>` elements are rendered without the matching nonce',
+    'nothing suppressing it' => 'no nonce, hash, or `strict-dynamic` source',
 ]);
 
-it('requires the effective enforced policy as evidence', function () {
+it('does not define a missing nonce as a finding', function () {
+    $rule = cspInlineScriptRule();
+
+    expect($rule->description)->not->toContain('without the matching nonce')
+        ->and(implode(' ', $rule->evidence))->toContain('as remediation context rather than as separate findings');
+});
+
+it('requires all applicable enforced policies as evidence', function () {
     expect(implode(' ', cspInlineScriptRule()->evidence))
         ->toContain('enforced or report-only')
         ->toContain('after fallback')
-        ->toContain('changes for every response');
+        ->toContain('all applicable enforced policies permit that inline behavior, not merely one permissive header');
 });
 
 it('excludes contexts where inline scripts are not exposed', function (string $case) {
     expect(implode(' ', cspInlineScriptRule()->falsePositiveConsiderations))->toContain($case);
 })->with([
+    'missing nonce under a strict policy' => 'without a nonce under a strict enforced policy is blocked',
+    'missing nonce alone' => 'a missing nonce alone is never a finding, with or without a CSP',
+    'suppressed by a nonce, hash, or strict-dynamic' => 'A nonce, a hash, or `strict-dynamic` in the same source list suppresses `unsafe-inline`',
+    'another enforced policy blocks it' => 'One permissive header is not a finding when another enforced policy blocks it',
     'styles only' => 'only appears in `style-src`',
-    'neutralized by a nonce or hash' => 'ignore `unsafe-inline` when the same directive contains a nonce or hash',
-    'no CSP in use' => 'not a finding when no CSP is in use',
     'external scripts' => 'Scripts with a `src` attribute are not inline',
     'data blocks' => '`application/ld+json` are not executed',
     'report-only policy' => 'report-only policy does not enforce anything',
@@ -55,3 +64,19 @@ it('does not present a nonce as universal protection', function () {
         ->toContain('does not cover event handler attributes or `javascript:` URLs')
         ->and($rule->recommendation)->toContain('a nonce cannot authorize them');
 });
+
+it('teaches the same boundary in both skill copies', function (string $path, string $case) {
+    $skill = (string) file_get_contents(dirname(__DIR__, 2).'/resources/'.$path);
+
+    preg_match('/^- .*\(AUD-SEC-017\).*$/m', $skill, $guidance);
+
+    expect($guidance[0] ?? '')->toContain($case);
+})->with([
+    'auditor' => 'auditor/skills/laravel-audit-security/SKILL.md',
+    'boost' => 'boost/skills/laravel-audit-security/SKILL.md',
+])->with([
+    'all enforced policies' => 'only when all applicable enforced policies permit',
+    'nonce, hash, or strict-dynamic' => 'suppressed by a nonce, a hash, or `strict-dynamic`',
+    'missing nonce under a strict policy' => 'is blocked, which is a functionality issue',
+    'missing nonce as context' => 'only as remediation context',
+]);
