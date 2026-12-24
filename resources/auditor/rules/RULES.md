@@ -24,8 +24,11 @@ The V1 rules intentionally favor a smaller, trustworthy set over volume. See the
 | AUD-SEC-014 | Server-side request forgery via untrusted URL | high | medium |
 | AUD-SEC-015 | Command execution using untrusted input | high | medium |
 | AUD-SEC-016 | Unverified externally triggered webhook | high | medium |
+| AUD-SEC-017 | CSP permits unprotected inline scripts | medium | medium |
 | AUD-DEP-001 | Known vulnerable dependency | high | high |
 | AUD-DEP-007 | Known vulnerable npm dependency | high | high |
+
+`AUD-SEC-017` requires that every applicable enforced policy permits unprotected inline scripts. `unsafe-inline` limited to styles, or suppressed by a nonce, a hash, or `strict-dynamic` in the same source list, is not a finding. A script without a nonce under a strict policy is blocked, which is a functionality issue; a missing nonce is only remediation context for a demonstrated permissive policy. Nonces authorize `<script>` elements only, never event handler attributes or `javascript:` URLs.
 
 ## Performance
 
