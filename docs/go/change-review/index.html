@@ -62,7 +62,7 @@
 <tbody>
 <tr>
 <td><code>auditor:migration-risk [driver]</code></td>
-<td>Inspect configured Go migration source for direct schema and blueprint operations and explicit non-transactional migrations. Optional driver values are <code>sqlite</code>, <code>pgsql</code>, <code>mysql</code> and <code>mariadb</code>. Indicators need verification against the actual driver and deployment conditions.</td>
+<td>Inspect selected migration source for direct <code>schema</code> calls, <code>db.From(ctx).Schema()</code> chains, inline blueprint operations and explicit non-transactional migrations. Calls through stored builders and indirect helpers remain outside this scan. Optional driver values are <code>sqlite</code>, <code>pgsql</code>, <code>mysql</code> and <code>mariadb</code>. Indicators need verification against the actual driver and deployment conditions.</td>
 </tr>
 <tr>
 <td><code>auditor:report FINDINGS</code></td>
