@@ -398,4 +398,33 @@ return [
         ],
         'applicability' => [],
     ],
+    [
+        'id' => 'AUD-SEC-018',
+        'name' => 'New password not checked against known breaches',
+        'domain' => 'security',
+        'severity' => 'low',
+        'confidence' => 'medium',
+        'description' => 'A flow that lets a person choose a new password (registration, password change, password reset, invitation acceptance, or administrator-entered password) stores it without `Password::uncompromised()` or an equivalent breached-password check in its effective validation.',
+        'why_it_matters' => 'Passwords exposed in public breaches are the first ones tried in credential stuffing, even when they satisfy length and complexity rules.',
+        'recommendation' => 'Add `uncompromised()` to the application\'s existing `Illuminate\Validation\Rules\Password` policy without reducing its configured length or other requirements, preferably once in the `Password::defaults()` callback, and use `Password::defaults()` in every flow that sets a password. An equivalent local blocklist is also valid. The default verifier calls an external service, so fake it in tests.',
+        'evidence' => [
+            'The route, action, Livewire component, or form that accepts the new password, and the line where it is persisted.',
+            'The complete validation applied to that field, following Form Requests, shared traits, Fortify actions, and custom rules.',
+            'When `Password::defaults()`, `Password::default()`, `Password::required()`, or `Password::sometimes()` is used: the configured defaults callback in the service providers, or its absence. Without a callback, the framework default is only `min(8)`.',
+        ],
+        'false_positive_considerations' => [
+            'Login, `current_password` checks, password confirmation prompts, and reset-link requests verify or request access; they do not set a new password.',
+            '`Password::defaults()` is sufficient when its configured callback includes `uncompromised()`, including when the callback enables it only in production.',
+            'A custom rule, service, or local blocklist that checks new passwords against known breached passwords is equivalent. A non-zero `uncompromised()` threshold is a policy choice, not a missing check.',
+            'Randomly generated passwords, rehashing of an existing password, factories, seeders, and tests do not accept a password chosen by a person.',
+            'Passwords may be managed by an external identity provider, or the application may be unable to reach the breach service by design; look for a documented alternative.',
+            'The presence of `uncompromised()` does not guarantee that the external service responded: Laravel\'s default `NotPwnedVerifier` treats a failed request as no match and accepts the password. Availability is a policy concern outside this rule; report only missing effective validation.',
+            '`Illuminate\Support\Facades\Password` is the reset broker, not the validation rule. Its presence neither proves nor replaces the check; inspect the validation around the reset.',
+        ],
+        'references' => [
+            'https://laravel.com/docs/validation#validating-passwords',
+            'https://pages.nist.gov/800-63-4/sp800-63b.html',
+        ],
+        'applicability' => [],
+    ],
 ];

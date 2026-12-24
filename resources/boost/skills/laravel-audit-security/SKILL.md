@@ -32,6 +32,7 @@ php artisan auditor:rules --domain=security --applicable
 - Unsafe URL/redirect handling: open redirects from user-controlled targets.
 - SSRF (AUD-SEC-014): trace untrusted URLs into Http/Guzzle/cURL, including DNS resolution and redirects; verify the effective destination restrictions before reporting.
 - Insecure authentication/authorization patterns: storing secrets in plaintext, weak session config, missing rate limits on auth.
+- Compromised passwords (AUD-SEC-018): for each flow that sets a password chosen by a person (registration, change, reset, invitation, admin form), trace the effective validation to `uncompromised()` or an equivalent check, resolving `Password::defaults()` in the service providers. Skip login, `current_password`, and generated passwords. Recommend adding the check to the existing policy without reducing its length or other requirements; an equivalent local blocklist is valid, and the availability of the external service is a policy concern, not a finding.
 - Secrets accidentally committed or exposed where detectable (`.env` committed, keys in source).
 - Weak or missing CSRF protection: `VerifyCsrfToken::except` whitelists, removed/reordered CSRF middleware, forms or post endpoints missing the token.
 - Webhook authenticity (AUD-SEC-016): a CSRF-exempt webhook is not inherently unsafe; follow provider signature, secret, or equivalent authentication checks through middleware before concluding that events can be forged.

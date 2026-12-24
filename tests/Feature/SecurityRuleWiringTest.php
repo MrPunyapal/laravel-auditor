@@ -13,4 +13,4 @@ it('exposes the rule to agents through the command, the skills, and the referenc
         ->and((string) file_get_contents($root.'/auditor/skills/laravel-audit-security/SKILL.md'))->toContain($id)
         ->and((string) file_get_contents($root.'/boost/skills/laravel-audit-security/SKILL.md'))->toContain($id)
         ->and((string) file_get_contents($root.'/auditor/rules/RULES.md'))->toContain("| {$id} |");
-})->with(['AUD-SEC-017']);
+})->with(['AUD-SEC-017', 'AUD-SEC-018']);
