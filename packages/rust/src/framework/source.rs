@@ -296,9 +296,8 @@ impl<'ast> Visit<'ast> for Authorization<'_> {
                 .is_some_and(|segment| segment.ident == "policy")
         }) {
             self.record("policy_declaration");
-            for method in &item.items {
-                if matches!(method, ImplItem::Fn(method) if matches!(method.vis, syn::Visibility::Public(_)))
-                {
+            for member in &item.items {
+                if matches!(member, ImplItem::Fn(method) if method.sig.ident != "before") {
                     self.record("ability_declaration");
                 }
             }
@@ -323,5 +322,83 @@ impl<'ast> Visit<'ast> for Authorization<'_> {
             self.record("call_site");
         }
         syn::visit::visit_expr_call(self, call);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn inspect(source: &str) -> Evidence {
+        let mut evidence = Evidence::default();
+        Authorization {
+            path: "src/policy.rs",
+            sequence: 0,
+            evidence: &mut evidence,
+        }
+        .visit_file(&syn::parse_file(source).unwrap());
+        evidence
+    }
+
+    #[test]
+    fn policy_abilities_include_all_visibilities() {
+        let policy = json!({"kind": "policy_declaration", "reference": "src/policy.rs#1"});
+        let ability = json!({"kind": "ability_declaration", "reference": "src/policy.rs#2"});
+        for method in [
+            "fn delete(_: &User) -> bool { true }",
+            "pub(crate) fn update(_: &User) -> bool { true }",
+            "pub fn view(_: &User) -> bool { true }",
+        ] {
+            let evidence = inspect(&format!("#[policy] impl Posts {{ {method} }}"));
+            assert!(!evidence.incomplete);
+            assert_eq!(
+                evidence.records,
+                [policy.clone(), ability.clone()],
+                "{method}"
+            );
+        }
+    }
+
+    #[test]
+    fn before_hooks_and_unannotated_helpers_are_not_abilities() {
+        let hook =
+            inspect("#[policy] impl Posts { pub fn before(_: &User) -> Option<bool> { None } }");
+        assert!(!hook.incomplete);
+        assert_eq!(
+            hook.records,
+            [json!({"kind": "policy_declaration", "reference": "src/policy.rs#1"})]
+        );
+        let helper = inspect("impl Posts { pub fn owns(_: &User) -> bool { true } }");
+        assert!(!helper.incomplete);
+        assert!(helper.records.is_empty());
+    }
+
+    #[test]
+    fn policy_evidence_keeps_call_sites_and_redacts_source_when_partial() {
+        let evidence = inspect(
+            r#"
+            use laravel::auth::policy as renamed;
+            #[renamed] impl Hidden { pub fn hidden(_: &User) -> bool { true } }
+            #[laravel::auth::policy]
+            impl Posts {
+                pub fn before(_: &User, _: &str) -> Option<bool> { None }
+                pub(crate) fn edit(_: &User) -> bool { true }
+                fn delete(_: &User) -> bool { true }
+                pub fn view(_: &User) -> bool { true }
+            }
+            fn check() { user.authorize(Posts::edit, "canary-secret"); }
+        "#,
+        );
+        assert!(evidence.incomplete);
+        assert_eq!(
+            evidence.records,
+            [
+                json!({"kind": "policy_declaration", "reference": "src/policy.rs#1"}),
+                json!({"kind": "ability_declaration", "reference": "src/policy.rs#2"}),
+                json!({"kind": "ability_declaration", "reference": "src/policy.rs#3"}),
+                json!({"kind": "ability_declaration", "reference": "src/policy.rs#4"}),
+                json!({"kind": "call_site", "reference": "src/policy.rs#5"}),
+            ]
+        );
     }
 }
