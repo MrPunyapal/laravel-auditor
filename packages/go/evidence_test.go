@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -22,6 +23,8 @@ func contextAwareAuthorizationAPIUsage(ctx context.Context, user *int, ability a
 	_, _ = auth.Can[int](ctx, ability)
 	_, _ = auth.Allows[int](ctx, user, guest)
 	_ = auth.AuthorizeFor[int](ctx, user, guest)
+	_, _ = ability.Allowed(ctx)
+	_, _ = guest.Allowed(ctx)
 }
 
 func writeFixture(t *testing.T, root, name, text string) string {
@@ -177,6 +180,53 @@ func change() error {
 	auth, migrations = source.collect(t.Context())
 	if auth.Status != "failed" || migrations.Status != "failed" || len(auth.Records)+len(migrations.Records) != 0 {
 		t.Fatal("escaped source file was accepted")
+	}
+}
+
+func TestSelectedAbilityAllowed(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, "policy.go", `package policy
+import (
+	"context"
+	gate "go.laravel.com/auth"
+)
+type Other struct { Allowed func(context.Context) (bool, error) }
+//line /synthetic-private-source/file.go:999
+func check(ctx context.Context, ability gate.Ability[int], guest gate.GuestAbility[int], other Other) {
+	ability.Allowed(ctx)
+	guest.Allowed(ctx)
+	var local gate.GuestAbility[int] = guest
+	local.Allowed(ctx)
+	_ = ability.Allowed
+	other.Allowed(ctx)
+	{
+		ability := other
+		ability.Allowed(ctx)
+	}
+	inferred := guest
+	inferred.Allowed(ctx)
+	var copied = ability
+	copied.Allowed(ctx)
+}
+type Helper struct { Check gate.Ability[int] }
+func (Helper) Allowed(context.Context) bool { return true }
+func (h Helper) Before(ctx context.Context) {
+	h.Allowed(ctx)
+	h.Check.Allowed(ctx)
+}
+`)
+	source := SourceScope{Root: root, Scope: "fixture", Files: []string{"policy.go"}}
+	auth, migrations := source.collect(t.Context())
+	want := []record{
+		{"kind": "call_site", "reference": "policy.go:9:2"},
+		{"kind": "call_site", "reference": "policy.go:10:2"},
+		{"kind": "call_site", "reference": "policy.go:12:2"},
+	}
+	if auth.Scope != "go-source:fixture" || auth.Status != "partial" || auth.Reason != "incomplete_metadata" || !reflect.DeepEqual(auth.Records, want) {
+		t.Fatalf("unexpected ability evidence: %#v", auth)
+	}
+	if migrations.Status != "partial" || len(migrations.Records) != 0 {
+		t.Fatalf("unexpected migration evidence: %#v", migrations)
 	}
 }
 
