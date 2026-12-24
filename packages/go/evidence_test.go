@@ -239,3 +239,60 @@ func TestRedactedVersionedReplacement(t *testing.T) {
 		t.Fatal("redacted replacement was represented as absent")
 	}
 }
+
+func TestMigrationSchemaBuilder(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, "migration.go", `package migrations
+import (
+	"context"
+	store "go.laravel.com/db"
+	"go.laravel.com/schema"
+)
+
+var migration = store.Migration{Name: "synthetic-private", Run: change}
+//line /synthetic-private/file.go:900
+func change(ctx context.Context) error {
+	schema.Drop(ctx, "synthetic-private")
+	store.From(ctx).Schema().Drop(ctx, "synthetic-private")
+	store.From(ctx).Schema().DropIfExists(ctx, "synthetic-private")
+	store.From(ctx).Schema().Rename(ctx, "old", "new")
+	store.From(ctx).Schema().DropAllTables(ctx)
+	store.From(ctx).Schema().Alter(ctx, "synthetic-private", func(t *store.Blueprint) {
+		t.DropColumn("synthetic-private")
+	})
+	{
+		var store Other
+		store.From(ctx).Schema().DropAllTables(ctx)
+	}
+	builder := store.From(ctx).Schema()
+	return builder.DropAllTables(ctx)
+}
+type Other struct {
+	From func(context.Context) Other
+	Schema func() Other
+	DropAllTables func(context.Context) error
+}
+`)
+	source := SourceScope{Root: root, Scope: "fixture", Files: []string{"migration.go"}}
+	result, err := migrationRisk(&source)(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []migrationIndicator{
+		{"Drop", "migration.go:11:2"},
+		{"Drop", "migration.go:12:2"},
+		{"DropIfExists", "migration.go:13:2"},
+		{"Rename", "migration.go:14:2"},
+		{"DropAllTables", "migration.go:15:2"},
+		{"Alter", "migration.go:16:2"},
+		{"DropColumn", "migration.go:17:3"},
+	}
+	if result.(record)["coverage"] != "partial" || !slices.Equal(result.(record)["indicators"].([]migrationIndicator), want) {
+		t.Fatalf("unexpected migration risk: %#v", result)
+	}
+	raw, err := json.Marshal(result)
+	var saved any
+	if err != nil || strings.Contains(string(raw), "synthetic-private") || json.Unmarshal(raw, &saved) != nil || !validMigrationRisk(saved) {
+		t.Fatalf("invalid or unredacted migration risk: %s", raw)
+	}
+}
