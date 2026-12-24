@@ -31,7 +31,7 @@ The V1 rules intentionally favor a smaller, trustworthy set over volume. See the
 
 `AUD-SEC-017` requires that every applicable enforced policy permits unprotected inline scripts. `unsafe-inline` limited to styles, or suppressed by a nonce, a hash, or `strict-dynamic` in the same source list, is not a finding. A script without a nonce under a strict policy is blocked, which is a functionality issue; a missing nonce is only remediation context for a demonstrated permissive policy. Nonces authorize `<script>` elements only, never event handler attributes or `javascript:` URLs.
 
-`AUD-SEC-018` covers flows that set a password chosen by a person: registration, change, reset, and equivalents. Login and `current_password` checks are out of scope, and `Password::defaults()` must be resolved to its configured callback before concluding either way.
+`AUD-SEC-018` covers flows that set a password chosen by a person: registration, change, reset, and equivalents. Login and `current_password` checks are out of scope, and `Password::defaults()` must be resolved to its configured callback before concluding either way. The remediation adds the check to the existing password policy without weakening it. The rule is about missing effective validation, not the availability of the external breach service; an equivalent local blocklist is valid.
 
 ## Performance
 

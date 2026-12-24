@@ -43,7 +43,28 @@ it('excludes flows that do not set a password or already check it', function (st
     'login' => 'Login, `current_password` checks',
     'reset link request' => 'reset-link requests',
     'configured defaults' => '`Password::defaults()` is sufficient when its configured callback includes `uncompromised()`',
-    'equivalent check' => 'breach corpus is equivalent',
+    'equivalent check' => 'local blocklist that checks new passwords against known breached passwords is equivalent',
     'generated passwords' => 'Randomly generated passwords',
     'external identity provider' => 'external identity provider',
+    'breach service availability' => 'Availability is a policy concern outside this rule',
+]);
+
+it('strengthens the existing password policy instead of replacing it', function () {
+    expect(compromisedPasswordRule()->recommendation)
+        ->toContain('existing `Illuminate\Validation\Rules\Password` policy without reducing its configured length or other requirements')
+        ->not->toContain('min(8)');
+});
+
+it('teaches the same boundary in both skill copies', function (string $path) {
+    $skill = (string) file_get_contents(dirname(__DIR__, 2).'/resources/'.$path);
+
+    preg_match('/^- .*\(AUD-SEC-018\).*$/m', $skill, $guidance);
+
+    expect($guidance[0] ?? '')
+        ->toContain('without reducing its length or other requirements')
+        ->toContain('local blocklist is valid')
+        ->toContain('availability of the external service is a policy concern, not a finding');
+})->with([
+    'auditor' => 'auditor/skills/laravel-audit-security/SKILL.md',
+    'boost' => 'boost/skills/laravel-audit-security/SKILL.md',
 ]);
