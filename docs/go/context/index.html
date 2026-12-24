@@ -107,7 +107,7 @@
 </tr>
 <tr>
 <td>Authorization</td>
-<td><code>go-source:&lt;scope&gt;</code>. Reads explicit repository-relative Go files and records recognizable Laravel ability declarations, request <code>Authorize</code> method declarations and call sites. Syntax evidence is partial across build variants, aliases and indirect calls. Laravel Go uses typed policies, so this collector has no application-wide policy registry to enumerate.</td>
+<td><code>go-source:&lt;scope&gt;</code>. Reads explicit repository-relative Go files and records recognizable Laravel ability declarations, request <code>Authorize</code> method declarations and call sites. Direct <code>a.Allowed(ctx)</code> calls count when <code>a</code> is a parameter or variable explicitly typed as <code>auth.Ability[T]</code> or <code>auth.GuestAbility[T]</code> in the same file. Inferred types, field selections and uncalled method values are excluded. Syntax evidence is partial across build variants, aliases and indirect calls. Laravel Go uses typed policies, so this collector has no application-wide policy registry to enumerate.</td>
 </tr>
 <tr>
 <td>Migrations</td>
