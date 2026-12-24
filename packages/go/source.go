@@ -113,8 +113,8 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 			if !ok {
 				return true
 			}
-			pkg, method := importedSelector(call.Fun, imports)
-			if pkg == "go.laravel.com/schema" && slices.Contains([]string{"Drop", "DropIfExists", "Rename", "DropAllTables", "Alter"}, method) {
+			method := migrationSchemaMethod(call.Fun, imports)
+			if slices.Contains([]string{"Drop", "DropIfExists", "Rename", "DropAllTables", "Alter"}, method) {
 				indicators = append(indicators, migrationIndicator{Operation: method, Reference: reference(call.Pos())})
 				if method == "Alter" && len(call.Args) == 3 {
 					indicators = append(indicators, inspectBlueprint(call.Args[2], imports, reference)...)
@@ -270,6 +270,35 @@ func inspectBlueprint(expr ast.Expr, imports map[string]string, reference func(t
 		return true
 	})
 	return indicators
+}
+
+func migrationSchemaMethod(fun ast.Expr, imports map[string]string) string {
+	if pkg, method := importedSelector(fun, imports); pkg == "go.laravel.com/schema" {
+		return method
+	}
+	// Laravel's schema helpers delegate to db.From(ctx).Schema(). Match the
+	// whole chain so unrelated builders with the same method names stay out.
+	sel, ok := fun.(*ast.SelectorExpr)
+	if !ok {
+		return ""
+	}
+	builder, ok := sel.X.(*ast.CallExpr)
+	if !ok || len(builder.Args) != 0 {
+		return ""
+	}
+	schema, ok := builder.Fun.(*ast.SelectorExpr)
+	if !ok || schema.Sel.Name != "Schema" {
+		return ""
+	}
+	from, ok := schema.X.(*ast.CallExpr)
+	if !ok || len(from.Args) != 1 {
+		return ""
+	}
+	pkg, name := importedSelector(from.Fun, imports)
+	if pkg != "go.laravel.com/db" || name != "From" {
+		return ""
+	}
+	return sel.Sel.Name
 }
 
 func importedSelector(expr ast.Expr, imports map[string]string) (string, string) {

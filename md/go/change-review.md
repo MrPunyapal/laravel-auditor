@@ -11,7 +11,7 @@ Commands print JSON to standard output except for the installer and CI policy ga
 
 | Command | Purpose |
 | --- | --- |
-| `auditor:migration-risk [driver]` | Inspect configured Go migration source for direct schema and blueprint operations and explicit non-transactional migrations. Optional driver values are `sqlite`, `pgsql`, `mysql` and `mariadb`. Indicators need verification against the actual driver and deployment conditions. |
+| `auditor:migration-risk [driver]` | Inspect selected migration source for direct `schema` calls, `db.From(ctx).Schema()` chains, inline blueprint operations and explicit non-transactional migrations. Calls through stored builders and indirect helpers remain outside this scan. Optional driver values are `sqlite`, `pgsql`, `mysql` and `mariadb`. Indicators need verification against the actual driver and deployment conditions. |
 | `auditor:report FINDINGS` | Validate a JSON findings array, an object with a `findings` array, or a report; summarize counts by severity and domain. |
 | `auditor:baseline FINDINGS` | Write a deterministic version 2 finding-identity baseline to standard output. |
 | `auditor:baseline:compare BASELINE FINDINGS` | Accept version 1 and 2 baselines and report new, persistent and absent identities, as well as severity increases and reopenings. An absent finding does not establish remediation. |
