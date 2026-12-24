@@ -156,8 +156,7 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 	ast.Inspect(f, func(node ast.Node) bool {
 		switch n := node.(type) {
 		case *ast.CallExpr:
-			pkg, selector := importedSelector(n.Fun, imports)
-			if pkg == "go.laravel.com/auth" && slices.Contains([]string{"Can", "Allows", "Authorize", "AuthorizeFor", "Authenticated"}, selector) {
+			if isAuthorizationCall(n, imports) {
 				auth.Records = append(auth.Records, record{"kind": "call_site", "reference": reference(n.Pos())})
 			}
 		case *ast.FuncDecl:
@@ -192,6 +191,39 @@ func inspectSource(fset *token.FileSet, f *ast.File, name string, auth, migratio
 		return true
 	})
 	return indicators
+}
+
+func isAuthorizationCall(call *ast.CallExpr, imports map[string]string) bool {
+	pkg, name := importedSelector(call.Fun, imports)
+	if pkg == "go.laravel.com/auth" {
+		return slices.Contains([]string{"Can", "Allows", "Authorize", "AuthorizeFor", "Authenticated"}, name)
+	}
+
+	// Allowed is also a common application method. Require an explicit Laravel
+	// ability type on the receiver's declaration in this file.
+	sel, ok := ast.Unparen(call.Fun).(*ast.SelectorExpr)
+	if !ok || sel.Sel.Name != "Allowed" || len(call.Args) != 1 {
+		return false
+	}
+	id, ok := ast.Unparen(sel.X).(*ast.Ident)
+	if !ok || id.Obj == nil || id.Obj.Kind != ast.Var {
+		return false
+	}
+	var typ ast.Expr
+	switch decl := id.Obj.Decl.(type) {
+	case *ast.Field:
+		typ = decl.Type
+	case *ast.ValueSpec:
+		typ = decl.Type
+	default:
+		return false
+	}
+	ability, ok := ast.Unparen(typ).(*ast.IndexExpr)
+	if !ok {
+		return false
+	}
+	pkg, name = importedSelector(ability.X, imports)
+	return pkg == "go.laravel.com/auth" && (name == "Ability" || name == "GuestAbility")
 }
 
 func isRequestAuthorization(decl *ast.FuncDecl, imports map[string]string) bool {
