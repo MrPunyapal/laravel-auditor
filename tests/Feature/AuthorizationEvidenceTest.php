@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Auth\Access\Gate as LaravelGate;
 use Illuminate\Contracts\Auth\Access\Gate;
 use LaravelAuditor\Context\Collectors\AuthorizationCollector;
 use LaravelAuditor\Context\Snapshots\SnapshotBuilder;
@@ -23,6 +24,42 @@ it('records gate metadata without executing authorization callbacks', function (
 
     expect($gate->forUser((object) ['allowed' => true])->allows('synthetic-edit'))->toBeTrue()
         ->and($gate->forUser((object) ['allowed' => false])->allows('synthetic-edit'))->toBeFalse();
+});
+
+it('captures changes in delegated gate registries without evaluating abilities', function () {
+    $registry = new LaravelGate(app(), static fn (): null => null);
+    $gate = Mockery::mock(LaravelGate::class);
+    $gate->shouldReceive('abilities')->andReturnUsing($registry->abilities(...));
+    $gate->shouldReceive('policies')->andReturnUsing($registry->policies(...));
+    app()->instance(Gate::class, $gate);
+
+    $builder = app(SnapshotBuilder::class);
+    $before = $builder->capture();
+    $calls = 0;
+    $registry->define('synthetic-edit', function () use (&$calls): bool {
+        $calls++;
+
+        return true;
+    });
+    $registry->policy('App\\Post', 'App\\PostPolicy');
+    $after = $builder->capture();
+    $changes = app(SnapshotComparator::class)->compare($before, $after)['changes']['authorization'];
+
+    expect($after['sections']['authorization']['evidence']['gates']['status'])->toBe('complete')
+        ->and($after['sections']['authorization']['evidence']['policies']['status'])->toBe('complete')
+        ->and($changes['gates']['added'])->toBe(['synthetic-edit'])
+        ->and($changes['policies']['added'])->toBe(['App\\Post' => 'App\\PostPolicy'])
+        ->and($calls)->toBe(0);
+});
+
+it('keeps independent gate evidence when policy metadata is inaccessible', function () {
+    $gate = Mockery::mock(Gate::class);
+    $gate->shouldReceive('abilities')->andReturn(['synthetic-edit' => static fn (): bool => true]);
+    $result = (new AuthorizationCollector(app('files'), app(ApplicationPaths::class), $gate))->collect();
+
+    expect($result['gates'])->toBe(['synthetic-edit'])
+        ->and($result['evidence']['gates']['status'])->toBe('complete')
+        ->and($result['evidence']['policies'])->toBe(['status' => 'failed', 'reason' => 'collection_failed']);
 });
 
 it('reports failed gate inspection without exposing exception details', function () {
