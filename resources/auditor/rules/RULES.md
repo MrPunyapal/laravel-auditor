@@ -33,6 +33,8 @@ The V1 rules intentionally favor a smaller, trustworthy set over volume. See the
 
 `AUD-SEC-018` covers flows that set a password chosen by a person: registration, change, reset, and equivalents. Login and `current_password` checks are out of scope, and `Password::defaults()` must be resolved to its configured callback before concluding either way. The remediation adds the check to the existing password policy without weakening it. The rule is about missing effective validation, not the availability of the external breach service; an equivalent local blocklist is valid.
 
+`AUD-SEC-002` also covers direct Eloquent builder updates. A restrictive `$fillable` protects instance mass assignment only. Identify a sensitive column the client can set without permission before reporting.
+
 ## Performance
 
 | ID | Name | Severity | Confidence |

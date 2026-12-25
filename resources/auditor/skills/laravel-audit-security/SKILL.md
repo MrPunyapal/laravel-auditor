@@ -24,7 +24,7 @@ php artisan auditor:rules --domain=security --applicable
 - Authorization gaps: routes/controllers that mutate or expose resources without a policy, gate, or middleware.
 - Insecure resource access: missing ownership checks on update/delete/show.
 - Missing policies/gates where the app has clear resource ownership.
-- Mass assignment risks: unguarded models or over-permissive `$fillable` combined with direct request input.
+- For mass assignment (AUD-SEC-002), identify the write receiver. Check effective guards on model instances. A direct Eloquent builder `update()` bypasses `$fillable` and `$guarded`. Trace a client-controlled field to a sensitive column the caller cannot set legitimately. Check allowlists and trusted server assignments. Withhold findings for unresolved mappings.
 - Unsafe validation assumptions: trusting `required`/client-side checks, missing server-side validation on critical fields.
 - Sensitive data exposure: secrets or personal data in responses, logs, exceptions, or dumps.
 - Unsafe configuration usage: `APP_DEBUG` assumptions, hardcoded credentials, env values echoed.

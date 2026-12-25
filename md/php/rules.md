@@ -107,6 +107,22 @@ Every optimization recommendation must be verified as semantically equivalent fo
 
 The `laravel-audit-performance` skill carries the full methodology, severity guidance, and checklist; `guidelines/performance.md` defines the finding contract.
 
+## Mass assignment and builder updates
+
+For `AUD-SEC-002`, identify the receiver before relying on model guards.
+An instance update uses `fill()`. An Eloquent builder writes the supplied
+columns directly, even when the query targets one record. For example,
+if only the display name is editable, use a validated form request to
+limit the update after authorizing access to the profile.
+
+```php
+Profile::query()->whereKey($profile->getKey())
+    ->update($request->safe()->only(['display_name']));
+```
+
+A row filter limits which profiles change. Check the column map separately.
+Report a risk only when untrusted input can change a protected field.
+
 ## Writing custom rules
 
 Each rule needs a stable ID, domain, severity, confidence, description, why it matters, recommendation, evidence requirements, and false-positive considerations. Rules are PHP files in a directory — add your custom directory to the `rules` config key.
