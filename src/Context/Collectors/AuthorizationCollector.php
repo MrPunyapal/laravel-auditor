@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaravelAuditor\Context\Collectors;
 
+use Illuminate\Auth\Access\Gate as LaravelGate;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Routing\Router;
@@ -77,15 +78,7 @@ final class AuthorizationCollector implements ContextCollector
             return [];
         }
 
-        try {
-            $reflection = new ReflectionClass($gate);
-
-            $property = $reflection->getProperty('abilities');
-
-            return array_map('strval', array_keys((array) $property->getValue($gate)));
-        } catch (Throwable) {
-            throw new RuntimeException('Gate metadata unavailable.');
-        }
+        return array_map('strval', array_keys($gate->abilities()));
     }
 
     /**
@@ -100,11 +93,14 @@ final class AuthorizationCollector implements ContextCollector
         }
 
         try {
-            $reflection = new ReflectionClass($gate);
+            // Only Laravel's concrete Gate exposes policies() as a public API.
+            $policies = $gate instanceof LaravelGate
+                ? $gate->policies()
+                : (new ReflectionClass($gate))->getProperty('policies')->getValue($gate);
 
-            $property = $reflection->getProperty('policies');
-
-            $policies = (array) $property->getValue($gate);
+            if (! is_array($policies)) {
+                throw new RuntimeException('Invalid policy metadata.');
+            }
 
             $result = [];
 
