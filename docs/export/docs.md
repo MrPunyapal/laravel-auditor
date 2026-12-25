@@ -19,7 +19,7 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 | --- | --- | --- | --- |
 | PHP | [v0.10.0](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.10.0) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
 | Rust | [0.4.0](https://crates.io/crates/laravel-auditor/0.4.0) | Laravel Rust 0.5.x on Rust 1.99+. [0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust 0.4.x. [0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) supports Laravel Rust 0.2.x. Historical 0.1.0 requires Laravel Rust `=0.1.5` | [Rust installation](../rust/installation.md) |
-| Go | [v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) | Laravel Go v0.5.0 on Go 1.27+. [v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) targets Laravel Go v0.4.0. [v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) targets Laravel Go v0.2.0. | [Go installation](../go/installation.md) |
+| Go | [v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) | Laravel Go v0.5.0 on Go 1.27+. [v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) targets Laravel Go v0.4.0. [v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) targets Laravel Go v0.2.0. | [Go installation](../go/installation.md) |
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
 
@@ -56,13 +56,13 @@ Install only for development and audit trusted application code. Application boo
 
 # Multi-language architecture
 
-PHP v0.10.0, [Rust 0.4.0](https://crates.io/crates/laravel-auditor/0.4.0) and [Go v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) are published independently. The native packages share portable observation v1.
+PHP v0.10.0, [Rust 0.4.0](https://crates.io/crates/laravel-auditor/0.4.0) and [Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) are published independently. The native packages share portable observation v1.
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
 | Rust | Crate 0.4.0 supports Laravel Rust 0.5.x. Crate 0.3.0 supports Laravel Rust 0.4.x. Crate 0.2.1 requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). Historical 0.1.0 requires Laravel Rust `=0.1.5`. | [crate 0.4.0](https://crates.io/crates/laravel-auditor/0.4.0) · [crate 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) · [crate 0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) · [Rust guide](../rust/index.md) |
-| Go | Module v0.4.0 targets Laravel Go v0.5.0. Module v0.3.0 targets Laravel Go v0.4.0. Module v0.2.1 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27+ (1.27.0 and 1.27.5 tested). Historical v0.1.0 targets Laravel Go v0.1.1. | [module v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) · [module v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) · [module v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) · [Go guide](../go/index.md) |
+| Go | Module v0.4.1 targets Laravel Go v0.5.0. Module v0.3.0 targets Laravel Go v0.4.0. Module v0.2.1 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27+ (1.27.0 and 1.27.5 tested). Historical v0.1.0 targets Laravel Go v0.1.1. | [module v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · [module v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) · [module v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) · [Go guide](../go/index.md) |
 
 Laravel 13's [official PHP support range](https://laravel.com/php/docs/13.x/releases) is PHP 8.3–8.5; the PHP 8.6 job checks package compatibility beyond supported versions.
 
@@ -381,13 +381,14 @@ This guide is a maintainer runbook for independent package releases. Published v
 | --- | --- | --- | --- |
 | Composer | v0.10.0 | [v0.10.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.10.0) | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.10.0); fresh Composer dist install verified with Illuminate Support 13 |
 | Cargo | 0.4.0 | [rust/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.0) · Laravel Rust 0.5.x and Rust 1.99+ |
-| Go modules | v0.4.0 | [packages/go/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.0) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) · Laravel Go v0.5.0 and Go 1.27+ |
+| Go modules | v0.4.1 | [packages/go/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · Laravel Go v0.5.0 and Go 1.27+; public proxy and clean consumer verified |
 
 ### Previous native releases
 
 | Distribution | Version | Tag | Notes |
 | --- | --- | --- | --- |
 | Cargo | 0.3.0 | [rust/v0.3.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.3.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.3.0) · Laravel Rust 0.4.x and Rust 1.99+ |
+| Go modules | v0.4.0 | [packages/go/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.0) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) · Laravel Go v0.5.0 and Go 1.27+ |
 | Go modules | v0.3.0 | [packages/go/v0.3.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.3.0) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) · Laravel Go v0.4.0 and Go 1.27+ |
 | Cargo | 0.2.1 | rust/v0.2.1 | Published on [crates.io](https://crates.io/crates/laravel-auditor/0.2.1); requires Laravel Rust `>=0.2.0, <0.3.0` and Rust 1.99+ |
 | Go modules | v0.2.1 | packages/go/v0.2.1 | [Go module documentation](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1); targets Laravel Go v0.2.0 and Go 1.27+ |
@@ -464,7 +465,7 @@ git tag -a packages/go/v0.3.0 <approved-candidate-sha> -m "Laravel Auditor Go v0
 git push origin refs/tags/packages/go/v0.3.0
 ~~~
 
-Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0` without a local replacement. Go v0.4.0 resolves through the public proxy and Rust 0.4.0 is published on crates.io, both from the reviewed release commit. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
+Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0` without a local replacement. Go v0.4.1 resolves through the public proxy and passed a fresh registry consumer check. Rust 0.4.0 remains published on crates.io from its own reviewed release commit. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
 
@@ -2161,7 +2162,7 @@ Repository integration tests read canonical fixtures directly. The archive embed
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-[Laravel Auditor for Go v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) targets Laravel Go v0.5.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
+[Laravel Auditor for Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) targets Laravel Go v0.5.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
 
 ## Start here
 
@@ -2179,13 +2180,13 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 > Install the nested Go module and register it only under the auditor build tag.
 
-Install [Auditor v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) from your application module.
+Install [Auditor v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) from your application module.
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1
 ```
 
-Auditor Go v0.4.0 targets Laravel Go v0.5.0 and Go 1.27 or later. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
+Auditor Go v0.4.1 targets Laravel Go v0.5.0 and Go 1.27 or later. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 

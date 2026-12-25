@@ -2,7 +2,7 @@
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-[Laravel Auditor for Go v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) targets Laravel Go v0.5.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
+[Laravel Auditor for Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) targets Laravel Go v0.5.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
 
 ## Start here
 
@@ -20,13 +20,13 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 > Install the nested Go module and register it only under the auditor build tag.
 
-Install [Auditor v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) from your application module.
+Install [Auditor v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) from your application module.
 
 ```sh
-go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0
+go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1
 ```
 
-Auditor Go v0.4.0 targets Laravel Go v0.5.0 and Go 1.27 or later. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
+Auditor Go v0.4.1 targets Laravel Go v0.5.0 and Go 1.27 or later. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
