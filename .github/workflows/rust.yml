@@ -46,7 +46,7 @@ jobs:
       - name: Registry README regression checks
         run: |
           python3 ../../.github/scripts/test_registry_archive_readme.py
-          python3 ../../.github/scripts/check_registry_archive_readme.py rust 0.4.0 target/package/laravel-auditor-0.4.0.crate
+          python3 ../../.github/scripts/check_registry_archive_readme.py rust 0.4.1 target/package/laravel-auditor-0.4.1.crate
 
   framework-consumer:
     runs-on: ubuntu-latest
@@ -84,7 +84,7 @@ jobs:
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
       - name: Test packaged Auditor in official consumer
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.0.crate --framework-version 0.5.0 --expected-framework-version 0.5.0
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.5.0 --expected-framework-version 0.5.0
         env:
           AUDITOR_TEST_POSTGRES: ${{ job.services.postgres.id }}
           AUDITOR_TEST_MYSQL: ${{ job.services.mysql.id }}
@@ -109,4 +109,4 @@ jobs:
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
       - name: Test package in the pinned official v0.5.0 application
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.0.crate --framework-version 0.5.0 --expected-framework-version '${{ steps.framework.outputs.latest_compatible }}'
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.5.0 --expected-framework-version '${{ steps.framework.outputs.latest_compatible }}'

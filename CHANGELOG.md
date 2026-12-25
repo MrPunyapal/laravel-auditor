@@ -4,7 +4,12 @@
 
 ### Added
 
+- Review whether the effective Content Security Policy permits unprotected inline scripts (AUD-SEC-017, #99). Thanks to @COCOUVI.
+- Review whether new passwords are checked against known breaches while retaining the application's existing password requirements (AUD-SEC-018, #100). Thanks to @COCOUVI.
+
 ### Fixed
+
+- Read registered abilities and Laravel policy mappings through Gate metadata APIs so delegated registries no longer appear empty. Readable abilities remain available when policy inspection fails (#104).
 
 ## [v0.9.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.8.0...v0.9.0) - 2026-12-21
 
