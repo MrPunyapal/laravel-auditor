@@ -43,6 +43,25 @@ A client configuration example lives in `resources/auditor/mcp/mcp.json.example`
 | `changed_files` | Uncommitted files (staged, unstaged, untracked) for scoping a review |
 | `review_scope` | Dirty files plus the view, test, or class they directly use. `scope` is what an agent should read |
 
+The `models` tool and `php artisan auditor:context models` read `fillable`
+and `guarded` through getters on a constructor-free instance. Laravel 13
+can apply guard attributes later. For example, a model with
+`#[Fillable(['title'])]` can report an empty `fillable` list.
+
+On frameworks with the native guard initializer, affected model rows add
+one optional field. Existing fields keep their values and types.
+
+```json
+{ "mass_assignment": { "status": "partial", "attributes": ["Fillable"] } }
+```
+
+The list contains distinct `Fillable`, `Guarded` and `Unguarded` names
+found on the class, its ancestors or their directly used traits. Auditor
+does not evaluate their arguments or resolve precedence. The field is
+absent on Laravel 12 and when no matching declaration is found. Absence
+does not establish runtime policy. Check the model, overrides and actual
+write path before deciding which fields the caller can change.
+
 The `database_schema` response includes `snapshot_complete`. When it is `false`, the ordinary schema inventory remains available, but SQLite contains generated/hidden columns or partial/expression indexes that cannot be represented completely. Do not treat those details as absent; `auditor:snapshot --schema` fails closed for incomplete schema metadata.
 
 ## Optional filters

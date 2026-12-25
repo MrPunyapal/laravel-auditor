@@ -92,6 +92,9 @@ LaravelAuditor::collect('models');
 LaravelAuditor::rules()->count();
 ```
 
+The `models` collector skips constructors. Review the [model guard evidence](mcp.md)
+before relying on `fillable` or `guarded` for an authorization decision.
+
 ## List rules
 
 ```bash
