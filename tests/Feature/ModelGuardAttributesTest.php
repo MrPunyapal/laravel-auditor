@@ -39,6 +39,8 @@ it('flags the missing native fillable initialization in CLI and filtered MCP mod
 });
 
 it('preserves property and custom getter values without executing guard declarations or model hooks', function () {
+    // Resolve the Workbench namespace while the path still matches Composer.
+    app()->getNamespace();
     app()->useAppPath(dirname(__DIR__).'/Fixtures');
     PropertyProfile::$calls = 0;
 

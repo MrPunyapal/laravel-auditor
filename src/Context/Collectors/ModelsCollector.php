@@ -230,7 +230,7 @@ final class ModelsCollector implements ContextCollector, FilterableCollector
      */
     private function guardAttributes(ReflectionClass $reflection): array
     {
-        if (! method_exists(Model::class, 'initializeGuardsAttributes')) {
+        if (! (new ReflectionClass(Model::class))->hasMethod('initializeGuardsAttributes')) {
             return [];
         }
 
