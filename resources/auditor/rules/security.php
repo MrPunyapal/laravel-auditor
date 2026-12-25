@@ -168,16 +168,19 @@ return [
         'confidence' => 'medium',
         'description' => 'A mutating or sensitive endpoint trusts client-side checks, missing server-side validation, or treats `required` as authorization or type safety.',
         'why_it_matters' => 'Unvalidated input is a common source of mass-assignment, injection, and business-rule bypasses.',
-        'recommendation' => 'Validate every untrusted input on the server with a Form Request or `Validator`, including types, ownership ids, and authorization-relevant fields.',
+        'recommendation' => 'Validate every untrusted input on the server with a Form Request or `Validator`, including types, ownership ids, and authorization-relevant fields. Sign sensitive query values and verify them without exclusions, or derive them from authorized server state.',
         'evidence' => [
             'The controller/action and the request input it consumes.',
             'The missing or incomplete validation rules.',
+            'For signed URLs, compare the generated path and query with the effective signature check, including ignored keys. Show that a valid request can change an ignored value and reach a sensitive decision without independent authorization.',
         ],
         'false_positive_considerations' => [
-            'Internal console commands or trusted signed URLs may not need the same validation.',
+            'Internal commands and values covered by a verified signature may have different trust boundaries.',
+            'Skip benign pagination or tracking, independently authorized values and changes rejected by signature validation. Withhold the finding if the input or decision cannot be traced.',
         ],
         'references' => [
             'https://laravel.com/docs/validation',
+            'https://laravel.com/docs/urls#validating-signed-route-requests',
         ],
         'applicability' => [],
     ],
