@@ -1,6 +1,12 @@
 # Release Notes
 
-## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.9.0...HEAD)
+## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.10.0...HEAD)
+
+### Added
+
+### Fixed
+
+## [v0.10.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.9.0...v0.10.0) - 2026-12-25
 
 ### Added
 
