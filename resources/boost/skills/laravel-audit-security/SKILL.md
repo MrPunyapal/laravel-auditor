@@ -21,7 +21,7 @@ php artisan auditor:rules --domain=security --applicable
 
 ## What to look for
 
-- Authorization gaps: routes/controllers that mutate or expose resources without a policy, gate, or middleware.
+- For authorization gaps (AUD-SEC-001), trace whether denial stops the sensitive read or write. `Gate::allows()`, `Gate::denies()` and `Gate::check()` return booleans. `Gate::inspect()` returns a response. Before reporting an ignored result, verify that a denied caller can still reach the operation. Check branches, `Gate::authorize()`, middleware, form requests and services for the same ability and resource. Skip diagnostics alone and unresolved paths.
 - Insecure resource access: missing ownership checks on update/delete/show.
 - Missing policies/gates where the app has clear resource ownership.
 - Mass assignment risks: unguarded models or over-permissive `$fillable` combined with direct request input.
