@@ -238,6 +238,18 @@ impl Authorization<'_> {
     }
 }
 
+fn auth_required(attr: &Attribute) -> bool {
+    if !attr.path().is_ident("validate") {
+        return false;
+    }
+    let Ok(parts) = attr.parse_args_with(Punctuated::<Meta, Token![,]>::parse_terminated) else {
+        return false;
+    };
+    parts
+        .iter()
+        .any(|part| matches!(part, Meta::Path(path) if path.is_ident("authenticated")))
+}
+
 impl<'ast> Visit<'ast> for Authorization<'_> {
     fn visit_use_rename(&mut self, alias: &'ast UseRename) {
         if matches!(
@@ -257,6 +269,14 @@ impl<'ast> Visit<'ast> for Authorization<'_> {
         {
             self.evidence.incomplete = true;
         }
+    }
+
+    fn visit_item_struct(&mut self, item: &'ast syn::ItemStruct) {
+        // Validate generates this check from a setting on a named-field input struct.
+        if matches!(item.fields, syn::Fields::Named(_)) && item.attrs.iter().any(auth_required) {
+            self.record("call_site");
+        }
+        syn::visit::visit_item_struct(self, item);
     }
 
     fn visit_attribute(&mut self, attribute: &'ast Attribute) {
@@ -338,6 +358,38 @@ mod tests {
         }
         .visit_file(&syn::parse_file(source).unwrap());
         evidence
+    }
+
+    #[test]
+    fn authenticated_inputs_record_one_request_check() {
+        for source in [
+            "#[laravel::input] #[validate(authenticated)] struct Edit { title: String }",
+            "#[derive(Validate)] #[validate(authenticated, rules = Self::rules)] struct Edit {}",
+            "#[validate(authorize(Posts::edit))] struct Edit {}",
+        ] {
+            let evidence = inspect(source);
+            assert!(!evidence.incomplete);
+            assert_eq!(
+                evidence.records,
+                [json!({"kind": "call_site", "reference": "src/policy.rs#1"})],
+                "{source}"
+            );
+        }
+    }
+
+    #[test]
+    fn public_inputs_and_unrelated_rules_do_not_imply_authentication() {
+        let evidence = inspect(
+            r#"
+            #[laravel::input] #[validate(anyone)] struct Public { title: String }
+            struct Fields { #[validate(authenticated)] name: String }
+            #[other::validate(authenticated)] struct Other {}
+            #[validate(authenticated = false)] struct Value {}
+            #[validate(custom(authenticated))] struct Nested {}
+            "#,
+        );
+        assert!(!evidence.incomplete);
+        assert!(evidence.records.is_empty());
     }
 
     #[test]
