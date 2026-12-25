@@ -1,0 +1,131 @@
+name: Publish reviewed Rust crate
+run-name: Rust 0.4.1 from 45b92ece9d58110fb300edaab8f9159eaae5a4af
+
+on:
+  workflow_dispatch:
+    inputs:
+      workflow_sha:
+        description: Reviewed main commit containing this workflow (full SHA)
+        required: true
+        type: string
+      candidate_sha:
+        description: Approved source commit (full SHA)
+        required: true
+        type: string
+      version:
+        description: Approved crate version
+        required: true
+        type: string
+      tag:
+        description: Proposed tag name for later manual creation
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: laravel-auditor-crates-io
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: >-
+      github.repository_id == '1332984685' && github.repository_owner_id == '53343069' &&
+      github.actor_id == '53343069' && github.actor == 'MrPunyapal' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    permissions:
+      contents: read
+    outputs:
+      environment_id: ${{ steps.gate.outputs.environment_id }}
+      lock: ${{ steps.archive.outputs.lock }}
+    steps:
+      - name: Verify exact approval scope before checkout
+        env:
+          CONTROL: ${{ inputs.workflow_sha }}
+          SOURCE: ${{ inputs.candidate_sha }}
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test "$CONTROL" = "$GITHUB_SHA"
+          test "$SOURCE" = 45b92ece9d58110fb300edaab8f9159eaae5a4af
+          test "$VERSION" = 0.4.1
+          test "$TAG" = rust/v0.4.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Verify protected environment, CI, registry and resources
+        id: gate
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          python3 -I ../control/.github/scripts/rust_publish_gate.py verify
+          python3 -m unittest discover -s .github/scripts -p 'test_release_preflight.py' -v
+          python3 packages/sync-native-resources.py --package rust --check
+      - name: Verify package and archive and rehearse publication without credentials
+        id: archive
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal
+          manifest=packages/rust/Cargo.toml
+          cargo +1.99.0 generate-lockfile --manifest-path "$manifest"
+          cargo +1.99.0 package --locked --manifest-path "$manifest"
+          python3 .github/scripts/test_registry_archive_readme.py
+          python3 .github/scripts/check_registry_archive_readme.py rust 0.4.1 packages/rust/target/package/laravel-auditor-0.4.1.crate
+          cargo +1.99.0 publish --locked --dry-run --registry crates-io --manifest-path "$manifest"
+          test -z "$(git status --porcelain)"
+          echo "lock=$(sha256sum packages/rust/Cargo.lock | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: verify
+    if: github.run_attempt == 1 && needs.verify.result == 'success'
+    environment: rust-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          persist-credentials: false
+      - name: Verify owner approval, dependency resolution and availability
+        working-directory: candidate
+        env:
+          EXPECTED_ENVIRONMENT_ID: ${{ needs.verify.outputs.environment_id }}
+          EXPECTED_LOCK: ${{ needs.verify.outputs.lock }}
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal
+          cargo +1.99.0 generate-lockfile --manifest-path packages/rust/Cargo.toml
+          test "$(sha256sum packages/rust/Cargo.lock | cut -d' ' -f1)" = "$EXPECTED_LOCK"
+          python3 -I ../control/.github/scripts/rust_publish_gate.py publish
+      - name: Exchange GitHub identity for a short-lived crates.io token
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish laravel-auditor 0.4.1
+        working-directory: candidate
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          set -euo pipefail
+          unset ACTIONS_ID_TOKEN_REQUEST_URL ACTIONS_ID_TOKEN_REQUEST_TOKEN
+          cargo +1.99.0 publish --locked --registry crates-io --manifest-path packages/rust/Cargo.toml
