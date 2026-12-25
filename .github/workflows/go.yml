@@ -106,7 +106,7 @@ jobs:
           from pathlib import Path
           data = json.loads(Path("download.json").read_text())
           checker = Path(os.environ["GITHUB_WORKSPACE"]) / ".github/scripts/check_registry_archive_readme.py"
-          subprocess.run(["python3", str(checker), "go", "0.4.0", data["Zip"]], check=True)
+          subprocess.run(["python3", str(checker), "go", "0.4.1", data["Zip"]], check=True)
           prefix = data["Path"] + "@" + data["Version"] + "/"
           with zipfile.ZipFile(data["Zip"]) as archive:
               names = set(archive.namelist())
