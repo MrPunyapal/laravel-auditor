@@ -141,8 +141,10 @@ These rules only apply when the package is installed (`applicability.packages`).
 | ID | Name | Severity | Confidence |
 | --- | --- | --- | --- |
 | AUD-QUE-001 | Job missing retry or timeout bounds | medium | medium |
-| AUD-QUE-002 | Sensitive model serialized on the queue | medium | medium |
+| AUD-QUE-002 | Sensitive data exposed in a queue payload | medium | medium |
 | AUD-QUE-003 | Sync queue driver in a non-local environment | medium | high |
+
+`AUD-QUE-002` requires evidence that an unauthorized reader can obtain sensitive data from a persisted payload. A direct model identifier, hidden attribute or worker-side reload alone is insufficient. Check separate job properties and effective encryption.
 
 ### API / Sanctum (`laravel/sanctum`)
 
