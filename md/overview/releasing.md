@@ -12,13 +12,14 @@ This guide is a maintainer runbook for independent package releases. Published v
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
 | Composer | v0.10.0 | [v0.10.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.10.0) | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.10.0); fresh Composer dist install verified with Illuminate Support 13 |
-| Cargo | 0.4.0 | [rust/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.0) · Laravel Rust 0.5.x and Rust 1.99+ |
+| Cargo | 0.4.1 | [rust/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.1) · Laravel Rust 0.5.x and Rust 1.99+; Trusted Publishing, archive and clean consumer verified |
 | Go modules | v0.4.1 | [packages/go/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · Laravel Go v0.5.0 and Go 1.27+; public proxy and clean consumer verified |
 
 ### Previous native releases
 
 | Distribution | Version | Tag | Notes |
 | --- | --- | --- | --- |
+| Cargo | 0.4.0 | [rust/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.0) · Laravel Rust 0.5.x and Rust 1.99+ |
 | Cargo | 0.3.0 | [rust/v0.3.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.3.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.3.0) · Laravel Rust 0.4.x and Rust 1.99+ |
 | Go modules | v0.4.0 | [packages/go/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.0) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) · Laravel Go v0.5.0 and Go 1.27+ |
 | Go modules | v0.3.0 | [packages/go/v0.3.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.3.0) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) · Laravel Go v0.4.0 and Go 1.27+ |
@@ -59,7 +60,7 @@ composer run docs:build
 python3 packages/sync-native-resources.py --check
 git archive HEAD | tar -tf -
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.0.crate --framework-version 0.5.0 --expected-framework-version 0.5.0
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.5.0 --expected-framework-version 0.5.0
 ~~~
 
 Run Go commands from packages/go:
@@ -86,7 +87,7 @@ After each successful publication, update the corresponding release-status docum
 
 ## Optional Rust Trusted Publishing pilot for 0.4.1
 
-The workflow is a manual, single-version pilot. Review and merge it, configure trust, and authorize the upload as separate steps. Until configuration is completed, it cannot publish. Do not dispatch as a test.
+The manual, single-version pilot completed successfully on December 25, 2026 ([protected publishing run](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51760125274), [public registry consumer](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51768840803)). The crate archive matched the exact reviewed source and a fresh consumer passed with and without framework support. The pilot is historical: do not dispatch it again or use it for another version. The existing trust mapping is restricted to its protected workflow and environment.
 
 ### Configure after separate maintainer approval
 
@@ -94,9 +95,9 @@ The workflow is a manual, single-version pilot. Review and merge it, configure t
 2. In the existing `laravel-auditor` crate's [Trusted Publishing settings](https://crates.io/docs/trusted-publishing), configure the GitHub owner `MrPunyapal`, repository `laravel-auditor`, workflow filename `rust-publish.yml` and environment `rust-release`. Confirm the exact mapping; do not create a weaker mapping or store a long-lived API token.
 3. Verify the [GitHub OIDC subject](https://docs.github.com/en/actions/reference/security/oidc). The public repository was created after July 15, 2026 and uses the default immutable subject format: expected `repo:MrPunyapal@53343069/laravel-auditor@1332984685:environment:rust-release`. The expected audience is `crates.io`, and workflow ref is `MrPunyapal/laravel-auditor/.github/workflows/rust-publish.yml@refs/heads/main`. These are documented expectations, not a live token proof. Never log a token.
 
-### Publish one authorized version
+### Historical invocation for the authorized version
 
-Run **Publish reviewed Rust crate** manually on reviewed `main` only, with:
+The completed **Publish reviewed Rust crate** workflow was dispatched manually on reviewed `main` only, with:
 
 | Input | Value |
 | --- | --- |
@@ -122,6 +123,6 @@ git tag -a packages/go/v0.3.0 <approved-candidate-sha> -m "Laravel Auditor Go v0
 git push origin refs/tags/packages/go/v0.3.0
 ~~~
 
-Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0` without a local replacement. Go v0.4.1 resolves through the public proxy and passed a fresh registry consumer check. Rust 0.4.0 remains published on crates.io from its own reviewed release commit. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
+Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0` without a local replacement. Go v0.4.1 resolves through the public proxy and passed a fresh registry consumer check. Rust 0.4.1 is published on crates.io from its own reviewed release commit, and its fresh registry consumer passed. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
