@@ -1,5 +1,11 @@
 # Laravel Auditor for Rust — Changelog
 
+## [0.4.1]
+
+- Count policy methods of every visibility as ability candidates and exclude the `before` hook (#101).
+- Recognize `#[validate(authenticated)]` on named-field input structs as a request authorization check. Public inputs and field rules do not count as authentication checks (#105).
+- Authorization ordinals can shift. Capture both sides of a comparison with the same Auditor version. Portable observation v1 is unchanged.
+
 ## [0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.0) - 2026-12-22
 
 - Target Laravel Rust 0.5.x on Rust 1.99+, upgrading the framework and database component together. Continue using Auditor 0.3.0 with Laravel Rust 0.4.x.
