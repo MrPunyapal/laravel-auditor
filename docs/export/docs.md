@@ -446,11 +446,36 @@ The Go workflow exercises a versioned nested module archive in a clean consumer,
 
 The PHP changelog updater handles conventional root v-tags only and ignores namespaced native tags. Do not change that routing to make native tags fit the PHP updater. Keep native changelogs in their package directories; prepare a versioned entry before the authorized native release. Use package-specific release notes, not global auto-generated notes across unrelated tags. Keep native GitHub releases from replacing the PHP latest-release designation unless deliberately changing that convention.
 
-Once explicitly authorized, tag only the exact reviewed commit, using the relevant package tag convention. Verify crate-name ownership or availability immediately before any Cargo upload; never publish to an unrelated registry. Publication is manual, with maintainer-controlled credentials and no publishing workflow or automatic credentials. Rust's manifest restricts publication to crates.io. A package tag is itself a public release for Go consumers, even without a GitHub Release, so it requires authorization.
+Once explicitly authorized, tag only the exact reviewed commit, using the relevant package tag convention. Verify crate-name ownership or availability immediately before any Cargo upload; never publish to an unrelated registry. Publication requires separate maintainer authorization; the optional Rust pilot below uses a protected OIDC workflow instead of a permanent token. Rust's manifest restricts publication to crates.io. A package tag is itself a public release for Go consumers, even without a GitHub Release, so it requires authorization.
 
 For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.
 
-After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. The release-readiness PR contains no publishing workflow; all three distributions were published manually from the approved commit.
+After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. Release-preparation checks never publish packages; each approved release is tied to its reviewed source commit.
+
+## Optional Rust Trusted Publishing pilot for 0.4.1
+
+The workflow is a manual, single-version pilot. Review and merge it, configure trust, and authorize the upload as separate steps. Until configuration is completed, it cannot publish. Do not dispatch as a test.
+
+### Configure after separate maintainer approval
+
+1. In the repository's **Settings → Environments**, create `rust-release`. Set MrPunyapal as the sole required reviewer, allow self-review for the sole maintainer, disable administrator bypass, and allow deployments only from the `main` branch. Add no secrets. This provides a second explicit human approval; it does not protect against compromise of the sole maintainer's account. If the required protections are unavailable, leave trust disabled.
+2. In the existing `laravel-auditor` crate's [Trusted Publishing settings](https://crates.io/docs/trusted-publishing), configure the GitHub owner `MrPunyapal`, repository `laravel-auditor`, workflow filename `rust-publish.yml` and environment `rust-release`. Confirm the exact mapping; do not create a weaker mapping or store a long-lived API token.
+3. Verify the [GitHub OIDC subject](https://docs.github.com/en/actions/reference/security/oidc). The public repository was created after July 15, 2026 and uses the default immutable subject format: expected `repo:MrPunyapal@53343069/laravel-auditor@1332984685:environment:rust-release`. The expected audience is `crates.io`, and workflow ref is `MrPunyapal/laravel-auditor/.github/workflows/rust-publish.yml@refs/heads/main`. These are documented expectations, not a live token proof. Never log a token.
+
+### Publish one authorized version
+
+Run **Publish reviewed Rust crate** manually on reviewed `main` only, with:
+
+| Input | Value |
+| --- | --- |
+| `workflow_sha` | Exact current reviewed main SHA containing the workflow |
+| `candidate_sha` | `45b92ece9d58110fb300edaab8f9159eaae5a4af` |
+| `version` | `0.4.1` |
+| `tag` | `rust/v0.4.1` (for later manual creation) |
+
+The read-only verification job checks the reviewed source tree, exact successful CI and matching-tree release preflight, registry identity and owner, shared resources, archive README and Cargo dry-run. The publish job remains blocked until the owner manually reviews and approves the `rust-release` deployment in GitHub. Never automate that approval. It then rechecks the exact source, same lockfile resolution, current main, environment protection, approval and unoccupied version/tag before exchanging OIDC for a short-lived publish token. The normal Cargo publication retains package verification. A failed, ambiguous or rate-limited gate blocks upload; do not bypass it or rerun blindly.
+
+After registry confirmation, verify a fresh consumer; create the independently authorized Rust tag and non-Latest GitHub release from the source commit, not the workflow control commit. Remove this pilot's trust mapping before retiring or modifying the release workflow or environment. Future versions require a newly reviewed candidate gate. Keep PHP Latest.
 
 ## Package-specific release notes
 
