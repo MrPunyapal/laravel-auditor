@@ -38,3 +38,7 @@ Authorization and migrations start with minimal typed references, not universal 
 ## Evolution
 
 Package and contract versions are independent. Freeze v1 semantics once adopted; breaking field/identity/meaning changes require a new format version and fixtures. Reject unsupported versions. Do not loosen existing PHP formats. Unknown safe extension keys are ignored, not evidence. Shared changes require all affected native implementations to run their own conformance tests. [Fixtures](../conformance/README.md) are synthetic, not actual framework integration proof.
+
+## Research
+
+[Comparing supplied Laravel event listings](research/native-event-listings.md) proposes a separate companion artifact for Rust and Go. Portable observation v1 stays unchanged.
