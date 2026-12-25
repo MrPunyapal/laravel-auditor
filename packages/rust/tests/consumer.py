@@ -301,6 +301,17 @@ def assert_source_visibility(command, temp):
     assert empty["migrations"]["status"] == "observed"
     assert all(record["kind"] == "registered" for record in empty["migrations"]["records"])
 
+    (root / "src/lib.rs").write_text('''#[laravel::input]
+#[validate(authenticated)]
+struct Edit { title: String }
+#[laravel::input]
+#[validate(anyone)]
+struct Public { title: String }
+''')
+    inputs = capture()["authorization"]
+    assert inputs["status"] == "observed"
+    assert inputs["records"] == [{"kind": "call_site", "reference": "src/lib.rs#1"}]
+
     (root / "src/lib.rs").write_text('''use laravel::auth::policy as renamed_policy;
 #[renamed_policy]
 impl Alias { pub fn execute() {} }
