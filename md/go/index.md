@@ -5,7 +5,7 @@ order: 1
 slug: index
 ---
 
-[Laravel Auditor for Go v0.4.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) targets Laravel Go v0.5.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
+[Laravel Auditor for Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) targets Laravel Go v0.5.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
 
 ## Start here
 

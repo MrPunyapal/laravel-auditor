@@ -1,6 +1,6 @@
 # Laravel Auditor for Go — Changelog
 
-## [v0.4.1]
+## [v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1) — 2026-12-25
 
 - Record direct `Allowed(ctx)` calls on parameters and variables explicitly typed as Laravel `Ability` or `GuestAbility` in the same file (#102).
 - Recognize direct `db.From(ctx).Schema()` migration operations and inline blueprint changes, including table and column drops (#103).
