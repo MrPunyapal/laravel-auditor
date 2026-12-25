@@ -1,0 +1,84 @@
+name: Verify Go v0.4.1 from public registry
+on:
+  push:
+    branches: [proof/go-v0.4.1-public-consumer]
+    paths: ['.github/workflows/go-public-consumer-proof.yml']
+permissions:
+  contents: read
+jobs:
+  public-consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOWORK: 'off'
+      GOPROXY: 'https://proxy.golang.org'
+      GOSUMDB: 'sum.golang.org'
+      GONOPROXY: 'none'
+      GONOSUMDB: 'none'
+      GOPRIVATE: ''
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 45b92ece9d58110fb300edaab8f9159eaae5a4af
+          persist-credentials: false
+      - name: Verify exact reviewed source identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 45b92ece9d58110fb300edaab8f9159eaae5a4af
+          test "$(git rev-parse HEAD^{tree})" = e21e715ce527ef1a0948f66a9abdd2ee4ca67421
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: packages/go/go.mod
+          cache: false
+      - name: Verify public proxy and clean isolated consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          module=github.com/MrPunyapal/laravel-auditor/packages/go
+          version=v0.4.1
+          lab="$(mktemp -d "$RUNNER_TEMP/auditor-consumer.XXXXXX")"
+          export GOMODCACHE="$lab/modcache" GOCACHE="$lab/buildcache"
+          cd "$lab"
+          curl --fail --silent --show-error --max-time 60 'https://proxy.golang.org/github.com/!mr!punyapal/laravel-auditor/packages/go/@v/v0.4.1.info' > version.json
+          python3 - <<'PY'
+          import json
+          m=json.load(open('version.json'))
+          assert m['Version']=='v0.4.1'
+          assert m['Origin']['Hash']=='45b92ece9d58110fb300edaab8f9159eaae5a4af'
+          assert m['Origin']['Ref']=='refs/tags/packages/go/v0.4.1'
+          assert m['Origin']['Subdir']=='packages/go'
+          print('Public proxy origin and exact tag verified')
+          PY
+          go mod init example.invalid/auditor-public-consumer
+          go mod edit -require="$module@$version"
+          go mod download -json "$module@$version" > download.json
+          python3 - <<'PY'
+          import json
+          m=json.load(open('download.json'))
+          assert m['Version']=='v0.4.1' and not m.get('Error')
+          assert m['Sum']=='h1:ub7RoJ/TGlyf1YqHc0mRZStIgZ4yjh/x/aFv+hlyA9Y='
+          assert m['GoModSum']=='h1:BMdrbKBud3dQiA+F149ZpP7mdQY8w4TVB87Yqkt20zY='
+          print('Public module and go.mod checksums match signed checksum database')
+          PY
+          cat > consumer_test.go <<'GO'
+          package consumer
+          import (
+              "testing"
+              auditor "github.com/MrPunyapal/laravel-auditor/packages/go"
+          )
+          func TestPublicAuditor(t *testing.T) {
+              if auditor.New() == nil { t.Fatal("expected a package") }
+          }
+          GO
+          go mod tidy
+          go mod verify
+          go list -m -json "$module" > selected.json
+          python3 - <<'PY'
+          import json
+          m=json.load(open('selected.json'))
+          assert m['Version']=='v0.4.1' and not m.get('Replace')
+          print('Exact registry version selected, no local replacement')
+          PY
+          go test -count=1 ./...
+          echo 'Go v0.4.1 registry consumer passed' >> "$GITHUB_STEP_SUMMARY"
