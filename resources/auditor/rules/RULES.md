@@ -6,6 +6,8 @@ The V1 rules intentionally favor a smaller, trustworthy set over volume. See the
 
 ## Security
 
+`AUD-SEC-008` includes signed URLs when a request passes signature validation and an ignored query parameter controls a sensitive action without an independent permission check. An exclusion alone is insufficient evidence.
+
 | ID | Name | Severity | Confidence |
 | --- | --- | --- | --- |
 | AUD-SEC-001 | Missing authorization boundary | high | high |

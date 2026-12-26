@@ -58,6 +58,7 @@ Every security finding needs at least:
 - The specific route/controller/model file and line/range.
 - The relevant middleware/policy/gate (or the absence of one).
 - What the attacker-controlled input is, when applicable.
+- For signed URLs (AUD-SEC-008), compare the signed path and query with middleware exclusions or `hasValidSignatureWhileIgnoring`. Trace an editable ignored key to a sensitive decision without independent authorization. Skip benign pagination, tracking and rejected signatures.
 
 ## False positives
 
