@@ -11,7 +11,7 @@ This guide is a maintainer runbook for independent package releases. Published v
 
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
-| Composer | v0.10.0 | [v0.10.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.10.0) | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.10.0); fresh Composer dist install verified with Illuminate Support 13 |
+| Composer | v0.11.0 | [v0.11.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.11.0) | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.0); fresh Composer dist install verified with Illuminate Support 13.49.0 |
 | Cargo | 0.4.1 | [rust/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.1) · Laravel Rust 0.5.x and Rust 1.99+; Trusted Publishing, archive and clean consumer verified |
 | Go modules | v0.4.1 | [packages/go/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · Laravel Go v0.5.0 and Go 1.27+; public proxy and clean consumer verified |
 

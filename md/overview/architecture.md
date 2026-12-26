@@ -9,7 +9,7 @@ slug: architecture
 
 # Multi-language architecture
 
-PHP v0.10.0, [Rust 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) and [Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) are published independently. The native packages share portable observation v1.
+PHP v0.11.0, [Rust 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) and [Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) are published independently. The native packages share portable observation v1.
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
