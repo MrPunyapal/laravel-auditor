@@ -4,7 +4,16 @@
 
 ### Added
 
+- Report optional `mass_assignment` partial evidence in the PHP model context when Laravel 13 guard attributes are detected without constructing a model (#112). Existing fields retain their values and types. Strict context decoders must accept the optional key; versioned snapshots and findings schemas remain unchanged.
+
 ### Fixed
+
+- Refine authorization guidance to identify discarded Gate decisions only when a denied caller can still access the protected operation (AUD-SEC-001, #108).
+- Distinguish direct Eloquent builder writes from instance mass assignment, requiring evidence of client control of a protected column (AUD-SEC-002, #109).
+- Require evidence of sensitive persisted queue payload exposure, accounting for serialization, effective encryption and reader permissions (AUD-QUE-002, #110).
+- Clarify signed URL exclusions when editable query parameters control a sensitive action without independent authorization (AUD-SEC-008, #111).
+
+These are PHP context and review-guidance changes, not new automatic security detectors. Rust and Go releases are unchanged.
 
 ## [v0.10.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.9.0...v0.10.0) - 2026-12-25
 
