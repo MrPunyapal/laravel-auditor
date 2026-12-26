@@ -21,10 +21,10 @@ php artisan auditor:rules --domain=security --applicable
 
 ## What to look for
 
-- Authorization gaps: routes/controllers that mutate or expose resources without a policy, gate, or middleware.
+- For authorization gaps (AUD-SEC-001), trace whether denial stops the sensitive read or write. `Gate::allows()`, `Gate::denies()` and `Gate::check()` return booleans. `Gate::inspect()` returns a response. Before reporting an ignored result, verify that a denied caller can still reach the operation. Check branches, `Gate::authorize()`, middleware, form requests and services for the same ability and resource. Skip diagnostics alone and unresolved paths.
 - Insecure resource access: missing ownership checks on update/delete/show.
 - Missing policies/gates where the app has clear resource ownership.
-- Mass assignment risks: unguarded models or over-permissive `$fillable` combined with direct request input.
+- For mass assignment (AUD-SEC-002), identify the write receiver. Check effective guards on model instances. A direct Eloquent builder `update()` bypasses `$fillable` and `$guarded`. Trace a client-controlled field to a sensitive column the caller cannot set legitimately. Check allowlists and trusted server assignments. Withhold findings for unresolved mappings.
 - Unsafe validation assumptions: trusting `required`/client-side checks, missing server-side validation on critical fields.
 - Sensitive data exposure: secrets or personal data in responses, logs, exceptions, or dumps.
 - Unsafe configuration usage: `APP_DEBUG` assumptions, hardcoded credentials, env values echoed.
@@ -42,7 +42,7 @@ php artisan auditor:rules --domain=security --applicable
 - Known vulnerable dependencies. Inspect `composer_audit.advisories`, `ignored_advisories`, `abandoned`, `filter` (which may include malware lists), and `cooldown` independently. A non-empty `unreachable_repositories` list means results are incomplete, even if no advisories were reported. `dependencies.composer_audit` is **on by default**. Use it for `AUD-DEP-001` when `available` is true. If `available` is false, read `reason` or run `composer audit --format=json` yourself — do not treat an empty payload as “no advisories”. Set `laravel-auditor.context.composer_audit` to `false` only when you need to skip the shell-out.
 - Command injection (AUD-SEC-015): trace request/job/file data into shell invocation sinks and establish whether it enters a shell command or a safely separated argument array.
 - Known vulnerable production npm dependencies when `context.npm_audit` is enabled. Use `dependencies.npm_audit` for `AUD-DEP-007`; an unavailable scan must not be reported as clean.
-- Queued jobs that serialize Eloquent models with hidden/sensitive attributes (`AUD-QUE-002`).
+- For queue payloads (AUD-QUE-002), trace sensitive fields through serialization to a persisted, readable payload. `SerializesModels` normally converts a direct model property to an identifier. Check separate raw fields, custom serialization, effective `ShouldBeEncrypted` protection and access to the queue store. Withhold findings based on hidden model fields alone. Never include real values or raw payloads.
 
 When these packages are installed, also apply their packs (`auditor:rules --applicable`): Livewire (`AUD-LW-*`), Filament (`AUD-FIL-*`), Inertia (`AUD-IN-*`), Sanctum (`AUD-API-*`).
 
@@ -58,6 +58,7 @@ Every security finding needs at least:
 - The specific route/controller/model file and line/range.
 - The relevant middleware/policy/gate (or the absence of one).
 - What the attacker-controlled input is, when applicable.
+- For signed URLs (AUD-SEC-008), compare the signed path and query with middleware exclusions or `hasValidSignatureWhileIgnoring`. Trace an editable ignored key to a sensitive decision without independent authorization. Skip benign pagination, tracking and rejected signatures.
 
 ## False positives
 
