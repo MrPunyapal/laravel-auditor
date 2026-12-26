@@ -18,9 +18,8 @@ use Throwable;
 /**
  * Inspects the application's Eloquent models and their declared metadata.
  *
- * Model metadata (table, fillable, guarded, casts) is read from the model's
- * public API rather than guessed. Relationship methods are detected via
- * reflection and reported without invoking queries.
+ * Getters run on a constructor-free instance. Guard attribute names and
+ * relationship methods are inspected without invoking them.
  */
 final class ModelsCollector implements ContextCollector, FilterableCollector
 {
@@ -36,7 +35,7 @@ final class ModelsCollector implements ContextCollector, FilterableCollector
 
     public function description(): string
     {
-        return 'Inspect Eloquent models: table names, fillable/guarded, casts, and declared relationships. Optional filters: class, table (substring).';
+        return 'Inspect Eloquent tables, casts and relationships. Constructor-free fillable/guarded values may be incomplete. Check mass_assignment for partial attribute evidence. Optional filters: class, table (substring).';
     }
 
     public function filters(): array
@@ -107,9 +106,7 @@ final class ModelsCollector implements ContextCollector, FilterableCollector
             try {
                 $models[] = $this->inspect($class);
             } catch (Throwable) {
-                // Skip models whose constructor cannot be satisfied in the
-                // current container context (e.g. required parameters, side
-                // effects). The collector must not crash on one bad model.
+                // A custom getter may require initialized state. Skip only that model.
             }
         }
 
@@ -215,7 +212,51 @@ final class ModelsCollector implements ContextCollector, FilterableCollector
             'relationships' => $this->relationships($class),
         ];
 
+        $attributes = $this->guardAttributes($reflection);
+
+        if ($attributes !== []) {
+            $data['mass_assignment'] = ['status' => 'partial', 'attributes' => $attributes];
+        }
+
         return $data;
+    }
+
+    /**
+     * Only inspect names. Even reading attribute arguments can execute a
+     * nested "new" expression. Declarations do not establish precedence.
+     *
+     * @param  ReflectionClass<Model>  $reflection
+     * @return list<string>
+     */
+    private function guardAttributes(ReflectionClass $reflection): array
+    {
+        if (! (new ReflectionClass(Model::class))->hasMethod('initializeGuardsAttributes')) {
+            return [];
+        }
+
+        $names = [];
+
+        do {
+            foreach ([$reflection, ...$reflection->getTraits()] as $source) {
+                foreach ($source->getAttributes() as $attribute) {
+                    $name = match (strtolower($attribute->getName())) {
+                        'illuminate\\database\\eloquent\\attributes\\fillable' => 'Fillable',
+                        'illuminate\\database\\eloquent\\attributes\\guarded' => 'Guarded',
+                        'illuminate\\database\\eloquent\\attributes\\unguarded' => 'Unguarded',
+                        default => null,
+                    };
+
+                    if ($name !== null) {
+                        $names[$name] = true;
+                    }
+                }
+            }
+        } while ($reflection = $reflection->getParentClass());
+
+        $attributes = array_keys($names);
+        sort($attributes);
+
+        return $attributes;
     }
 
     /**
