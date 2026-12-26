@@ -83,6 +83,18 @@ Every rule specifies what evidence is required to support a finding. The agent m
 
 This is the core design constraint. Few high-quality rules beat a noisy catalog. Every shipped rule must meet the evidence-first standard. The package does not execute rules; the agent does.
 
+## Authorization decisions
+
+For `AUD-SEC-001`, trace what happens when the caller lacks permission. This handler returns the report even if the gate denies access.
+
+```php
+Gate::allows('view', $report);
+
+return $report;
+```
+
+Use `Gate::authorize('view', $report)` to throw on denial, or explicitly stop the request when access is denied. Check the route middleware, form request and service layer first. Report the discarded decision only if the caller can still obtain the protected report. An unused result alone is insufficient evidence.
+
 ## Performance auditing
 
 Performance rules are **context-gated**: a suspicious shape alone is not a finding. The agent must walk the pipeline
