@@ -52,6 +52,25 @@ Git metadata describes the checkout when the review runs. It cannot authenticate
 
 `auditor:install` copies embedded skills into `.agents/skills/` for `codex` or `.claude/skills/` for `claude`. It supports a project `--root` and a no-write `--dry-run`. Repeating an installation preserves identical files. A conflicting file stops installation and preserves its content.
 
+## Moving or renaming a queued job
+
+Portable observations omit queued job names. In Laravel Rust 0.5.0,
+[`Job::NAME`](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/job.rs#L22-L29)
+defaults to the type path. The [worker resolves the stored name](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/payload.rs#L166-L184)
+before restoring the job. A module move can therefore strand earlier
+jobs even if `handle` stays the same.
+
+Compare the old producer's name with the names registered by each worker
+that can receive its jobs. Check the reverse direction during a rolling
+deployment. If the old name was `app::jobs::SendReceipt`, preserve that
+exact value with `#[job(name = "app::jobs::SendReceipt")]` on the renamed
+type's `impl`. Keep names unique within the worker build.
+
+Verify with synthetic prior-version data in isolation. Check both name
+resolution and decoding. Keep one missing-name case as a negative control.
+A rename alone cannot establish failed work. Check for a retained handler,
+separate queues or a verified drain before reporting deployment risk.
+
 ## First audit
 
 Install the Codex or Claude skill using the commands above, capture relevant evidence in a trusted application (see [context and snapshots](context.md)), then ask your coding agent to apply the installed audit workflow, verify evidence in source, and write shared-schema findings. Use `auditor:review` to combine saved observations and any findings or artifacts that apply. Do not interpret a successful comparison as a clean audit.
