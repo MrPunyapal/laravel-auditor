@@ -99,6 +99,8 @@ final class GitStatus
             'status',
             '--porcelain=v1',
             '-z',
+            // Keep both sides of staged moves visible to independent path filters.
+            '--no-renames',
             '--untracked-files='.($includeUntracked ? 'all' : 'no'),
             '--ignored=no',
         ]);
