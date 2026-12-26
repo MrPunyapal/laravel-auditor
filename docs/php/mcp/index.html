@@ -122,6 +122,20 @@
 </tr>
 </tbody>
 </table></div>
+<p>The <code>models</code> tool and <code>php artisan auditor:context models</code> read <code>fillable</code>
+and <code>guarded</code> through getters on a constructor-free instance. Laravel 13
+can apply guard attributes later. For example, a model with
+<code>#[Fillable(['title'])]</code> can report an empty <code>fillable</code> list.</p>
+<p>On frameworks with the native guard initializer, affected model rows add
+one optional field. Existing fields keep their values and types.</p>
+<pre class="phiki language-json github-light phiki-themes github-dark" data-language="json" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token">{</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">mass_assignment</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token">{</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">status</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">partial</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">,</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">attributes</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">"</span><span class="token">:</span><span class="token"> </span><span class="token">[</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Fillable</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">]</span><span class="token"> </span><span class="token">}</span><span class="token"> </span><span class="token">}</span><span class="token">
+</span></span></code></pre>
+<p>The list contains distinct <code>Fillable</code>, <code>Guarded</code> and <code>Unguarded</code> names
+found on the class, its ancestors or their directly used traits. Auditor
+does not evaluate their arguments or resolve precedence. The field is
+absent on Laravel 12 and when no matching declaration is found. Absence
+does not establish runtime policy. Check the model, overrides and actual
+write path before deciding which fields the caller can change.</p>
 <p>The <code>database_schema</code> response includes <code>snapshot_complete</code>. When it is <code>false</code>, the ordinary schema inventory remains available, but SQLite contains generated/hidden columns or partial/expression indexes that cannot be represented completely. Do not treat those details as absent; <code>auditor:snapshot --schema</code> fails closed for incomplete schema metadata.</p>
 <h2 id="optional-filters">Optional filters</h2>
 <p>Four tools accept optional read-only filter arguments so an agent can verify a focused slice instead of pulling the whole inventory. Calling a tool without arguments returns the complete payload exactly as before.</p>
