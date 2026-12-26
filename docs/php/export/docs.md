@@ -1210,6 +1210,13 @@ An inspected empty Jobs directory or a Jobs entry confirmed absent by inspecting
 
 Collection reads source as text without loading job classes or running job code. The output includes declaration identifiers only and excludes paths, source text and operational queue values. The inventory cannot establish dispatch, inherited behavior, uniqueness or broker activity.
 
+For `AUD-QUE-002`, the snapshot cannot establish what a queue stores.
+`SerializesModels` normally replaces a direct model property with an
+identifier, while a separate token property can survive serialization.
+Check the actual driver and reader permissions. Verify command encryption
+with synthetic data in isolation. Even when `ShouldBeEncrypted` is effective,
+review any separate metadata independently. Keep raw payloads out of reports.
+
 Capture before and after application metadata:
 
 ~~~bash
