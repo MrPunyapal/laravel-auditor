@@ -24,7 +24,7 @@ php artisan auditor:rules --domain=security --applicable
 - For authorization gaps (AUD-SEC-001), trace whether denial stops the sensitive read or write. `Gate::allows()`, `Gate::denies()` and `Gate::check()` return booleans. `Gate::inspect()` returns a response. Before reporting an ignored result, verify that a denied caller can still reach the operation. Check branches, `Gate::authorize()`, middleware, form requests and services for the same ability and resource. Skip diagnostics alone and unresolved paths.
 - Insecure resource access: missing ownership checks on update/delete/show.
 - Missing policies/gates where the app has clear resource ownership.
-- Mass assignment risks: unguarded models or over-permissive `$fillable` combined with direct request input.
+- For mass assignment (AUD-SEC-002), identify the write receiver. Check effective guards on model instances. A direct Eloquent builder `update()` bypasses `$fillable` and `$guarded`. Trace a client-controlled field to a sensitive column the caller cannot set legitimately. Check allowlists and trusted server assignments. Withhold findings for unresolved mappings.
 - Unsafe validation assumptions: trusting `required`/client-side checks, missing server-side validation on critical fields.
 - Sensitive data exposure: secrets or personal data in responses, logs, exceptions, or dumps.
 - Unsafe configuration usage: `APP_DEBUG` assumptions, hardcoded credentials, env values echoed.
