@@ -873,6 +873,18 @@ Every rule specifies what evidence is required to support a finding. The agent m
 
 This is the core design constraint. Few high-quality rules beat a noisy catalog. Every shipped rule must meet the evidence-first standard. The package does not execute rules; the agent does.
 
+## Authorization decisions
+
+For `AUD-SEC-001`, trace what happens when the caller lacks permission. This handler returns the report even if the gate denies access.
+
+```php
+Gate::allows('view', $report);
+
+return $report;
+```
+
+Use `Gate::authorize('view', $report)` to throw on denial, or explicitly stop the request when access is denied. Check the route middleware, form request and service layer first. Report the discarded decision only if the caller can still obtain the protected report. An unused result alone is insufficient evidence.
+
 ## Performance auditing
 
 Performance rules are **context-gated**: a suspicious shape alone is not a finding. The agent must walk the pipeline
@@ -896,6 +908,22 @@ $count = $users->count();
 Every optimization recommendation must be verified as semantically equivalent for this exact usage — collection reuse, accessors and casts, comparison strictness, custom collection classes, and model requirements all gate the rewrite. Findings describe impact by mechanism ("avoids transferring every matching row into PHP"), never with invented multipliers.
 
 The `laravel-audit-performance` skill carries the full methodology, severity guidance, and checklist; `guidelines/performance.md` defines the finding contract.
+
+## Mass assignment and builder updates
+
+For `AUD-SEC-002`, identify the receiver before relying on model guards.
+An instance update uses `fill()`. An Eloquent builder writes the supplied
+columns directly, even when the query targets one record. For example,
+if only the display name is editable, use a validated form request to
+limit the update after authorizing access to the profile.
+
+```php
+Profile::query()->whereKey($profile->getKey())
+    ->update($request->safe()->only(['display_name']));
+```
+
+A row filter limits which profiles change. Check the column map separately.
+Report a risk only when untrusted input can change a protected field.
 
 ## Writing custom rules
 
@@ -1181,6 +1209,13 @@ The inventory includes unconditional, namespace-level named concrete classes tha
 An inspected empty Jobs directory or a Jobs entry confirmed absent by inspecting its application parent yields an observed empty inventory. An inaccessible, uncertain, linked or non-directory root yields unavailable evidence. The collector checks paths and reads bounded files from the current working tree. Capture against a stable tree because these checks and reads do not form an atomic filesystem snapshot.
 
 Collection reads source as text without loading job classes or running job code. The output includes declaration identifiers only and excludes paths, source text and operational queue values. The inventory cannot establish dispatch, inherited behavior, uniqueness or broker activity.
+
+For `AUD-QUE-002`, the snapshot cannot establish what a queue stores.
+`SerializesModels` normally replaces a direct model property with an
+identifier, while a separate token property can survive serialization.
+Check the actual driver and reader permissions. Verify command encryption
+with synthetic data in isolation. Even when `ShouldBeEncrypted` is effective,
+review any separate metadata independently. Keep raw payloads out of reports.
 
 Capture before and after application metadata:
 
