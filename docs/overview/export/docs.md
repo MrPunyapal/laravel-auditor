@@ -15,7 +15,7 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 
 | Package | Published version | Framework and toolchain | Start here |
 | --- | --- | --- | --- |
-| PHP | [v0.10.0](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.10.0) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
+| PHP | [v0.11.0](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.0) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
 | Rust | [0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) | Laravel Rust 0.5.x on Rust 1.99+. [0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust 0.4.x. [0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) supports Laravel Rust 0.2.x. Historical 0.1.0 requires Laravel Rust `=0.1.5` | [Rust installation](../rust/installation.md) |
 | Go | [v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) | Laravel Go v0.5.0 on Go 1.27+. [v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) targets Laravel Go v0.4.0. [v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) targets Laravel Go v0.2.0. | [Go installation](../go/installation.md) |
 
@@ -54,7 +54,7 @@ Install only for development and audit trusted application code. Application boo
 
 # Multi-language architecture
 
-PHP v0.10.0, [Rust 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) and [Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) are published independently. The native packages share portable observation v1.
+PHP v0.11.0, [Rust 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) and [Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) are published independently. The native packages share portable observation v1.
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
@@ -377,7 +377,7 @@ This guide is a maintainer runbook for independent package releases. Published v
 
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
-| Composer | v0.10.0 | [v0.10.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.10.0) | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.10.0); fresh Composer dist install verified with Illuminate Support 13 |
+| Composer | v0.11.0 | [v0.11.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.11.0) | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.0); fresh Composer dist install verified with Illuminate Support 13.49.0 |
 | Cargo | 0.4.1 | [rust/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.1) · Laravel Rust 0.5.x and Rust 1.99+; Trusted Publishing, archive and clean consumer verified |
 | Go modules | v0.4.1 | [packages/go/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · Laravel Go v0.5.0 and Go 1.27+; public proxy and clean consumer verified |
 
