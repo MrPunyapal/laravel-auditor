@@ -843,6 +843,20 @@ The current catalog has 87 rules across six core domains:
 | Testing | Missing meaningful coverage, weak tests, missing authorization tests |
 | Conventions | Version-inappropriate APIs, reinvented framework features |
 
+### Signed links and validation
+
+For `AUD-SEC-008`, compare the link as issued with the parameters the
+handler trusts. Suppose an invitation signs the team path and invitation
+ID. If `hasValidSignatureWhileIgnoring(['role'])` accepts an appended
+`role=owner`, check whether the handler grants that role. A role from
+the stored invitation or an independent permission check can prevent
+the escalation.
+
+Prefer deriving the role from the invitation. If it must travel in the
+link, include it when signing, verify it without excluding it and read
+it with `$request->query('role')`. Excluding a presentation-only `page`
+or tracking value is harmless when it cannot affect access.
+
 ## Ecosystem packs
 
 Most ecosystem packs apply only when the matching package is installed. Those packs are included in `--applicable` only when the required package is detected. Queue rules have no package constraint and always apply:

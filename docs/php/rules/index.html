@@ -109,6 +109,17 @@
 </tr>
 </tbody>
 </table></div>
+<h3 id="signed-links-and-validation">Signed links and validation</h3>
+<p>For <code>AUD-SEC-008</code>, compare the link as issued with the parameters the
+handler trusts. Suppose an invitation signs the team path and invitation
+ID. If <code>hasValidSignatureWhileIgnoring(['role'])</code> accepts an appended
+<code>role=owner</code>, check whether the handler grants that role. A role from
+the stored invitation or an independent permission check can prevent
+the escalation.</p>
+<p>Prefer deriving the role from the invitation. If it must travel in the
+link, include it when signing, verify it without excluding it and read
+it with <code>$request-&gt;query('role')</code>. Excluding a presentation-only <code>page</code>
+or tracking value is harmless when it cannot affect access.</p>
 <h2 id="ecosystem-packs">Ecosystem packs</h2>
 <p>Most ecosystem packs apply only when the matching package is installed. Those packs are included in <code>--applicable</code> only when the required package is detected. Queue rules have no package constraint and always apply:</p>
 <div class="table-scroll"><table>
@@ -207,7 +218,7 @@ Report a risk only when untrusted input can change a protected field.</p>
             </article>
             <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../mcp/"><span>Previous</span><strong>MCP tools</strong></a><a class="pager-link pager-link-next" href="../findings/"><span>Next</span><strong>Findings and reports</strong></a></nav>
         </main>
-        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#list-rules" data-docsmith-toc-link="list-rules">List rules</a><a class="toc-link toc-link-level-2" href="#core-domains" data-docsmith-toc-link="core-domains">Core domains</a><a class="toc-link toc-link-level-2" href="#ecosystem-packs" data-docsmith-toc-link="ecosystem-packs">Ecosystem packs</a><a class="toc-link toc-link-level-2" href="#severity-and-confidence" data-docsmith-toc-link="severity-and-confidence">Severity and confidence</a><a class="toc-link toc-link-level-2" href="#evidence-first-principle" data-docsmith-toc-link="evidence-first-principle">Evidence-first principle</a><a class="toc-link toc-link-level-2" href="#authorization-decisions" data-docsmith-toc-link="authorization-decisions">Authorization decisions</a><a class="toc-link toc-link-level-2" href="#performance-auditing" data-docsmith-toc-link="performance-auditing">Performance auditing</a><a class="toc-link toc-link-level-2" href="#mass-assignment-and-builder-updates" data-docsmith-toc-link="mass-assignment-and-builder-updates">Mass assignment and builder updates</a><a class="toc-link toc-link-level-2" href="#writing-custom-rules" data-docsmith-toc-link="writing-custom-rules">Writing custom rules</a></nav></aside>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#list-rules" data-docsmith-toc-link="list-rules">List rules</a><a class="toc-link toc-link-level-2" href="#core-domains" data-docsmith-toc-link="core-domains">Core domains</a><a class="toc-link toc-link-level-3" href="#signed-links-and-validation" data-docsmith-toc-link="signed-links-and-validation">Signed links and validation</a><a class="toc-link toc-link-level-2" href="#ecosystem-packs" data-docsmith-toc-link="ecosystem-packs">Ecosystem packs</a><a class="toc-link toc-link-level-2" href="#severity-and-confidence" data-docsmith-toc-link="severity-and-confidence">Severity and confidence</a><a class="toc-link toc-link-level-2" href="#evidence-first-principle" data-docsmith-toc-link="evidence-first-principle">Evidence-first principle</a><a class="toc-link toc-link-level-2" href="#authorization-decisions" data-docsmith-toc-link="authorization-decisions">Authorization decisions</a><a class="toc-link toc-link-level-2" href="#performance-auditing" data-docsmith-toc-link="performance-auditing">Performance auditing</a><a class="toc-link toc-link-level-2" href="#mass-assignment-and-builder-updates" data-docsmith-toc-link="mass-assignment-and-builder-updates">Mass assignment and builder updates</a><a class="toc-link toc-link-level-2" href="#writing-custom-rules" data-docsmith-toc-link="writing-custom-rules">Writing custom rules</a></nav></aside>
     </div>
     <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
     <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
