@@ -83,6 +83,18 @@ Every rule specifies what evidence is required to support a finding. The agent m
 
 This is the core design constraint. Few high-quality rules beat a noisy catalog. Every shipped rule must meet the evidence-first standard. The package does not execute rules; the agent does.
 
+## Authorization decisions
+
+For `AUD-SEC-001`, trace what happens when the caller lacks permission. This handler returns the report even if the gate denies access.
+
+```php
+Gate::allows('view', $report);
+
+return $report;
+```
+
+Use `Gate::authorize('view', $report)` to throw on denial, or explicitly stop the request when access is denied. Check the route middleware, form request and service layer first. Report the discarded decision only if the caller can still obtain the protected report. An unused result alone is insufficient evidence.
+
 ## Performance auditing
 
 Performance rules are **context-gated**: a suspicious shape alone is not a finding. The agent must walk the pipeline
@@ -106,6 +118,22 @@ $count = $users->count();
 Every optimization recommendation must be verified as semantically equivalent for this exact usage — collection reuse, accessors and casts, comparison strictness, custom collection classes, and model requirements all gate the rewrite. Findings describe impact by mechanism ("avoids transferring every matching row into PHP"), never with invented multipliers.
 
 The `laravel-audit-performance` skill carries the full methodology, severity guidance, and checklist; `guidelines/performance.md` defines the finding contract.
+
+## Mass assignment and builder updates
+
+For `AUD-SEC-002`, identify the receiver before relying on model guards.
+An instance update uses `fill()`. An Eloquent builder writes the supplied
+columns directly, even when the query targets one record. For example,
+if only the display name is editable, use a validated form request to
+limit the update after authorizing access to the profile.
+
+```php
+Profile::query()->whereKey($profile->getKey())
+    ->update($request->safe()->only(['display_name']));
+```
+
+A row filter limits which profiles change. Check the column map separately.
+Report a risk only when untrusted input can change a protected field.
 
 ## Writing custom rules
 
