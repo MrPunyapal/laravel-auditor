@@ -39,6 +39,8 @@ The V1 rules intentionally favor a smaller, trustworthy set over volume. See the
 
 `AUD-SEC-002` also covers direct Eloquent builder updates. A restrictive `$fillable` protects instance mass assignment only. Identify a sensitive column the client can set without permission before reporting.
 
+`AUD-SEC-011` requires a state change reachable from an untrusted origin using browser credentials or creating an unwanted session. Check Laravel 13 origin verification and token fallback before reporting a missing token.
+
 ## Performance
 
 | ID | Name | Severity | Confidence |
