@@ -75,7 +75,7 @@ For `teams/{team}/posts/{post:slug}`, the normalized URI loses `:slug`. With a b
 
 ## Optional filters
 
-Four tools accept optional read-only filter arguments so an agent can verify a focused slice instead of pulling the whole inventory. Calling a tool without arguments returns the complete payload exactly as before.
+Four tools accept optional read-only filter arguments so an agent can verify a focused slice instead of pulling the whole inventory. Calling a tool without arguments returns the full unfiltered inventory, including any optional fields that apply.
 
 | Tool | Filter | Matches |
 | --- | --- | --- |
