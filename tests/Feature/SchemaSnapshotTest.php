@@ -171,6 +171,11 @@ it('withholds SQLite snapshots when the same unique key has unrepresentable sema
             ->and($context['tables'][0]['indexes'][0]['name'])->toBe('auditor_key')
             ->and(fn () => $builder->capture(withSchema: true))
             ->toThrow(RuntimeException::class, 'cannot be captured completely');
+
+        $this->artisan('auditor:snapshot', ['--schema' => true])
+            ->expectsOutputToContain('cannot be captured completely')
+            ->assertFailed();
+        $this->artisan('auditor:snapshot')->assertSuccessful();
     } finally {
         Schema::dropIfExists('auditor_key_shape');
     }
