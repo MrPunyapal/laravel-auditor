@@ -231,10 +231,26 @@ final class DatabaseSchemaCollector implements ContextCollector, FilterableColle
                     $snapshotComplete = false;
                 }
 
-                $details = $connection->select("PRAGMA index_info({$this->quoteIdentifier($name)})");
+                $details = $connection->select("PRAGMA index_xinfo({$this->quoteIdentifier($name)})");
                 $columns = [];
 
                 foreach ($details as $detail) {
+                    // Auxiliary rowid or primary-key columns are not part of the declared key.
+                    if (in_array($detail->key ?? null, [0, '0'], true)) {
+                        continue;
+                    }
+
+                    if (! in_array($detail->key ?? null, [1, '1'], true)) {
+                        $snapshotComplete = false;
+
+                        continue;
+                    }
+
+                    if (! in_array($detail->desc ?? null, [0, '0'], true) ||
+                        strcasecmp((string) ($detail->coll ?? ''), 'BINARY') !== 0) {
+                        $snapshotComplete = false;
+                    }
+
                     $column = $detail->name ?? null;
 
                     if (! is_string($column) || $column === '') {
@@ -244,6 +260,10 @@ final class DatabaseSchemaCollector implements ContextCollector, FilterableColle
                     }
 
                     $columns[] = $column;
+                }
+
+                if ($columns === []) {
+                    $snapshotComplete = false;
                 }
 
                 $indexes[] = [
