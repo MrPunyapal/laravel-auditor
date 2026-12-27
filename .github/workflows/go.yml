@@ -11,8 +11,18 @@ on:
 permissions:
   contents: read
 
+env:
+  GOWORK: 'off'
+  GOTOOLCHAIN: local
+
 jobs:
   portable:
+    strategy: &frameworks
+      fail-fast: false
+      matrix:
+        framework: ['v0.5.0', 'v0.7.0']
+    env: &target
+      FRAMEWORK: ${{ matrix.framework }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -34,6 +44,24 @@ jobs:
           go mod tidy -diff
           go mod verify
           test "$(go list -m go.laravel.com)" = "go.laravel.com v0.5.0"
+      - &select-framework
+        name: Select and verify exact Laravel Go
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$FRAMEWORK" in
+            v0.5.0) calls=0 ;;
+            v0.7.0) calls=1
+              go mod edit -require="go.laravel.com@$FRAMEWORK"
+              go mod tidy ;;
+            *) exit 1 ;;
+          esac
+          go mod verify
+          test "$(go list -m go.laravel.com)" = "go.laravel.com $FRAMEWORK"
+          log="$(mktemp)"
+          go test -count=1 -v -run '^TestRouteDisclosureBoundary$' . | tee "$log"
+          grep -F -- "--- PASS: TestRouteDisclosureBoundary " "$log"
+          grep -F "Laravel Go ${FRAMEWORK#v}: $calls ForRoute calls per fixture listing" "$log"
       - name: Native package integration
         run: go test -v ./...
       - name: Portable contract tests
@@ -55,7 +83,9 @@ jobs:
           go mod init example.com/auditor-consumer
           go mod edit -require=github.com/MrPunyapal/laravel-auditor/packages/go@v0.0.0
           go mod edit -replace=github.com/MrPunyapal/laravel-auditor/packages/go="$module"
+          go mod edit -require="go.laravel.com@$FRAMEWORK"
           go mod tidy
+          test "$(go list -m go.laravel.com)" = "go.laravel.com $FRAMEWORK"
           go build -tags auditor -o enabled .
           go build -o default .
           ./enabled auditor:compare --help
@@ -85,6 +115,7 @@ jobs:
           version=v0.0.0-auditorci
           scratch="$(mktemp -d)"
           git clone --no-hardlinks "$GITHUB_WORKSPACE" "$scratch/source"
+          test "$(git -C "$scratch/source" rev-parse HEAD)" = "$GITHUB_SHA"
           git -C "$scratch/source" tag "packages/go/$version"
           export GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0="url.file://$scratch/source.insteadOf"
@@ -97,6 +128,7 @@ jobs:
           cd "$scratch/consumer"
           go mod init example.com/versioned-auditor-consumer
           go mod edit -require="$module@$version"
+          go mod edit -require="go.laravel.com@$FRAMEWORK"
           go mod download -json "$module@$version" > download.json
           python3 - <<'PY'
           import json
@@ -120,9 +152,14 @@ jobs:
           print("Verified actual versioned nested module archive")
           PY
           go mod tidy
+          go mod verify
+          test "$(go list -m "$module")" = "$module $version"
+          test "$(go list -m go.laravel.com)" = "go.laravel.com $FRAMEWORK"
+          go mod edit -json | python3 -c 'import json,sys; sys.exit(bool(json.load(sys.stdin).get("Replace")))'
           go build -tags auditor -o enabled .
           go version -m enabled | grep -F "$module"
           ./enabled auditor:snapshot > snapshot.json
+          python3 -c 'import json,sys; sys.exit(json.load(open("snapshot.json"))["producer"]["framework_version"] != sys.argv[1])' "$FRAMEWORK"
           ./enabled auditor:compare snapshot.json snapshot.json > comparison.json
           git init -q
           git -c user.name=Synthetic -c user.email=synthetic@example.invalid -c core.hooksPath= commit --allow-empty -qm fixture
@@ -137,6 +174,7 @@ jobs:
           assert len(result) == 6
           assert all(section == {"status": "not_requested"} for section in result.values())
           PY
+          python3 "$GITHUB_WORKSPACE/.github/scripts/go_consumer.py" "$version" "$FRAMEWORK"
       - name: Formatting
         run: |
           files="$(gofmt -l .)"
@@ -150,11 +188,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest]
+        framework: ['v0.5.0', 'v0.7.0']
         include:
           - os: ubuntu-latest
             go: '1.27.0'
           - os: windows-latest
             go: '1.27.x'
+    env: *target
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -166,11 +207,14 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
           cache: false
+      - *select-framework
       - run: go test ./...
       - run: go build -tags auditor ./examples/consumer
       - run: go build ./examples/consumer
 
   database:
+    strategy: *frameworks
+    env: *target
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -212,7 +256,16 @@ jobs:
         with:
           go-version-file: packages/go/go.mod
           cache: false
-      - run: go test -run '^Test(CatalogAndMigrationLedger|PostgresSameNamedTables)$' -count=1 -v .
+      - *select-framework
+      - shell: bash
+        run: |
+          set -euo pipefail
+          log="$(mktemp)"
+          go test -run '^Test(CatalogAndMigrationLedger|PostgresSameNamedTables)$' -count=1 -v . | tee "$log"
+          for db in sqlite pgsql mysql mariadb; do
+            grep -F -- "--- PASS: TestCatalogAndMigrationLedger/$db " "$log"
+          done
+          grep -F -- '--- PASS: TestPostgresSameNamedTables ' "$log"
         env:
           AUDITOR_TEST_POSTGRES: postgres://auditor:fixture@127.0.0.1:5432/auditor_fixture?sslmode=disable
           AUDITOR_TEST_MYSQL: mysql://auditor:fixture@127.0.0.1:3306/auditor_fixture
@@ -228,7 +281,14 @@ jobs:
           docker exec "${{ job.services.mysql.id }}" mysql -uroot -pfixture-root -e \
             'SET SESSION sql_generate_invisible_primary_key = ON; CREATE TABLE auditor_fixture.audit_generated_key (payload int) ENGINE=InnoDB;'
       - name: Verify restricted catalog coverage
-        run: go test -run '^Test(RestrictedCatalog|MySQLGeneratedInvisiblePrimaryKey)$' -count=1 -v .
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$(mktemp)"
+          go test -run '^Test(RestrictedCatalog|MySQLGeneratedInvisiblePrimaryKey)$' -count=1 -v . | tee "$log"
+          for case_name in RestrictedCatalog/{mysql,mariadb} MySQLGeneratedInvisiblePrimaryKey/{ON,OFF}; do
+            grep -F -- "--- PASS: Test$case_name " "$log"
+          done
         env:
           AUDITOR_TEST_MYSQL_RESTRICTED: mysql://auditor_restricted:fixture@127.0.0.1:3306/auditor_fixture
           AUDITOR_TEST_MARIADB_RESTRICTED: mariadb://auditor_restricted:fixture@127.0.0.1:3307/auditor_fixture
