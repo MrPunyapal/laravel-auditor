@@ -172,6 +172,30 @@ Commands print JSON to standard output except for the installer and CI policy ga
 
 Review supported findings against [the embedded methodology](https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/resources/methodology.md). The package reports structural facts and composes supplied evidence. Application-specific correctness, authorization outcomes and deployment safety require independent verification.
 
+## Moving or renaming a queued job
+
+Portable observations omit queued job names. In Laravel Go 0.5.0,
+[the default name](https://github.com/laravel/go-framework/blob/3d3bdf82ab65f12043e4e67ca4ea929e4edaf9aa/queue/job.go#L394-L403)
+includes the package path and type. The [worker looks up that stored name](https://github.com/laravel/go-framework/blob/3d3bdf82ab65f12043e4e67ca4ea929e4edaf9aa/queue/worker.go#L430-L435)
+before running the handler. Moving a type between packages can therefore
+affect already queued work even if `Handle` stays the same.
+
+Compare the old producer's name with the names registered by each worker
+that can receive its jobs. Include package registrations and check the
+reverse direction during a rolling deployment. For example, if the old
+name was `app/jobs.SendReceipt`, the renamed type can keep it with a
+[`JobName` method](https://github.com/laravel/go-framework/blob/3d3bdf82ab65f12043e4e67ca4ea929e4edaf9aa/queue/job.go#L264-L272)
+on the value actually registered.
+
+```go
+func (EmailReceipt) JobName() string { return "app/jobs.SendReceipt" }
+```
+
+Verify with synthetic prior-version data in isolation. Check both name
+resolution and decoding. Keep one missing-name case as a negative control.
+A rename alone cannot establish failed work. Check for a retained handler,
+separate queues or a verified drain before reporting deployment risk.
+
 ## First audit
 
 ```sh

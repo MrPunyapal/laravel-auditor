@@ -67,6 +67,24 @@ link, include it when signing, verify it without excluding it and read
 it with `$request->query('role')`. Excluding a presentation-only `page`
 or tracking value is harmless when it cannot affect access.
 
+### Request forgery protection
+
+For `AUD-SEC-011`, identify a state change that an untrusted origin
+can trigger with the browser's credentials, or a login that can force
+the browser into an unwanted session. Check cookie delivery,
+the effective middleware stack, exclusions and independent defenses.
+
+Laravel 12 normally checks the session token on a protected POST.
+[Laravel 13](https://laravel.com/docs/13.x/csrf#origin-verification)
+accepts `Sec-Fetch-Site: same-origin` first and otherwise falls back
+to the token by default. With `originOnly`, failed origin checks stop
+the request even with a valid token. With `allowSameSite`, check which
+sibling origins can initiate requests. A missing token can cause a
+rejected submission without exposing the action.
+
+Laravel normally skips this middleware check in tests. A successful
+feature test alone cannot establish what a browser can do in production.
+
 ## Ecosystem packs
 
 Most ecosystem packs apply only when the matching package is installed. Those packs are included in `--applicable` only when the required package is detected. Queue rules have no package constraint and always apply:

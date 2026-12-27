@@ -882,7 +882,7 @@ How the scope is decided:
 - Evidence types decide what a file is. `file`, `migration`, and `test` references count as paths; `route`, `config`, `symbol`, `query`, `dependency`, and `log` never do. An unrecognized type falls back to the file extension, so a new type keeps working.
 - An absolute reference is resolved against the application base, so `/var/www/app/Models/User.php` matches `app/Models/User.php`.
 - A finding with no file reference at all is kept, including when the diff is empty. It cannot be proven unrelated to the change, and dropping it would hide a real problem.
-- A rename keeps both the old path and the new path, so a finding on either side stays in scope.
+- A rename keeps both the old path and the new path. For staged moves, `changed_files`, `review_scope` and `--dirty` count the deletion and addition separately, regardless of Git rename detection. Each path is filtered independently, so moving a file into an ignored directory still leaves the original path in scope.
 - The scope uses the same `changed_files.ignore` list and `changed_files.max_files` cap as the collector. `include_untracked` applies to `--dirty` only. Each run reports the base ref (when set), the file count, the scoped count, and the total.
 
 Both flags need `git` on the host. If the scope cannot be resolved, the command fails with the reason. A missing `--base` ref fails the same way: the command does not fall back to reporting every finding. If the change set is larger than `changed_files.max_files`, the command fails rather than gating on a truncated list.
@@ -1379,6 +1379,24 @@ Prefer deriving the role from the invitation. If it must travel in the
 link, include it when signing, verify it without excluding it and read
 it with `$request->query('role')`. Excluding a presentation-only `page`
 or tracking value is harmless when it cannot affect access.
+
+### Request forgery protection
+
+For `AUD-SEC-011`, identify a state change that an untrusted origin
+can trigger with the browser's credentials, or a login that can force
+the browser into an unwanted session. Check cookie delivery,
+the effective middleware stack, exclusions and independent defenses.
+
+Laravel 12 normally checks the session token on a protected POST.
+[Laravel 13](https://laravel.com/docs/13.x/csrf#origin-verification)
+accepts `Sec-Fetch-Site: same-origin` first and otherwise falls back
+to the token by default. With `originOnly`, failed origin checks stop
+the request even with a valid token. With `allowSameSite`, check which
+sibling origins can initiate requests. A missing token can cause a
+rejected submission without exposing the action.
+
+Laravel normally skips this middleware check in tests. A successful
+feature test alone cannot establish what a browser can do in production.
 
 ## Ecosystem packs
 
@@ -1964,7 +1982,9 @@ Treat indicators as **review prompts**, not verified vulnerability findings and 
 
 ## Optional migration source and database-driver review
 
-The structural comparison cannot tell which migration ran. To inspect recognized PHP calls in **explicitly selected** migration files, add one or more `--migration` options. Only files from Laravel's registered migration paths are accepted.
+The structural comparison cannot tell which migration ran. To inspect recognized PHP calls in **explicitly selected** migration files, add one or more `--migration` options.
+
+The `migrations` collector and `--migration` also recognize a regular `.php` file registered individually with Laravel's migrator inside the application base. This registration admits only that file. Missing files, symlink entries and single files outside the base are omitted. The inventory cannot establish which migrations ran or which paths a deployment selected.
 
 ~~~bash
 php artisan auditor:migration-risk before.json after.json \
@@ -2218,6 +2238,25 @@ Git metadata describes the checkout when the review runs. It cannot authenticate
 
 `auditor:install` copies embedded skills into `.agents/skills/` for `codex` or `.claude/skills/` for `claude`. It supports a project `--root` and a no-write `--dry-run`. Repeating an installation preserves identical files. A conflicting file stops installation and preserves its content.
 
+## Moving or renaming a queued job
+
+Portable observations omit queued job names. In Laravel Rust 0.5.0,
+[`Job::NAME`](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/job.rs#L22-L29)
+defaults to the type path. The [worker resolves the stored name](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/payload.rs#L166-L184)
+before restoring the job. A module move can therefore strand earlier
+jobs even if `handle` stays the same.
+
+Compare the old producer's name with the names registered by each worker
+that can receive its jobs. Check the reverse direction during a rolling
+deployment. If the old name was `app::jobs::SendReceipt`, preserve that
+exact value with `#[job(name = "app::jobs::SendReceipt")]` on the renamed
+type's `impl`. Keep names unique within the worker build.
+
+Verify with synthetic prior-version data in isolation. Check both name
+resolution and decoding. Keep one missing-name case as a negative control.
+A rename alone cannot establish failed work. Check for a retained handler,
+separate queues or a verified drain before reporting deployment risk.
+
 ## First audit
 
 Install the Codex or Claude skill using the commands above, capture relevant evidence in a trusted application (see [context and snapshots](context.md)), then ask your coding agent to apply the installed audit workflow, verify evidence in source, and write shared-schema findings. Use `auditor:review` to combine saved observations and any findings or artifacts that apply. Do not interpret a successful comparison as a clean audit.
@@ -2428,6 +2467,30 @@ Commands print JSON to standard output except for the installer and CI policy ga
 | `auditor:install AGENT` | Install the Go skill, methodology and workflow schemas from the module into the current project. Supported agent names are `codex`, `claude_code` and `copilot`. Repeating the same install is safe. Conflicting files cause an error. |
 
 Review supported findings against [the embedded methodology](https://github.com/MrPunyapal/laravel-auditor/blob/main/packages/go/resources/methodology.md). The package reports structural facts and composes supplied evidence. Application-specific correctness, authorization outcomes and deployment safety require independent verification.
+
+## Moving or renaming a queued job
+
+Portable observations omit queued job names. In Laravel Go 0.5.0,
+[the default name](https://github.com/laravel/go-framework/blob/3d3bdf82ab65f12043e4e67ca4ea929e4edaf9aa/queue/job.go#L394-L403)
+includes the package path and type. The [worker looks up that stored name](https://github.com/laravel/go-framework/blob/3d3bdf82ab65f12043e4e67ca4ea929e4edaf9aa/queue/worker.go#L430-L435)
+before running the handler. Moving a type between packages can therefore
+affect already queued work even if `Handle` stays the same.
+
+Compare the old producer's name with the names registered by each worker
+that can receive its jobs. Include package registrations and check the
+reverse direction during a rolling deployment. For example, if the old
+name was `app/jobs.SendReceipt`, the renamed type can keep it with a
+[`JobName` method](https://github.com/laravel/go-framework/blob/3d3bdf82ab65f12043e4e67ca4ea929e4edaf9aa/queue/job.go#L264-L272)
+on the value actually registered.
+
+```go
+func (EmailReceipt) JobName() string { return "app/jobs.SendReceipt" }
+```
+
+Verify with synthetic prior-version data in isolation. Check both name
+resolution and decoding. Keep one missing-name case as a negative control.
+A rename alone cannot establish failed work. Check for a retained handler,
+separate queues or a verified drain before reporting deployment risk.
 
 ## First audit
 
