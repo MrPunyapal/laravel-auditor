@@ -147,6 +147,39 @@ it('refuses SQLite generated columns rather than silently omitting their definit
     }
 });
 
+it('withholds SQLite snapshots when the same unique key has unrepresentable semantics', function (string $key, int $distinct) {
+    DB::statement('CREATE TABLE auditor_key_shape (tenant INTEGER, code TEXT)');
+
+    try {
+        DB::statement('CREATE UNIQUE INDEX auditor_key ON auditor_key_shape (tenant, code COLLATE binary ASC)');
+        DB::statement("INSERT INTO auditor_key_shape VALUES (1, 'A'), (1, 'a')");
+        $builder = app(SnapshotBuilder::class);
+        $before = $builder->capture(withSchema: true);
+        $table = collect($before['sections']['schema']['tables'])->firstWhere('name', 'auditor_key_shape');
+
+        expect($table['indexes'])->toBe([['name' => 'auditor_key', 'columns' => ['tenant', 'code'], 'unique' => true]]);
+
+        DB::statement('DELETE FROM auditor_key_shape');
+        DB::statement('DROP INDEX auditor_key');
+        DB::statement("CREATE UNIQUE INDEX auditor_key ON auditor_key_shape (tenant, {$key})");
+        DB::statement("INSERT OR IGNORE INTO auditor_key_shape VALUES (1, 'A'), (1, 'a')");
+        $context = app(DatabaseSchemaCollector::class)->collectFiltered(['table' => 'auditor_key_shape']);
+
+        expect(DB::table('auditor_key_shape')->count())->toBe($distinct)
+            ->and($context['available'])->toBeTrue()
+            ->and($context['snapshot_complete'])->toBeFalse()
+            ->and($context['tables'][0]['indexes'][0]['name'])->toBe('auditor_key')
+            ->and(fn () => $builder->capture(withSchema: true))
+            ->toThrow(RuntimeException::class, 'cannot be captured completely');
+    } finally {
+        Schema::dropIfExists('auditor_key_shape');
+    }
+})->with([
+    'case-insensitive uniqueness' => ['code COLLATE NOCASE', 1],
+    'descending second key' => ['code DESC', 2],
+    'expression key' => ['lower(code)', 1],
+]);
+
 it('refuses SQLite partial indexes rather than silently omitting their predicates', function () {
     Schema::create('auditor_partial_indexes', function (Blueprint $table): void {
         $table->integer('value');
