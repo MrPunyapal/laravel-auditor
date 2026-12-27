@@ -26,7 +26,7 @@ final class RoutesCollector implements ContextCollector, FilterableCollector
 
     public function description(): string
     {
-        return 'List the application routes with methods, URIs, names, and controllers. Optional filters: uri, name, action (substring), method (exact verb).';
+        return 'List the application routes with methods, URIs, names, controllers, and binding scope declarations. Optional filters: uri, name, action (substring), method (exact verb).';
     }
 
     public function filters(): array
@@ -71,7 +71,7 @@ final class RoutesCollector implements ContextCollector, FilterableCollector
         $routes = [];
 
         foreach ($this->router->getRoutes()->getRoutes() as $route) {
-            $routes[] = [
+            $record = [
                 'methods' => $route->methods(),
                 'uri' => $route->uri(),
                 'name' => $route->getName(),
@@ -79,6 +79,25 @@ final class RoutesCollector implements ContextCollector, FilterableCollector
                 'middleware' => $route->gatherMiddleware(),
                 'domain' => $route->getDomain(),
             ];
+
+            $mode = match (true) {
+                $route->preventsScopedBindings() => 'prevented',
+                $route->enforcesScopedBindings() => 'enforced',
+                default => 'default',
+            };
+
+            // Laravel checks key presence even when a resource binding field is null.
+            $fields = $route->bindingFields();
+            $parameters = $fields === [] ? [] : array_values(array_filter(
+                $route->parameterNames(),
+                static fn (string $name): bool => array_key_exists($name, $fields),
+            ));
+
+            if ($mode !== 'default' || $parameters !== []) {
+                $record['binding_scope'] = ['mode' => $mode, 'field_parameters' => $parameters];
+            }
+
+            $routes[] = $record;
         }
 
         usort($routes, static fn (array $a, array $b): int => strcmp((string) $a['uri'], (string) $b['uri']));
