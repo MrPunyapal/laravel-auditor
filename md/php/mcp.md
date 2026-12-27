@@ -62,7 +62,7 @@ absent on Laravel 12 and when no matching declaration is found. Absence
 does not establish runtime policy. Check the model, overrides and actual
 write path before deciding which fields the caller can change.
 
-The `database_schema` response includes `snapshot_complete`. When it is `false`, the ordinary schema inventory remains available, but SQLite contains generated/hidden columns or partial/expression indexes that cannot be represented completely. Do not treat those details as absent; `auditor:snapshot --schema` fails closed for incomplete schema metadata.
+The `database_schema` inventory remains available when SQLite reports `snapshot_complete: false`. Causes include generated or hidden columns, partial or expression indexes, descending index keys and non-BINARY collations. Inspect the affected definitions directly. `auditor:snapshot --schema` refuses incomplete metadata.
 
 ## Optional filters
 
