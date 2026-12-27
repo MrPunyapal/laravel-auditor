@@ -57,7 +57,9 @@ Treat indicators as **review prompts**, not verified vulnerability findings and 
 
 ## Optional migration source and database-driver review
 
-The structural comparison cannot tell which migration ran. To inspect recognized PHP calls in **explicitly selected** migration files, add one or more `--migration` options. Only files from Laravel's registered migration paths are accepted.
+The structural comparison cannot tell which migration ran. To inspect recognized PHP calls in **explicitly selected** migration files, add one or more `--migration` options.
+
+The `migrations` collector and `--migration` also recognize a regular `.php` file registered individually with Laravel's migrator inside the application base. This registration admits only that file. Missing files, symlink entries and single files outside the base are omitted. The inventory cannot establish which migrations ran or which paths a deployment selected.
 
 ~~~bash
 php artisan auditor:migration-risk before.json after.json \

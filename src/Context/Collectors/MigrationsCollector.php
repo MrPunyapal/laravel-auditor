@@ -50,9 +50,9 @@ final class MigrationsCollector implements ContextCollector
      */
     public function registeredFiles(): array
     {
-        $migrations = [];
+        [$directories, $migrations] = $this->registeredPaths();
 
-        foreach ($this->directories() as $directory) {
+        foreach ($directories as $directory) {
             foreach ($this->files->allFiles($directory) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
@@ -72,9 +72,9 @@ final class MigrationsCollector implements ContextCollector
     }
 
     /**
-     * @return list<string>
+     * @return array{list<string>, array<string, string>}
      */
-    private function directories(): array
+    private function registeredPaths(): array
     {
         $candidates = [
             database_path('migrations'),
@@ -93,9 +93,23 @@ final class MigrationsCollector implements ContextCollector
         }
 
         $directories = [];
+        $singles = [];
+        $base = realpath(base_path());
 
         foreach ($candidates as $candidate) {
             if (! $this->files->isDirectory($candidate)) {
+                // A migrator path can name one file. Never scan its parent directory.
+                if ($base === false || ! str_ends_with($candidate, '.php') || is_link($candidate)) {
+                    continue;
+                }
+
+                $file = realpath($candidate);
+                $prefix = rtrim($base, '/\\').DIRECTORY_SEPARATOR;
+
+                if ($file !== false && str_starts_with($file, $prefix) && is_file($file)) {
+                    $singles[str_replace('\\', '/', substr($file, strlen($prefix)))] = $file;
+                }
+
                 continue;
             }
 
@@ -103,7 +117,7 @@ final class MigrationsCollector implements ContextCollector
             $directories[$resolved] = $resolved;
         }
 
-        return array_values($directories);
+        return [array_values($directories), $singles];
     }
 
     /**
