@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
+use LaravelAuditor\Context\Collectors\ChangedFilesCollector;
+use LaravelAuditor\Support\ChangedFilesOptions;
+use LaravelAuditor\Support\GitStatus;
+use LaravelAuditor\Support\ReviewScope;
+use Symfony\Component\Process\Process;
 
 function dirtyFindingsFile(array $findings): string
 {
@@ -214,6 +219,50 @@ it('reports every finding when --dirty is omitted', function () {
 
         unlink($findings);
     } finally {
+        removeRepository($repo);
+    }
+});
+
+it('keeps a staged deletion in dirty scope when its rename target is ignored', function () {
+    $repo = changedFilesRepository();
+    $findings = dirtyFindingsFile([dirtyFinding('F-source', 'app/Policy.php')]);
+
+    try {
+        writeRepositoryFile($repo, 'app/Policy.php', '<?php // tracked');
+        runGit($repo, 'add', '-A');
+        runGit($repo, 'commit', '-qm', 'init');
+        runGit($repo, 'config', 'status.renames', 'true');
+        mkdir($repo.'/storage');
+        runGit($repo, 'mv', 'app/Policy.php', 'storage/Policy.php');
+
+        // Verify that the unmodified Git command really groups these paths.
+        $status = new Process(['git', 'status', '--porcelain=v1', '-z'], $repo);
+        expect($status->mustRun()->getOutput())->toBe("R  storage/Policy.php\0app/Policy.php\0");
+
+        useDirtyRepository($repo);
+        $git = app(GitStatus::class);
+        $options = app(ChangedFilesOptions::class);
+        config(['laravel-auditor.changed_files.ignore' => ['storage']]);
+
+        $collector = new ChangedFilesCollector($git, $options);
+        $review = new ReviewScope($git, $options, $repo);
+        expect($collector->collect()['files'])->toBe(['app/Policy.php'])
+            ->and($review->collect()['changed'])->toBe(['app/Policy.php']);
+
+        $args = ['--findings' => $findings, '--dirty' => true, '--fail-on' => 'high'];
+        $this->artisan('auditor:ci', $args)->expectsOutputToContain('CI failed')->assertFailed();
+
+        config(['laravel-auditor.changed_files.ignore' => []]);
+        $both = ['app/Policy.php', 'storage/Policy.php'];
+        expect($collector->collect()['files'])->toBe($both);
+        runGit($repo, 'config', 'status.renames', 'false');
+        expect($collector->collect()['files'])->toBe($both);
+
+        config(['laravel-auditor.changed_files.max_files' => 1]);
+        expect($collector->collect()['truncated'])->toBeTrue();
+        $this->artisan('auditor:ci', $args)->expectsOutputToContain('exceeds changed_files.max_files')->assertFailed();
+    } finally {
+        unlink($findings);
         removeRepository($repo);
     }
 });
