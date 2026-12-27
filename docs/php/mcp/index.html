@@ -136,7 +136,7 @@ does not evaluate their arguments or resolve precedence. The field is
 absent on Laravel 12 and when no matching declaration is found. Absence
 does not establish runtime policy. Check the model, overrides and actual
 write path before deciding which fields the caller can change.</p>
-<p>The <code>database_schema</code> response includes <code>snapshot_complete</code>. When it is <code>false</code>, the ordinary schema inventory remains available, but SQLite contains generated/hidden columns or partial/expression indexes that cannot be represented completely. Do not treat those details as absent; <code>auditor:snapshot --schema</code> fails closed for incomplete schema metadata.</p>
+<p>The <code>database_schema</code> inventory remains available when SQLite reports <code>snapshot_complete: false</code>. Causes include generated or hidden columns, partial or expression indexes, descending index keys and non-BINARY collations. Inspect the affected definitions directly. <code>auditor:snapshot --schema</code> refuses incomplete metadata.</p>
 <h2 id="nested-route-bindings">Nested route bindings</h2>
 <p>The PHP <code>routes</code> context (CLI, stdio and Boost) adds an optional <code>binding_scope</code> object when the route explicitly selects a scoping mode or declares binding fields for route parameters. Consumers with closed output types should allow this key. Existing URIs and filters stay unchanged. Snapshot v1 and its comparisons omit this evidence.</p>
 <ul>
