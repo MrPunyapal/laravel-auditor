@@ -95,6 +95,8 @@ LaravelAuditor::rules()->count();
 The `models` collector skips constructors. Review the [model guard evidence](mcp.md)
 before relying on `fillable` or `guarded` for an authorization decision.
 
+For nested resources, check the optional [route binding scope](mcp.md) in `auditor:context routes`. A normalized URI can hide a custom binding key.
+
 ## List rules
 
 ```bash

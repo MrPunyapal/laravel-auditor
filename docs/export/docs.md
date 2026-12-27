@@ -827,6 +827,8 @@ LaravelAuditor::rules()->count();
 The `models` collector skips constructors. Review the [model guard evidence](mcp.md)
 before relying on `fillable` or `guarded` for an authorization decision.
 
+For nested resources, check the optional [route binding scope](mcp.md) in `auditor:context routes`. A normalized URI can hide a custom binding key.
+
 ## List rules
 
 ```bash
@@ -1218,7 +1220,7 @@ A client configuration example lives in `resources/auditor/mcp/mcp.json.example`
 | Tool | Returns |
 | --- | --- |
 | `project_info` | PHP/Laravel versions, database engine, ecosystem signals, source layout |
-| `routes` | Methods, URIs, names, actions, middleware |
+| `routes` | Methods, URIs, names, actions, middleware, optional binding scope |
 | `models` | Tables, fillable/guarded, casts, relationships |
 | `migrations` | Migration files |
 | `database_schema` | Tables, columns, indexes, and foreign keys (read-only) |
@@ -1252,9 +1254,18 @@ write path before deciding which fields the caller can change.
 
 The `database_schema` response includes `snapshot_complete`. When it is `false`, the ordinary schema inventory remains available, but SQLite contains generated/hidden columns or partial/expression indexes that cannot be represented completely. Do not treat those details as absent; `auditor:snapshot --schema` fails closed for incomplete schema metadata.
 
+## Nested route bindings
+
+The PHP `routes` context (CLI, stdio and Boost) adds an optional `binding_scope` object when the route explicitly selects a scoping mode or declares binding fields for route parameters. Consumers with closed output types should allow this key. Existing URIs and filters stay unchanged. Snapshot v1 and its comparisons omit this evidence.
+
+- `mode` records `enforced` for `scopeBindings()`, `prevented` for `withoutScopedBindings()`, or `default` for neither.
+- `field_parameters` lists domain and path parameter names in route order when their binding field key exists, even with a null value. The object omits field values and request data.
+
+For `teams/{team}/posts/{post:slug}`, the normalized URI loses `:slug`. With a bound parent and implicit child binding, Laravel can use the parent lookup in default mode because `post` has a field key. Explicit prevention changes that choice. Check the binding middleware, typed parameters, custom resolvers and authorization with a child belonging to another team. Treat missing metadata as unknown across versions. Declarations alone cannot establish access or isolation. See [Laravel's scoped bindings](https://laravel.com/docs/13.x/routing#implicit-model-binding-scoping).
+
 ## Optional filters
 
-Four tools accept optional read-only filter arguments so an agent can verify a focused slice instead of pulling the whole inventory. Calling a tool without arguments returns the complete payload exactly as before.
+Four tools accept optional read-only filter arguments so an agent can verify a focused slice instead of pulling the whole inventory. Calling a tool without arguments returns the full unfiltered inventory, including any optional fields that apply.
 
 | Tool | Filter | Matches |
 | --- | --- | --- |
