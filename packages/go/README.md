@@ -48,6 +48,8 @@ go run -tags auditor . auditor:compare before.json after.json
 
 Run snapshot commands from a trusted development checkout with an application configured for auditing. Laravel boots as usual, and application code can perform work during boot. The Auditor package itself registers console commands and a registration-only router callback when routes are requested.
 
+Leave `RouteDisclosure` nil before boot to skip Auditor’s route lookup. A function that always returns false still requests the full router table before filtering the output. In Laravel Go v0.6.0 and v0.7.0, listing routes can call `ForRoute` on middleware even for a route you decline to disclose. Disabling capture cannot prevent work done by Laravel during boot.
+
 ## Configure evidence
 
 Collectors are opt-in. Configure them before app boot. Choose stable non-sensitive scope labels for the selected environment, boundary and approval policy. Change the label when the boundary changes. The callbacks approve eligible identifiers for serialization, so use application-specific allowlists.
