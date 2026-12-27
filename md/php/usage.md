@@ -150,7 +150,7 @@ How the scope is decided:
 - Evidence types decide what a file is. `file`, `migration`, and `test` references count as paths; `route`, `config`, `symbol`, `query`, `dependency`, and `log` never do. An unrecognized type falls back to the file extension, so a new type keeps working.
 - An absolute reference is resolved against the application base, so `/var/www/app/Models/User.php` matches `app/Models/User.php`.
 - A finding with no file reference at all is kept, including when the diff is empty. It cannot be proven unrelated to the change, and dropping it would hide a real problem.
-- A rename keeps both the old path and the new path, so a finding on either side stays in scope.
+- A rename keeps both the old path and the new path. For staged moves, `changed_files`, `review_scope` and `--dirty` count the deletion and addition separately, regardless of Git rename detection. Each path is filtered independently, so moving a file into an ignored directory still leaves the original path in scope.
 - The scope uses the same `changed_files.ignore` list and `changed_files.max_files` cap as the collector. `include_untracked` applies to `--dirty` only. Each run reports the base ref (when set), the file count, the scoped count, and the total.
 
 Both flags need `git` on the host. If the scope cannot be resolved, the command fails with the reason. A missing `--base` ref fails the same way: the command does not fall back to reporting every finding. If the change set is larger than `changed_files.max_files`, the command fails rather than gating on a truncated list.
