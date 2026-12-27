@@ -381,7 +381,7 @@ How the scope is decided:
 - Evidence types decide what a file is. `file`, `migration`, and `test` references count as paths; `route`, `config`, `symbol`, `query`, `dependency`, and `log` never do. An unrecognized type falls back to the file extension, so a new type keeps working.
 - An absolute reference is resolved against the application base, so `/var/www/app/Models/User.php` matches `app/Models/User.php`.
 - A finding with no file reference at all is kept, including when the diff is empty. It cannot be proven unrelated to the change, and dropping it would hide a real problem.
-- A rename keeps both the old path and the new path, so a finding on either side stays in scope.
+- A rename keeps both the old path and the new path. For staged moves, `changed_files`, `review_scope` and `--dirty` count the deletion and addition separately, regardless of Git rename detection. Each path is filtered independently, so moving a file into an ignored directory still leaves the original path in scope.
 - The scope uses the same `changed_files.ignore` list and `changed_files.max_files` cap as the collector. `include_untracked` applies to `--dirty` only. Each run reports the base ref (when set), the file count, the scoped count, and the total.
 
 Both flags need `git` on the host. If the scope cannot be resolved, the command fails with the reason. A missing `--base` ref fails the same way: the command does not fall back to reporting every finding. If the change set is larger than `changed_files.max_files`, the command fails rather than gating on a truncated list.
@@ -878,6 +878,24 @@ Prefer deriving the role from the invitation. If it must travel in the
 link, include it when signing, verify it without excluding it and read
 it with `$request->query('role')`. Excluding a presentation-only `page`
 or tracking value is harmless when it cannot affect access.
+
+### Request forgery protection
+
+For `AUD-SEC-011`, identify a state change that an untrusted origin
+can trigger with the browser's credentials, or a login that can force
+the browser into an unwanted session. Check cookie delivery,
+the effective middleware stack, exclusions and independent defenses.
+
+Laravel 12 normally checks the session token on a protected POST.
+[Laravel 13](https://laravel.com/docs/13.x/csrf#origin-verification)
+accepts `Sec-Fetch-Site: same-origin` first and otherwise falls back
+to the token by default. With `originOnly`, failed origin checks stop
+the request even with a valid token. With `allowSameSite`, check which
+sibling origins can initiate requests. A missing token can cause a
+rejected submission without exposing the action.
+
+Laravel normally skips this middleware check in tests. A successful
+feature test alone cannot establish what a browser can do in production.
 
 ## Ecosystem packs
 
@@ -1463,7 +1481,9 @@ Treat indicators as **review prompts**, not verified vulnerability findings and 
 
 ## Optional migration source and database-driver review
 
-The structural comparison cannot tell which migration ran. To inspect recognized PHP calls in **explicitly selected** migration files, add one or more `--migration` options. Only files from Laravel's registered migration paths are accepted.
+The structural comparison cannot tell which migration ran. To inspect recognized PHP calls in **explicitly selected** migration files, add one or more `--migration` options.
+
+The `migrations` collector and `--migration` also recognize a regular `.php` file registered individually with Laravel's migrator inside the application base. This registration admits only that file. Missing files, symlink entries and single files outside the base are omitted. The inventory cannot establish which migrations ran or which paths a deployment selected.
 
 ~~~bash
 php artisan auditor:migration-risk before.json after.json \

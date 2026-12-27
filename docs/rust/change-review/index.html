@@ -100,6 +100,21 @@
 </table></div>
 <p><code>auditor:report</code> accepts a shared JSON findings array or an object containing one. Supply <code>--domain</code> for each domain actually audited. Optional baseline input uses the shared v1 or v2 format. Version 2 records lifecycle status and enables reopened detection. Both versions can detect severity increases. An absent finding ID only indicates absence from the current input. The Rust library exposes schema validation for findings, reports, baselines, the PHP change-review artifact and the native Rust change-review artifact. Reports and change reviews serialize the supplied findings, so review sensitive details in those inputs before export.</p>
 <p><code>auditor:install</code> copies embedded skills into <code>.agents/skills/</code> for <code>codex</code> or <code>.claude/skills/</code> for <code>claude</code>. It supports a project <code>--root</code> and a no-write <code>--dry-run</code>. Repeating an installation preserves identical files. A conflicting file stops installation and preserves its content.</p>
+<h2 id="moving-or-renaming-a-queued-job">Moving or renaming a queued job</h2>
+<p>Portable observations omit queued job names. In Laravel Rust 0.5.0,
+<a href="https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/job.rs#L22-L29"><code>Job::NAME</code></a>
+defaults to the type path. The <a href="https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/payload.rs#L166-L184">worker resolves the stored name</a>
+before restoring the job. A module move can therefore strand earlier
+jobs even if <code>handle</code> stays the same.</p>
+<p>Compare the old producer's name with the names registered by each worker
+that can receive its jobs. Check the reverse direction during a rolling
+deployment. If the old name was <code>app::jobs::SendReceipt</code>, preserve that
+exact value with <code>#[job(name = "app::jobs::SendReceipt")]</code> on the renamed
+type's <code>impl</code>. Keep names unique within the worker build.</p>
+<p>Verify with synthetic prior-version data in isolation. Check both name
+resolution and decoding. Keep one missing-name case as a negative control.
+A rename alone cannot establish failed work. Check for a retained handler,
+separate queues or a verified drain before reporting deployment risk.</p>
 <h2 id="first-audit">First audit</h2>
 <p>Install the Codex or Claude skill using the commands above, capture relevant evidence in a trusted application (see <a href="../context/">context and snapshots</a>), then ask your coding agent to apply the installed audit workflow, verify evidence in source, and write shared-schema findings. Use <code>auditor:review</code> to combine saved observations and any findings or artifacts that apply. Do not interpret a successful comparison as a clean audit.</p>
 
@@ -110,7 +125,7 @@
             </article>
             <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../context/"><span>Previous</span><strong>Configuration, context and snapshots</strong></a><a class="pager-link pager-link-next" href="../validation/"><span>Next</span><strong>Packaging and troubleshooting</strong></a></nav>
         </main>
-        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#source-review-reports-and-agent-skills" data-docsmith-toc-link="source-review-reports-and-agent-skills">Source review, reports and agent skills</a><a class="toc-link toc-link-level-2" href="#optional-git-provenance" data-docsmith-toc-link="optional-git-provenance">Optional Git provenance</a><a class="toc-link toc-link-level-2" href="#feature-parity-with-the-php-package" data-docsmith-toc-link="feature-parity-with-the-php-package">Feature parity with the PHP package</a><a class="toc-link toc-link-level-2" href="#first-audit" data-docsmith-toc-link="first-audit">First audit</a></nav></aside>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-2" href="#source-review-reports-and-agent-skills" data-docsmith-toc-link="source-review-reports-and-agent-skills">Source review, reports and agent skills</a><a class="toc-link toc-link-level-2" href="#optional-git-provenance" data-docsmith-toc-link="optional-git-provenance">Optional Git provenance</a><a class="toc-link toc-link-level-2" href="#feature-parity-with-the-php-package" data-docsmith-toc-link="feature-parity-with-the-php-package">Feature parity with the PHP package</a><a class="toc-link toc-link-level-2" href="#moving-or-renaming-a-queued-job" data-docsmith-toc-link="moving-or-renaming-a-queued-job">Moving or renaming a queued job</a><a class="toc-link toc-link-level-2" href="#first-audit" data-docsmith-toc-link="first-audit">First audit</a></nav></aside>
     </div>
     <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
     <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>
