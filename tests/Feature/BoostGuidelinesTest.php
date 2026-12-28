@@ -14,6 +14,8 @@ it('keeps the always-loaded Boost guidelines compact and actionable', function (
     expect(strlen($guidance))->toBeLessThanOrEqual(3072);
     expect($guidance)->toContain(
         'invoke `laravel-audit` first', 'read-only', 'review_scope', 'changed and related',
+        'disclose that you could not use it', 'auditor:status', 'interactively in `boost:install`',
+        'Never install it yourself', 'evidence-based',
         'available: false', 'truncated: true', 'no in-scope changes', 'Ignored edits',
         'false-positive', 'Verify high-severity', 'exploitability', 'unavailable Composer audit',
         'finding.schema.json', 'stable', 'rule_id', 'severity and confidence', 'auditor:report',
