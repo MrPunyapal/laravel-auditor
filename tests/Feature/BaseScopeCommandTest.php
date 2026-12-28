@@ -276,3 +276,45 @@ it('fails instead of gating on a truncated change set', function () {
         removeRepository($repo);
     }
 });
+
+it('excludes committed generated skills only on opt-in and still gates workflows', function () {
+    $repo = changedFilesRepository();
+    $skill = '.github/skills/audit/SKILL.md';
+    $workflow = '.github/workflows/test.yml';
+    $skillsOnly = baseFindingsFile([baseFinding('F-skill', $skill)]);
+    $workflowsOnly = baseFindingsFile([baseFinding('F-workflow', $workflow)]);
+    $options = ['--base' => 'main', '--fail-on' => 'high'];
+
+    try {
+        runGit($repo, 'commit', '--allow-empty', '-qm', 'init');
+        runGit($repo, 'branch', '-M', 'main');
+        runGit($repo, 'checkout', '-q', '-b', 'feature');
+        writeRepositoryFile($repo, $skill, 'generated');
+        writeRepositoryFile($repo, $workflow, 'workflow');
+        runGit($repo, 'add', '-A');
+        runGit($repo, 'commit', '-qm', 'add skills and workflow');
+        useDirtyRepository($repo);
+
+        $this->artisan('auditor:ci', $options + ['--findings' => $skillsOnly])
+            ->expectsOutputToContain('Base scope (main): 2 changed file(s)')
+            ->expectsOutputToContain('CI failed')
+            ->assertFailed();
+
+        config(['laravel-auditor.changed_files.ignore' => [
+            ...config('laravel-auditor.changed_files.ignore'),
+            '.github/skills',
+        ]]);
+
+        $this->artisan('auditor:ci', $options + ['--findings' => $skillsOnly])
+            ->expectsOutputToContain('Base scope (main): 1 changed file(s)')
+            ->expectsOutputToContain('CI passed')
+            ->assertSuccessful();
+        $this->artisan('auditor:ci', $options + ['--findings' => $workflowsOnly])
+            ->expectsOutputToContain('CI failed')
+            ->assertFailed();
+    } finally {
+        unlink($skillsOnly);
+        unlink($workflowsOnly);
+        removeRepository($repo);
+    }
+});
