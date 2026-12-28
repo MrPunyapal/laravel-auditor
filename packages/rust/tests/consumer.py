@@ -349,12 +349,17 @@ def main():
         os.environ.setdefault("CARGO_TARGET_DIR", str(app / "target"))
         run(["git", "clone", "https://github.com/laravel/rust.git", str(app)], temp)
         run(["git", "checkout", "--detach", skeleton], app)
-        insert(
-            app / "Cargo.toml",
-            'laravel-rust = { version = "0.5",',
-            'laravel-auditor = { path = ' + json.dumps(str(crate)) + ', optional = true }\n'
-            'laravel-rust = { version = "' + framework_dependency + '",',
+        cargo = app / "Cargo.toml"
+        dependency = (
+            f'laravel-rust = {{ version = "{framework_dependency}", '
+            'features = ["database-postgres", "redis", "sqs"] }\n'
         )
+        lines = cargo.read_text().splitlines(keepends=True)
+        if lines.count(dependency) != 1:
+            raise RuntimeError("Unexpected starter laravel-rust dependency")
+        lines.insert(lines.index(dependency),
+                     'laravel-auditor = { path = ' + json.dumps(str(crate)) + ', optional = true }\n')
+        cargo.write_text("".join(lines))
         with (app / "Cargo.toml").open("a") as manifest:
             manifest.write('\n[features]\nauditor = ["dep:laravel-auditor", "laravel-auditor/database-sqlite", "laravel-auditor/database-postgres", "laravel-auditor/database-mysql"]\n')
         insert(
