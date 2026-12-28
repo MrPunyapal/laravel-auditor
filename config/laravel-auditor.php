@@ -160,6 +160,10 @@ return [
     | `ignore` entries are repository-relative path prefixes matched on whole
     | path segments, so `storage` also excludes `storage/framework`. `ignore`
     | and `max_files` apply to the collector and to both scope flags.
+    | For generated skills, append only the directories you trust to the
+    | defaults below, e.g. '.claude/skills', '.agents/skills', '.github/skills'.
+    | This also filters related paths in review_scope. Keep workflows and
+    | agent configuration in scope by avoiding whole agent directories.
     | `include_untracked` applies to the collector and to `--dirty` only.
     | `--base` is the committed diff since a ref and does not include
     | untracked files. A scoped command fails when the change set exceeds

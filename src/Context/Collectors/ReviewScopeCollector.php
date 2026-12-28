@@ -26,7 +26,7 @@ final class ReviewScopeCollector implements ContextCollector
 
     public function description(): string
     {
-        return 'Audit boundary for uncommitted work: the dirty files plus the views, tests, and classes they directly use. Read scope and do not inventory the rest of the application. available=false means git is unavailable, not that nothing changed. An empty changed list is a clean tree.';
+        return 'Audit boundary for uncommitted work: the dirty files plus the views, tests, and classes they directly use. Read scope and do not inventory the rest of the application. available=false means git is unavailable, not that nothing changed. Report truncation as partial. An available, untruncated empty list means no in-scope changes. Ignored edits may exist.';
     }
 
     /**

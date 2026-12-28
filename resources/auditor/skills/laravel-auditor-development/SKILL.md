@@ -129,7 +129,7 @@ Default audit prompt:
 >
 > 1. Use the laravel-audit skill. Follow its Discover → Scope → Verify → Report workflow.
 > 2. Call `review_scope` first. When `scope` is non-empty, audit those files only: the dirty files and the views, tests, and classes they directly use. Do not pull the full route, model, or schema inventory.
-> 3. When `changed` is empty, say the working tree is clean. Audit the whole application only if the user asked for that.
+> 3. When available and untruncated, an empty `changed` list means no in-scope changes. Ignored edits may exist. Audit the whole application only if the user asked for that.
 > 4. Scope the relevant domains (security, database, architecture, testing, ...). Pick the domains with the most risk signal and go deep.
 > 5. For every potential finding, verify against actual files, routes, or schema. Never report a guess.
 > 6. Report findings ranked P0–P3, each with: file/route/schema evidence, the rule violated, why it matters, and a concrete fix.

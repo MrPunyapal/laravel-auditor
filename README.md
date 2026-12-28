@@ -194,9 +194,11 @@ The agent should:
 
 A whole-application audit is a separate request. Ask for it when every file should be reviewed.
 
+Generated skills crowding the review? Append just their directories (for example `.claude/skills`) to `changed_files.ignore` in `config/laravel-auditor.php`. This also limits scoped reports and CI. [See the example and trade-offs](md/php/usage.md#excluding-generated-skills).
+
 ### Default example prompt
 
-> Review my uncommitted work. Call `review_scope` first. Audit `scope`: the dirty files and the views, tests, and classes they directly use. Leave the rest of the application alone. If `changed` is empty, say the working tree is clean and stop.
+> Review my uncommitted work. Call `review_scope` first. Audit `scope`: the dirty files and the views, tests, and classes they directly use. Leave the rest of the application alone. If the scope is unavailable, explain why. Flag truncation. If the complete result has no changes, report no in-scope changes and stop.
 
 ### Whole-application prompt
 
