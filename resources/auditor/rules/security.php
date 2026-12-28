@@ -11,20 +11,24 @@ return [
         'confidence' => 'high',
         'description' => 'A caller can reach a sensitive read or write without authorization, including when the application discards a denial and continues.',
         'why_it_matters' => 'Without an authorization boundary, any authenticated user may be able to access or modify resources they should not own or view.',
-        'recommendation' => 'Enforce the policy or gate for the same resource before the operation. Use `Gate::authorize()`, a branch that stops on denial, route middleware, or form request authorization. Hiding a link in the UI cannot enforce access.',
+        'recommendation' => 'Enforce the policy or gate for the same resource before the operation. Use `Gate::authorize()`, a branch that stops on denial, route middleware, or form request authorization. For AI SDK or MCP tools, derive the principal from trusted server-side authentication or verified job context and authorize the requested record or scope before reading, returning or changing it. Hiding a link in the UI cannot enforce access.',
         'evidence' => [
-            'The route or controller action that performs the sensitive operation.',
+            'The route, controller action, AI SDK tool or MCP tool/resource handler that performs the sensitive operation.',
             'The caller, ability, target resource, and intended access policy.',
+            'For AI SDK or MCP tools, trace a model-supplied record ID through the tool arguments to the actual query or action. Identify the authenticated principal from trusted server-side context, and demonstrate that another caller can access a record outside their authorized scope. Schema validation and tool visibility alone do not establish record authorization.',
             'How a caller who should be denied can reach the operation. If there is a Gate call, trace its result. `Gate::allows()`, `Gate::denies()` and `Gate::check()` return booleans. `Gate::inspect()` returns a response.',
         ],
         'false_positive_considerations' => [
             'The action may be intentionally public and does not involve a per-resource owner.',
             'An early return, exception, route middleware, form request, or service may already enforce the same permission on the same resource.',
+            'An enforced per-record policy, principal-scoped query or independently checked tenant boundary may already deny the same operation. A public resource or explicitly authorized service principal is not a missing authorization boundary merely because a tool accepts an ID.',
             'A Gate call for diagnostics alone is insufficient evidence. Withhold the finding if the authorization path is unresolved.',
         ],
         'references' => [
             'https://laravel.com/docs/12.x/authorization#authorizing-or-throwing-exceptions',
             'https://laravel.com/docs/13.x/authorization#gate-responses',
+            'https://laravel.com/blog/laravel-ai-sdk-building-production-safe-database-tools-for-agents',
+            'https://laravel.com/docs/13.x/mcp#authorization',
         ],
         'applicability' => [],
         'metadata' => [
