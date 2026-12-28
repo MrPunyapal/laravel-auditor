@@ -1,5 +1,5 @@
 name: Publish reviewed Rust crate
-run-name: Rust 0.4.1 from 45b92ece9d58110fb300edaab8f9159eaae5a4af
+run-name: Rust 0.5.0 from af3ec1f99d5e9eaa96c2928dd65a173bd13ec306
 
 on:
   workflow_dispatch:
@@ -51,9 +51,9 @@ jobs:
         run: |
           set -euo pipefail
           test "$CONTROL" = "$GITHUB_SHA"
-          test "$SOURCE" = 45b92ece9d58110fb300edaab8f9159eaae5a4af
-          test "$VERSION" = 0.4.1
-          test "$TAG" = rust/v0.4.1
+          test "$SOURCE" = af3ec1f99d5e9eaa96c2928dd65a173bd13ec306
+          test "$VERSION" = 0.5.0
+          test "$TAG" = rust/v0.5.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -82,7 +82,7 @@ jobs:
           cargo +1.99.0 generate-lockfile --manifest-path "$manifest"
           cargo +1.99.0 package --locked --manifest-path "$manifest"
           python3 .github/scripts/test_registry_archive_readme.py
-          python3 .github/scripts/check_registry_archive_readme.py rust 0.4.1 packages/rust/target/package/laravel-auditor-0.4.1.crate
+          python3 .github/scripts/check_registry_archive_readme.py rust 0.5.0 packages/rust/target/package/laravel-auditor-0.5.0.crate
           cargo +1.99.0 publish --locked --dry-run --registry crates-io --manifest-path "$manifest"
           test -z "$(git status --porcelain)"
           echo "lock=$(sha256sum packages/rust/Cargo.lock | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -121,7 +121,7 @@ jobs:
       - name: Exchange GitHub identity for a short-lived crates.io token
         id: auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      - name: Publish laravel-auditor 0.4.1
+      - name: Publish laravel-auditor 0.5.0
         working-directory: candidate
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

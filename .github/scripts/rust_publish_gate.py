@@ -1,4 +1,4 @@
-"""Fail closed for the single reviewed laravel-auditor 0.4.1 upload."""
+"""Fail closed for the single reviewed laravel-auditor 0.5.0 upload."""
 
 import json
 import os
@@ -11,9 +11,16 @@ from pathlib import Path
 REPO = "MrPunyapal/laravel-auditor"
 API = f"https://api.github.com/repos/{REPO}"
 CRATE = "https://crates.io/api/v1/crates/laravel-auditor"
-SOURCE = "45b92ece9d58110fb300edaab8f9159eaae5a4af"
-TREE = "e21e715ce527ef1a0948f66a9abdd2ee4ca67421"
-PREFLIGHT = "b80ddbcf54885e6daa313968ede557c54892f5aa"
+SOURCE = "af3ec1f99d5e9eaa96c2928dd65a173bd13ec306"
+TREE = "e0f4ba6e70901a1cf81e8852d1436c96b578869d"
+RUNS = {
+    52252786267: "tests",
+    52252786263: "conformance",
+    52252786136: "rust",
+    52252786186: "go",
+    52252786156: "build-docs",
+    52252964793: "release-preflight",
+}
 ENV = "rust-release"
 
 
@@ -61,16 +68,14 @@ def check_environment(publishing):
 
 
 def check_ci():
-    # The manual dry run used a different SHA with the exact same complete tree.
-    require(get(f"{API}/git/commits/{PREFLIGHT}")["tree"]["sha"] == TREE, "Preflight tree mismatch")
-    for run_id, workflow in [
-        (51746239403, "tests"), (51746239401, "conformance"), (51746239405, "rust"),
-        (51746239394, "go"), (51746239420, "build-docs"), (51742016439, "release-preflight"),
-    ]:
+    commit = get(f"{API}/git/commits/{SOURCE}")
+    require(commit["sha"] == SOURCE and commit["tree"]["sha"] == TREE, "Source tree mismatch")
+    for run_id, workflow in RUNS.items():
         run = get(f"{API}/actions/runs/{run_id}")
         manual = workflow == "release-preflight"
-        require(run["path"] == f".github/workflows/{workflow}.yml"
-                and run["head_sha"] == (PREFLIGHT if manual else SOURCE)
+        require(run["id"] == run_id and run["repository"]["id"] == 1332984685
+                and run["head_branch"] == "main" and run["path"] == f".github/workflows/{workflow}.yml"
+                and run["head_sha"] == SOURCE
                 and run["event"] == ("workflow_dispatch" if manual else "push")
                 and run["run_attempt"] == 1 and run["status"] == "completed"
                 and run["conclusion"] == "success", f"Review CI evidence again: {run_id}")
@@ -82,7 +87,7 @@ def main():
     require(git("rev-parse", "HEAD") == SOURCE and git("rev-parse", "HEAD^{tree}") == TREE
             and not git("status", "--porcelain"), "Unexpected release checkout")
     package = tomllib.loads(Path("packages/rust/Cargo.toml").read_text())["package"]
-    require(package["name"] == "laravel-auditor" and package["version"] == "0.4.1"
+    require(package["name"] == "laravel-auditor" and package["version"] == "0.5.0"
             and package["publish"] == ["crates-io"] and package["repository"] == f"https://github.com/{REPO}",
             "Unexpected crate identity or registry")
     check_ci()
@@ -95,11 +100,12 @@ def main():
     require(any(u["login"] == "MrPunyapal" and u["id"] == 451113 for u in get(CRATE + "/owners")["users"]),
             "Expected crate owner missing")
     data = get(CRATE)
-    require(data["crate"]["id"] == package["name"] and data["crate"]["max_version"] == "0.4.0"
+    require(data["crate"]["id"] == package["name"] and data["crate"]["max_version"] == "0.4.1"
+            and any(v["num"] == "0.4.1" and v["yanked"] is False for v in data["versions"])
             and all(v["num"] != package["version"] for v in data["versions"]), "Review registry state")
     subprocess.run([sys.executable, "-I", ".github/scripts/release_preflight.py"], check=True)
     refs = git("ls-remote", "--refs", f"https://github.com/{REPO}.git",
-               "refs/heads/main", "refs/tags/rust/v0.4.1")
+               "refs/heads/main", "refs/tags/rust/v0.5.0")
     require(refs.split() == [os.environ["GITHUB_SHA"], "refs/heads/main"], "Main moved or tag exists")
 
 
