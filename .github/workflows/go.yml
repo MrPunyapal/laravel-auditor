@@ -306,8 +306,6 @@ jobs:
       GONOSUMDB: ''
       GOFLAGS: ''
       GOTELEMETRY: 'off'
-      GOMODCACHE: ${{ runner.temp }}/auditor-public-module-cache
-      GOCACHE: ${{ runner.temp }}/auditor-public-build-cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -316,6 +314,12 @@ jobs:
         with:
           go-version: '1.27.0'
           cache: false
+      - name: Prepare isolated Go caches
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "GOMODCACHE=$(mktemp -d "$RUNNER_TEMP/auditor-module.XXXXXX")" >> "$GITHUB_ENV"
+          echo "GOCACHE=$(mktemp -d "$RUNNER_TEMP/auditor-build.XXXXXX")" >> "$GITHUB_ENV"
       - name: Prove public registry and checksum identity
         shell: bash
         run: |
@@ -325,7 +329,8 @@ jobs:
           test -z "$(go env GONOSUMDB)"
           test -z "$(go env GONOPROXY)"
           test "$(go env GOWORK)" = off
-          test ! -e "$GOMODCACHE"
+          test -d "$GOMODCACHE"
+          test -z "$(ls -A "$GOMODCACHE")"
           mkdir -p "$RUNNER_TEMP/auditor-public-proof"
           cd "$RUNNER_TEMP/auditor-public-proof"
           go mod init example.com/auditor-public-proof
