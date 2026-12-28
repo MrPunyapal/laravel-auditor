@@ -1,6 +1,8 @@
 import json
 import os
+from pathlib import Path
 import re
+import tomllib
 import urllib.request
 
 request = urllib.request.Request(
@@ -9,25 +11,17 @@ request = urllib.request.Request(
 )
 with urllib.request.urlopen(request, timeout=20) as response:
     versions = json.load(response)["versions"]
-compatible = []
-newer = []
-for item in versions:
-    version = item["num"]
-    if item.get("yanked") or "-" in version or " +" in version:
-        continue
-    match = re.fullmatch(r"0\.(\d+)\.(\d+)", version)
-    if not match:
-        continue
-    minor = int(match.group(1))
-    if minor == 5:
-        compatible.append((int(match.group(2)), version))
-    elif minor > 5:
-        newer.append((minor, int(match.group(2)), version))
-if not compatible:
-    raise SystemExit("No stable Laravel Rust 0.5.x release found on crates.io")
-latest = max(compatible)[1]
+manifest = tomllib.loads((Path(__file__).resolve().parents[1] / "Cargo.toml").read_text())
+pin = manifest["dependencies"]["laravel-rust"]["version"]
+if not re.fullmatch(r"=\d+\.\d+\.\d+", pin) or manifest["dependencies"]["laravel_database"]["version"] != pin:
+    raise SystemExit("Expected identical exact Laravel Rust and database pins")
+compatible = pin[1:]
+stable = {item["num"] for item in versions if not item.get("yanked") and re.fullmatch(r"\d+\.\d+\.\d+", item["num"])}
+if compatible not in stable:
+    raise SystemExit(f"Laravel Rust {compatible} unavailable on crates.io")
 with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-    output.write(f"latest_compatible={latest}\n")
-print(f"Latest compatible Laravel Rust release: {latest}")
-if newer:
-    print(f"::notice::Newer Laravel Rust minor release detected ({max(newer)[2]}). Compatibility range remains <0.6.0 pending review.")
+    output.write(f"latest_compatible={compatible}\n")
+print(f"Pinned Laravel Rust release: {compatible}")
+latest = max(stable, key=lambda version: tuple(map(int, version.split("."))))
+if latest != compatible:
+    print(f"::notice::Newer Laravel Rust release detected ({latest}). Exact pin remains {compatible} pending review.")

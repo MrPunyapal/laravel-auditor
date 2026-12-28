@@ -1,10 +1,14 @@
 import unittest
 from unittest.mock import patch
 
-from framework_alerts import newer_lines, notify
+from framework_alerts import newer_lines, notify, supported
 
 
 class FrameworkAlertTests(unittest.TestCase):
+    @patch("framework_alerts.Path.read_text", return_value='[dependencies.laravel-rust]\nversion = "=0.7.0"')
+    def test_rust_exact_pin(self, read_text):
+        self.assertEqual(supported("rust"), (0, 7))
+
     def test_go_ignores_patches_and_prereleases_and_orders_numerically(self):
         data = "v0.4.9\nv0.10.2\nv0.10.12\nv0.5.0\nv0.11.0-rc.1\nv1.0.0"
         self.assertEqual(newer_lines("go", data, (0, 4)), {(0, 5): 0, (0, 10): 12, (1, 0): 0})

@@ -84,7 +84,7 @@ jobs:
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
       - name: Test packaged Auditor in official consumer
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.5.0 --expected-framework-version 0.5.0
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.7.0 --expected-framework-version 0.7.0
         env:
           AUDITOR_TEST_POSTGRES: ${{ job.services.postgres.id }}
           AUDITOR_TEST_MYSQL: ${{ job.services.mysql.id }}
@@ -108,5 +108,5 @@ jobs:
         run: cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --all-features
       - name: Build package archive
         run: cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-      - name: Test package in the pinned official v0.5.0 application
-        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.5.0 --expected-framework-version '${{ steps.framework.outputs.latest_compatible }}'
+      - name: Test package in the pinned official v0.7.0 application
+        run: python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.7.0 --expected-framework-version '${{ steps.framework.outputs.latest_compatible }}'
