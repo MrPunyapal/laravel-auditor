@@ -120,7 +120,7 @@ Every recommendation must answer: **does the replacement produce identical obser
 - **Model requirements** — narrowed selects still need primary keys, foreign keys, and anything accessors/casts touch.
 - **Side effects** — bulk writes skip model events unless explicitly handled; lazy loading timing changes when queries execute.
 
-If equivalence cannot be established, either lower confidence and say so, or do not report.
+If equivalence cannot be established, withhold the recommendation and explain what still needs verification.
 
 ## Evidence requirements
 
@@ -132,6 +132,8 @@ Every performance finding needs at least:
 - The verification note: what you checked to confirm the replacement is safe *here*.
 
 Do not invent measurements. Describe mechanisms ("avoids transferring every matching row into PHP") rather than fabricating multipliers. Cite runtime evidence only if it actually exists.
+
+When supported by evidence, record `metadata.impact` with `resource` (database, memory, network or I/O), `mechanism` (work avoided) and `amplification` (iterations, growth or frequency).
 
 ## Severity guidance
 

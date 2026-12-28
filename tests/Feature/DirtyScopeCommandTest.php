@@ -266,3 +266,39 @@ it('keeps a staged deletion in dirty scope when its rename target is ignored', f
         removeRepository($repo);
     }
 });
+
+it('keeps generated skill exclusions narrow across review scope and CI', function () {
+    $repo = changedFilesRepository();
+    $skill = '.github/skills/audit/SKILL.md';
+    $workflow = '.github/workflows/test.yml';
+    $findings = dirtyFindingsFile([
+        dirtyFinding('F-skill', $skill),
+        dirtyFinding('F-workflow', $workflow),
+    ]);
+
+    try {
+        writeRepositoryFile($repo, $skill, 'generated');
+        writeRepositoryFile($repo, '.agents/skills', 'exact path');
+        useDirtyRepository($repo);
+        $args = ['--findings' => $findings, '--dirty' => true, '--fail-on' => 'high'];
+        expect(Artisan::call('auditor:ci', $args))->toBe(1);
+
+        config(['laravel-auditor.changed_files.ignore' => ['.github/skills', '.agents/skills']]);
+        expect(Artisan::call('auditor:context', ['collector' => 'review_scope']))->toBe(0);
+        $scope = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        expect($scope['available'])->toBeTrue()
+            ->and($scope['truncated'])->toBeFalse()
+            ->and($scope['scope'])->toBeEmpty();
+        expect(Artisan::call('auditor:ci', $args))->toBe(0);
+
+        writeRepositoryFile($repo, $workflow, 'workflow');
+        writeRepositoryFile($repo, '.github/skills-local/test.md', 'local');
+        expect(Artisan::call('auditor:context', ['collector' => 'review_scope']))->toBe(0);
+        $scope = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        expect($scope['changed'])->toEqualCanonicalizing(['.github/skills-local/test.md', $workflow]);
+        $this->artisan('auditor:ci', $args)->expectsOutputToContain('CI failed')->assertFailed();
+    } finally {
+        unlink($findings);
+        removeRepository($repo);
+    }
+});

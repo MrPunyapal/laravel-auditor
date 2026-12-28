@@ -1,25 +1,3 @@
 ## Laravel Auditor findings
 
-Write structured findings, not a chat-only review. Match `schema/finding.schema.json`.
-
-Required: `id`, `rule_id`, `title`, `domain`, `severity`, `confidence`, `summary`, `why_it_matters`.
-
-Include whenever possible: `status` (`open` for new findings), `evidence`, `affected_resources`, `symbol`, `recommendation`, `remediation`, `verification_notes`, and `metadata.priority` (`p0`–`p3`).
-
-Write JSON to `storage/auditor-findings.json` and render:
-
-```bash
-php artisan auditor:report --findings=storage/auditor-findings.json
-php artisan auditor:ci --findings=storage/auditor-findings.json --fail-on=high
-```
-
-Preview the packaged example with `php artisan auditor:report --example`.
-
-Keep a finding ID stable when it represents the same issue across runs. To gate only new findings, create a baseline from a complete findings file:
-
-```bash
-php artisan auditor:baseline --findings=storage/auditor-findings.json --output=storage/auditor-baseline.json
-php artisan auditor:ci --findings=storage/auditor-findings.json --baseline=storage/auditor-baseline.json --fail-on=high
-```
-
-Use the same full audit scope for both files. An ID absent from the current findings file does not prove the issue was fixed. Baseline mode cannot be combined with `--base` or `--dirty`.
+Follow `resources/auditor/schema/finding.schema.json` in the package. Keep each issue's `id` stable and use the matching `rule_id`. Give severity and confidence separately, with evidence, verification notes and a recommendation. Use `auditor:report` for an authorized findings file. Keep related files in the report. Use `--base` for committed PR scope and `--dirty` only for uncommitted paths. Compare baselines only at the same full scope.
