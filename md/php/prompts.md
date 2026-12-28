@@ -20,7 +20,7 @@ Review my uncommitted work using the laravel-audit skill.
 
 1. Call review_scope first. Audit scope only: the dirty files and the views, tests, and classes they directly use.
 2. If it returns available: false, git is unavailable — say the scope is unknown. Do not assume nothing changed, and do not start a full audit unless asked.
-3. An empty changed list means a clean working tree. Report that and stop; do not fall back to a full audit unasked.
+3. Report truncation as partial coverage. If the available, untruncated changed list is empty, report no in-scope changes and stop. Ignored edits may exist.
 4. Pick the domains that match the files in scope (controller changes → security, query changes → performance, migration changes → database).
 5. Do not pull the full route, model, or schema inventory. Use a filtered context tool only for a symbol you found in scope.
 6. Verify every finding against a file in scope, then report with evidence and fixes. Read-only. Render the findings file without --dirty, because a related file may not itself be dirty.

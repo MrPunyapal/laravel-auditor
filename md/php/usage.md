@@ -97,6 +97,21 @@ before relying on `fillable` or `guarded` for an authorization decision.
 
 For nested resources, check the optional [route binding scope](mcp.md) in `auditor:context routes`. A normalized URI can hide a custom binding key.
 
+### Excluding generated skills
+
+If generated skills dominate a review, publish the config with `php artisan vendor:publish --tag="laravel-auditor-config"` if needed. In `config/laravel-auditor.php`, keep the defaults under `changed_files` and append only paths you have verified are generated and safe to skip.
+
+```php
+'ignore' => [
+    'vendor', 'node_modules', 'storage', 'bootstrap/cache',
+    '.claude/skills', '.agents/skills', '.github/skills',
+],
+```
+
+Each entry matches an exact path or its descendants from the application root. For example, `.github/skills` leaves `.github/skills-local` and `.github/workflows` visible. Keep hand-written skills and agent configuration in scope. Check the result with `php artisan auditor:context review_scope`.
+
+The same list filters `changed_files`, both changed and related paths in `review_scope`, and the changed paths used by `auditor:report` and `auditor:ci` with `--dirty` or `--base`. An available, untruncated empty result means no in-scope changes. Ignored edits can still exist in Git.
+
 ## List rules
 
 ```bash
