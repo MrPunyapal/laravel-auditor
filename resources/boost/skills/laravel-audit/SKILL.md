@@ -35,7 +35,7 @@ For a bounded data-structure / ownership / organizing-model pass (inventory ever
 Call `review_scope` before any other context tool.
 
 - A non-empty `scope` is the default audit. Read those files and stop there, unless the user asked to audit the whole application. `changed` files are the uncommitted work. `related` files are the view, test, or class that work directly uses, so a finding in the companion view or test still belongs in the review. On this default audit, do not inventory the rest of the application, and do not dump full `routes`, `models`, or `database_schema`. Use a filtered context tool only for a symbol you found in the scope.
-- An empty `changed` list means the working tree is clean. Say so. Continue into a whole-application audit only when the user asked for the whole application.
+- If available and untruncated, an empty `changed` list means no in-scope changes. Say so. `changed_files.ignore` can hide edits. Continue into a whole-application audit only when the user asked for the whole application.
 - `available: false` means git cannot tell you what changed. Say the reason. Do not treat it as a clean tree, and do not start a whole-application audit unless the user asked for one.
 - `truncated: true` means the file list was capped. Say that the scope is partial.
 
@@ -84,6 +84,8 @@ For each selected domain:
 5. Separate confirmed problems from hypotheses.
 
 The rule reference (`php artisan auditor:rules`, or `--applicable` / `--domain=`) contains the rule IDs, severity, evidence requirements, and false-positive considerations. Use it to map observations to stable rule IDs. Ecosystem packs (Livewire, Filament, Inertia, Sanctum, Pest) only apply when those packages are installed. Queue and DSA rules always apply.
+
+For dead code or duplication, name the consequence and the refactoring technique. Verify references across source, tests, routes, config, views and docs. If the permitted scope prevents that search, withhold the claim.
 
 ### Phase D: Verify
 

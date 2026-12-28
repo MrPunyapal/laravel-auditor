@@ -645,7 +645,9 @@ After package updates:
 php artisan boost:update
 ```
 
-This exposes Auditor's audit-specific skills and guidelines through Boost. The context tools are also registered inside Boost's MCP server automatically. No additional setup is needed.
+During interactive setup, enable skills and guidelines and select `mrpunyapal/laravel-auditor` in the third-party list. Some Boost versions also offer new packages during interactive `boost:update`. Composer scripts and non-interactive updates can skip that prompt.
+
+Run `php artisan auditor:status` from the app root. With Boost installed, it checks the `packages` list in the root `boost.json` without changing it. Review missing or invalid configuration before rerunning setup. The check skips symlinks and limits reads to 64 KiB plus one overflow byte. A selected package can still have missing skills. Verify the generated files for your agent and check MCP separately.
 
 ## Standalone (no Boost)
 
@@ -828,6 +830,21 @@ The `models` collector skips constructors. Review the [model guard evidence](mcp
 before relying on `fillable` or `guarded` for an authorization decision.
 
 For nested resources, check the optional [route binding scope](mcp.md) in `auditor:context routes`. A normalized URI can hide a custom binding key.
+
+### Excluding generated skills
+
+If generated skills dominate a review, publish the config with `php artisan vendor:publish --tag="laravel-auditor-config"` if needed. In `config/laravel-auditor.php`, keep the defaults under `changed_files` and append only paths you have verified are generated and safe to skip.
+
+```php
+'ignore' => [
+    'vendor', 'node_modules', 'storage', 'bootstrap/cache',
+    '.claude/skills', '.agents/skills', '.github/skills',
+],
+```
+
+Each entry matches an exact path or its descendants from the application root. For example, `.github/skills` leaves `.github/skills-local` and `.github/workflows` visible. Keep hand-written skills and agent configuration in scope. Check the result with `php artisan auditor:context review_scope`.
+
+The same list filters `changed_files`, both changed and related paths in `review_scope`, and the changed paths used by `auditor:report` and `auditor:ci` with `--dirty` or `--base`. An available, untruncated empty result means no in-scope changes. Ignored edits can still exist in Git.
 
 ## List rules
 
@@ -1064,7 +1081,7 @@ Review my uncommitted work using the laravel-audit skill.
 
 1. Call review_scope first. Audit scope only: the dirty files and the views, tests, and classes they directly use.
 2. If it returns available: false, git is unavailable — say the scope is unknown. Do not assume nothing changed, and do not start a full audit unless asked.
-3. An empty changed list means a clean working tree. Report that and stop; do not fall back to a full audit unasked.
+3. Report truncation as partial coverage. If the available, untruncated changed list is empty, report no in-scope changes and stop. Ignored edits may exist.
 4. Pick the domains that match the files in scope (controller changes → security, query changes → performance, migration changes → database).
 5. Do not pull the full route, model, or schema inventory. Use a filtered context tool only for a symbol you found in scope.
 6. Verify every finding against a file in scope, then report with evidence and fixes. Read-only. Render the findings file without --dirty, because a related file may not itself be dirty.

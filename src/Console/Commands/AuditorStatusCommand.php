@@ -13,6 +13,7 @@ use LaravelAuditor\Context\ContextRegistry;
 use LaravelAuditor\Support\BoostDetector;
 use LaravelAuditor\Support\PackageVersion;
 use LaravelAuditor\Support\ResourcesTarget;
+use stdClass;
 use Throwable;
 
 /**
@@ -20,6 +21,8 @@ use Throwable;
  */
 class AuditorStatusCommand extends Command
 {
+    private const int MAX_BOOST_BYTES = 65536;
+
     /**
      * The command signature.
      */
@@ -58,15 +61,24 @@ class AuditorStatusCommand extends Command
         if ($this->boost->isInstalled()) {
             $this->components->twoColumnDetail('Laravel Boost', $this->boost->version() ?? 'installed');
             $this->components->twoColumnDetail('Mechanism', 'Third-party guidelines/skills via Boost');
+
+            $selection = $this->boostSelection();
+            $this->components->twoColumnDetail('Auditor in boost.json', $selection);
+
+            if ($selection === 'selected') {
+                $this->line('Package selection only. Skill publication and agent configuration are unverified.');
+            } else {
+                $this->warn('Auditor selection is unconfirmed. Check boost.json before running Boost.');
+                $this->line('Select '.PackageVersion::PACKAGE.' interactively in boost:install or, where supported, boost:update.');
+            }
         } else {
             $this->components->twoColumnDetail('Laravel Boost', 'not installed');
             $this->components->twoColumnDetail('Mechanism', 'Standalone installer / resources');
+            $this->components->twoColumnDetail(
+                'Standalone resources',
+                $this->files->isDirectory(base_path($this->resourcesTarget())) ? 'present' : 'not prepared (run `auditor:install`)',
+            );
         }
-
-        $this->components->twoColumnDetail(
-            'Standalone resources',
-            $this->files->isDirectory(base_path($this->resourcesTarget())) ? 'present' : 'not prepared (run `auditor:install`)',
-        );
 
         $this->components->twoColumnDetail('Configuration', $this->files->exists(config_path('laravel-auditor.php')) ? 'published' : 'using package defaults');
 
@@ -93,6 +105,50 @@ class AuditorStatusCommand extends Command
         $this->components->twoColumnDetail('Available tools', implode(', ', $this->context->names()));
 
         return self::SUCCESS;
+    }
+
+    private function boostSelection(): string
+    {
+        $path = base_path('boost.json');
+
+        if (is_link($path)) {
+            return 'symlink skipped';
+        }
+
+        if (! is_file($path)) {
+            return file_exists($path) ? 'not a regular file' : 'file missing';
+        }
+
+        $json = @file_get_contents($path, length: self::MAX_BOOST_BYTES + 1);
+
+        if ($json === false || strlen($json) > self::MAX_BOOST_BYTES) {
+            return 'unreadable or over 64 KiB';
+        }
+
+        $config = json_decode($json, depth: 32);
+
+        if (! $config instanceof stdClass) {
+            return 'invalid JSON object';
+        }
+
+        if (! property_exists($config, 'packages')) {
+            return 'packages missing';
+        }
+
+        // Decode objects separately so even an empty JSON object cannot pass as a list.
+        $packages = $config->packages;
+
+        if (! is_array($packages)) {
+            return 'invalid packages list';
+        }
+
+        foreach ($packages as $package) {
+            if (! is_string($package) || trim($package) === '') {
+                return 'invalid packages list';
+            }
+        }
+
+        return in_array(PackageVersion::PACKAGE, $packages, true) ? 'selected' : 'not selected';
     }
 
     private function laravelVersion(): ?string
