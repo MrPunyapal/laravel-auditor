@@ -2,9 +2,9 @@
 name: laravel-audit-security
 description: >
   Audit a Laravel application's security boundaries: authorization, mass
-  assignment, sensitive data, file/URL handling, CSRF, XSS, injection, and
-  secrets. Use when auditing security or when asked to review security of a
-  Laravel app.
+  assignment, sensitive data, file/URL handling, CSRF, XSS, injection,
+  secrets, and security logging and alerting. Use when auditing security or
+  when asked to review security of a Laravel app.
 metadata:
   agent: any
 ---
@@ -33,6 +33,7 @@ php artisan auditor:rules --domain=security --applicable
 - SSRF (AUD-SEC-014): trace untrusted URLs into Http/Guzzle/cURL, including DNS resolution and redirects; verify the effective destination restrictions before reporting.
 - Insecure authentication/authorization patterns: storing secrets in plaintext, weak session config, missing rate limits on auth.
 - Compromised passwords (AUD-SEC-018): for each flow that sets a password chosen by a person (registration, change, reset, invitation, admin form), trace the effective validation to `uncompromised()` or an equivalent check, resolving `Password::defaults()` in the service providers. Skip login, `current_password`, and generated passwords. Recommend adding the check to the existing policy without reducing its length or other requirements; an equivalent local blocklist is valid, and the availability of the external service is a policy concern, not a finding.
+- Security logging and alerting (AUD-SEC-019): pick the events that matter (repeated login failures, denied access, role or permission changes, impersonation, exports, payments), then follow each one from where it happens to its record and its alert. A `Log::warning()` call or an installed audit package proves nothing by itself: check that it covers the event, passes the production log level, and records actor, action, target, outcome, and origin. Laravel does not report 401/403 exceptions by default. Check who can alter the records, and that they hold no secrets (`$event->credentials` on `Failed` contains the password). List alerting, retention, or log shipping that the repository cannot show as unverified, not missing. Secrets exposed anywhere other than security and audit records belong to AUD-SEC-003; never report the same leak twice.
 - Secrets accidentally committed or exposed where detectable (`.env` committed, keys in source).
 - CSRF (AUD-SEC-011): trace a browser request from an untrusted origin through cookie delivery or session creation, effective middleware, exclusions and token checks to a state change. Laravel 13 checks `Sec-Fetch-Site` first. A same-origin request without a token or a passing test alone is insufficient. Check origin-only mode and which sibling origins are trusted.
 - Webhook authenticity (AUD-SEC-016): a CSRF-exempt webhook is not inherently unsafe; follow provider signature, secret, or equivalent authentication checks through middleware before concluding that events can be forged.
