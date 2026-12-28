@@ -101,3 +101,8 @@ jobs:
             echo "Unexpected development or non-PHP files in Composer archive."
             exit 1
           fi
+
+      - name: Check Boost selection in a disposable Laravel 13 app
+        if: runner.os == 'Linux' && matrix.php == '8.4' && matrix.laravel == '13.*' && matrix.stability == 'prefer-stable'
+        timeout-minutes: 6
+        run: python3 .github/scripts/boost_consumer.py
