@@ -293,3 +293,55 @@ jobs:
           AUDITOR_TEST_MYSQL_RESTRICTED: mysql://auditor_restricted:fixture@127.0.0.1:3306/auditor_fixture
           AUDITOR_TEST_MARIADB_RESTRICTED: mariadb://auditor_restricted:fixture@127.0.0.1:3307/auditor_fixture
           AUDITOR_TEST_MYSQL_GIPK: mysql://auditor:fixture@127.0.0.1:3306/auditor_fixture
+
+  public-consumer-proof:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOPROXY: 'https://proxy.golang.org'
+      GOSUMDB: 'sum.golang.org'
+      GOPRIVATE: ''
+      GONOPROXY: ''
+      GONOSUMDB: ''
+      GOFLAGS: ''
+      GOTELEMETRY: 'off'
+      GOMODCACHE: ${{ runner.temp }}/auditor-public-module-cache
+      GOCACHE: ${{ runner.temp }}/auditor-public-build-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.0'
+          cache: false
+      - name: Prove public registry and checksum identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(go env GOPROXY)" = https://proxy.golang.org
+          test "$(go env GOSUMDB)" = sum.golang.org
+          test -z "$(go env GONOSUMDB)"
+          test -z "$(go env GONOPROXY)"
+          test "$(go env GOWORK)" = off
+          test ! -e "$GOMODCACHE"
+          mkdir -p "$RUNNER_TEMP/auditor-public-proof"
+          cd "$RUNNER_TEMP/auditor-public-proof"
+          go mod init example.com/auditor-public-proof
+          go mod download -json github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1 > download.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("download.json").read_text())
+          assert data["Path"] == "github.com/MrPunyapal/laravel-auditor/packages/go"
+          assert data["Version"] == "v0.4.1"
+          assert "Error" not in data
+          assert data["Sum"].startswith("h1:") and data["GoModSum"].startswith("h1:")
+          assert Path(data["Zip"]).is_file()
+          print("Published module:", data["Path"], data["Version"])
+          print("Module checksum:", data["Sum"])
+          print("Go.mod checksum:", data["GoModSum"])
+          PY
+      - name: Prove official Laravel Go 0.7.0 starter with the published module
+        run: python3 .github/scripts/go_consumer.py v0.4.1 v0.7.0
