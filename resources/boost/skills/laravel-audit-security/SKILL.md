@@ -22,6 +22,7 @@ php artisan auditor:rules --domain=security --applicable
 ## What to look for
 
 - For authorization gaps (AUD-SEC-001), trace whether denial stops the sensitive read or write. `Gate::allows()`, `Gate::denies()` and `Gate::check()` return booleans. `Gate::inspect()` returns a response. Before reporting an ignored result, verify that a denied caller can still reach the operation. Check branches, `Gate::authorize()`, middleware, form requests and services for the same ability and resource. Skip diagnostics alone and unresolved paths.
+- For AI SDK and MCP tool authorization (AUD-SEC-001), trace a model-supplied record ID to the actual query or sensitive operation. Derive the principal from trusted server-side authentication or verified queued-job context, not tool arguments. Schema validation, tool registration and a read-only hint are not record authorization. Check same-record policies, principal-scoped queries or independently verified tenant boundaries. Demonstrate an unauthorized cross-owner read or write before reporting; skip public resources and resolved independent enforcement. Do not run a live model or destructive tool to gather evidence.
 - Insecure resource access: missing ownership checks on update/delete/show.
 - Missing policies/gates where the app has clear resource ownership.
 - For mass assignment (AUD-SEC-002), identify the write receiver. Check effective guards on model instances. A direct Eloquent builder `update()` bypasses `$fillable` and `$guarded`. Trace a client-controlled field to a sensitive column the caller cannot set legitimately. Check allowlists and trusted server assignments. Withhold findings for unresolved mappings.
@@ -55,7 +56,7 @@ Set `context.composer_audit_locked` for exact lockfile auditing and `context.com
 
 Every security finding needs at least:
 
-- The specific route/controller/model file and line/range.
+- The specific route/controller/model or AI/MCP tool handler file and line/range.
 - The relevant middleware/policy/gate (or the absence of one).
 - What the attacker-controlled input is, when applicable.
 - For signed URLs (AUD-SEC-008), compare the signed path and query with middleware exclusions or `hasValidSignatureWhileIgnoring`. Trace an editable ignored key to a sensitive decision without independent authorization. Skip benign pagination, tracking and rejected signatures.
