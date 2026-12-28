@@ -45,7 +45,9 @@ After package updates:
 php artisan boost:update
 ```
 
-This exposes Auditor's audit-specific skills and guidelines through Boost. The context tools are also registered inside Boost's MCP server automatically. No additional setup is needed.
+During interactive setup, enable skills and guidelines and select `mrpunyapal/laravel-auditor` in the third-party list. Some Boost versions also offer new packages during interactive `boost:update`. Composer scripts and non-interactive updates can skip that prompt.
+
+Run `php artisan auditor:status` from the app root. With Boost installed, it checks the `packages` list in the root `boost.json` without changing it. Review missing or invalid configuration before rerunning setup. The check skips symlinks and limits reads to 64 KiB plus one overflow byte. A selected package can still have missing skills. Verify the generated files for your agent and check MCP separately.
 
 ## Standalone (no Boost)
 
