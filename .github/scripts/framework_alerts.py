@@ -19,6 +19,8 @@ def supported(language, root=ROOT):
     if language == "rust":
         manifest = tomllib.loads((root / "packages/rust/Cargo.toml").read_text())
         requirement = manifest["dependencies"]["laravel-rust"]["version"]
+        if re.fullmatch(r"=\d+\.\d+\.\d+", requirement):
+            requirement = requirement[1:]
         match = re.fullmatch(r"(?:>=\s*)?(\d+)\.(\d+)\.\d+(?:,\s*<\d+\.\d+\.\d+)?", requirement)
     else:
         manifest = (root / "packages/go/go.mod").read_text()

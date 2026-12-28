@@ -1,5 +1,10 @@
 # Laravel Auditor for Rust — Changelog
 
+## 0.5.0 (unreleased)
+
+- Require exactly Laravel Rust 0.7.0 for the framework integration. The database features use the matching 0.7.0 database component. Rust 1.99 remains the minimum. For Laravel Rust 0.5.x, keep Auditor 0.4.1.
+- Check the packaged crate in the official 0.7.0 starter and verify shared registry dependencies, production exclusion and database evidence. Portable observation v1 is unchanged.
+
 ## [0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1) - 2026-12-25
 
 - Count policy methods of every visibility as ability candidates and exclude the `before` hook (#101).

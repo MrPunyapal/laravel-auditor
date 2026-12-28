@@ -16,6 +16,7 @@ from check_registry_archive_readme import check_archive
 
 FRAMEWORK_FIXTURES = {
     "0.5.0": ("2b825621c61a6118256dcc3186a084f18ef2da4b", "0.5", "    Application::configure()\n        .with_migrations"),
+    "0.7.0": ("6f13e0f7ab4a0382e915c1e3bc6dbfe2dda8f546", "0.7", "    Application::configure()\n        .with_migrations"),
 }
 CARGO = ["cargo", f"+{os.environ.get('AUDITOR_RUST_TOOLCHAIN', '1.99.0')}"]
 
@@ -334,11 +335,32 @@ fn inspect() { subject.authorize(Policy::view, data); }
     print("Source: unavailable trees, valid empty evidence, aliases, malformed syntax and opaque macros verified.")
 
 
+def verify_framework_graph(metadata, expected):
+    def unique(name):
+        packages = [p for p in metadata["packages"] if p["name"] == name]
+        assert len(packages) == 1, (name, [p["id"] for p in packages])
+        return packages[0]
+
+    facade = unique("laravel-rust")
+    database = unique("laravel-rust-database")
+    auditor = unique("laravel-auditor")
+    for package in (facade, database):
+        assert package["version"] == expected, package["id"]
+        assert package["source"] == "registry+https://github.com/rust-lang/crates.io-index", package["id"]
+
+    graph = metadata["resolve"]
+    edges = {node["id"]: set(node["dependencies"]) for node in graph["nodes"]}
+    assert {facade["id"], auditor["id"]} <= edges[graph["root"]]
+    assert {facade["id"], database["id"]} <= edges[auditor["id"]]
+    assert database["id"] in edges[facade["id"]]
+    print(f"Shared registry dependencies: {facade['id']}, {database['id']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.5.0"))
-    parser.add_argument("--expected-framework-version", default="0.5.0")
+    parser.add_argument("--framework-version", choices=FRAMEWORK_FIXTURES, default=os.environ.get("AUDITOR_FRAMEWORK_VERSION", "0.7.0"))
+    parser.add_argument("--expected-framework-version", default="0.7.0")
     args = parser.parse_args()
     archive = args.archive.resolve()
     skeleton, framework_dependency, app_configuration = FRAMEWORK_FIXTURES[args.framework_version]
@@ -349,6 +371,7 @@ def main():
         os.environ.setdefault("CARGO_TARGET_DIR", str(app / "target"))
         run(["git", "clone", "https://github.com/laravel/rust.git", str(app)], temp)
         run(["git", "checkout", "--detach", skeleton], app)
+        assert run(["git", "rev-parse", "HEAD"], app).stdout.strip() == skeleton
         cargo = app / "Cargo.toml"
         dependency = (
             f'laravel-rust = {{ version = "{framework_dependency}", '
@@ -422,12 +445,7 @@ async fn sample(user: User) { user.authorize(FixturePolicy::view, "canary-source
         enabled_tree = run(CARGO + ["tree", "--features", "auditor", "--edges", "normal,build"], app).stdout
         assert "laravel-auditor" in enabled_tree
         metadata = json.loads(run(CARGO + ["metadata", "--format-version", "1", "--locked", "--features", "auditor"], app).stdout)
-        framework_packages = [package for package in metadata["packages"] if package["name"] == "laravel-rust"]
-        assert [(package["version"], package["source"]) for package in framework_packages] == [
-            (args.expected_framework_version, "registry+https://github.com/rust-lang/crates.io-index")
-        ], framework_packages
-        database_packages = [p for p in metadata["packages"] if p["name"] == "laravel-rust-database"]
-        assert len(database_packages) == 1 and database_packages[0]["version"].startswith(framework_dependency + "."), database_packages
+        verify_framework_graph(metadata, args.expected_framework_version)
         help_text = command(True, "list").stdout
         assert all(f"auditor:{name}" in help_text for name in
                    ("context", "compare", "review", "ci", "report", "baseline", "migration-risk", "install"))
