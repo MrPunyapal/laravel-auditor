@@ -97,6 +97,8 @@ If the application already uses Laravel Boost, expose Auditor's guidelines and s
 php artisan boost:install
 ```
 
+Select skills and guidelines, then choose `mrpunyapal/laravel-auditor` at the third-party prompt. Run `php artisan auditor:status` to check the package selection in `boost.json`. Confirm the files in your agent's project directory separately.
+
 After package updates:
 
 ```bash
