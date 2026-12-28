@@ -426,7 +426,7 @@ composer run docs:build
 python3 packages/sync-native-resources.py --check
 git archive HEAD | tar -tf -
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.1.crate --framework-version 0.5.0 --expected-framework-version 0.5.0
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.5.0.crate --framework-version 0.7.0 --expected-framework-version 0.7.0
 ~~~
 
 Run Go commands from packages/go:
@@ -451,30 +451,37 @@ For PHP, publish the authorized conventional GitHub release, verify Packagist sy
 
 After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. Release-preparation checks never publish packages; each approved release is tied to its reviewed source commit.
 
-## Optional Rust Trusted Publishing pilot for 0.4.1
+## Rust 0.5.0 Trusted Publishing preparation
 
-The manual, single-version pilot completed successfully on December 25, 2026 ([protected publishing run](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51760125274), [public registry consumer](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51768840803)). The crate archive matched the exact reviewed source and a fresh consumer passed with and without framework support. The pilot is historical: do not dispatch it again or use it for another version. The existing trust mapping is restricted to its protected workflow and environment.
+**Published on crates.io** — [0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) for Laravel Rust 0.5.x. **Unpublished candidate** — 0.5.0 for exactly Laravel Rust 0.7.0. The archive check above exercises the local candidate. Keep public installation guidance on 0.4.1 until a fresh registry installation succeeds.
+
+The Rust 0.4.1 pilot completed successfully on December 25, 2026 ([protected publishing run](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51760125274), [public registry consumer](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51768840803)). The crate archive matched the exact reviewed source and a fresh consumer passed with and without framework support. Its [source commit](https://github.com/MrPunyapal/laravel-auditor/commit/45b92ece9d58110fb300edaab8f9159eaae5a4af) and publishing run are historical. Never dispatch that release again.
+
+Before merging a change to the trusted workflow, the owner must confirm removal of the pilot trust mapping under the previous release procedure. Review the new control diff separately. Preparation, CI and a dry run grant no upload permission.
 
 ### Configure after separate maintainer approval
 
-1. In the repository's **Settings → Environments**, create `rust-release`. Set MrPunyapal as the sole required reviewer, allow self-review for the sole maintainer, disable administrator bypass, and allow deployments only from the `main` branch. Add no secrets. This provides a second explicit human approval; it does not protect against compromise of the sole maintainer's account. If the required protections are unavailable, leave trust disabled.
+1. In the repository's **Settings → Environments**, verify `rust-release`. Set MrPunyapal as the sole required reviewer, allow self-review for the sole maintainer, disable administrator bypass, and allow deployments only from the `main` branch. Add no secrets. This provides a second explicit human approval; it does not protect against compromise of the sole maintainer's account. If the required protections are unavailable, leave trust disabled.
 2. In the existing `laravel-auditor` crate's [Trusted Publishing settings](https://crates.io/docs/trusted-publishing), configure the GitHub owner `MrPunyapal`, repository `laravel-auditor`, workflow filename `rust-publish.yml` and environment `rust-release`. Confirm the exact mapping; do not create a weaker mapping or store a long-lived API token.
 3. Verify the [GitHub OIDC subject](https://docs.github.com/en/actions/reference/security/oidc). The public repository was created after July 15, 2026 and uses the default immutable subject format: expected `repo:MrPunyapal@53343069/laravel-auditor@1332984685:environment:rust-release`. The expected audience is `crates.io`, and workflow ref is `MrPunyapal/laravel-auditor/.github/workflows/rust-publish.yml@refs/heads/main`. These are documented expectations, not a live token proof. Never log a token.
 
-### Historical invocation for the authorized version
+### Owner-only release procedure
 
-The completed **Publish reviewed Rust crate** workflow was dispatched manually on reviewed `main` only, with:
+1. Verify the [candidate source](https://github.com/MrPunyapal/laravel-auditor/commit/af3ec1f99d5e9eaa96c2928dd65a173bd13ec306) has tree `e0f4ba6e70901a1cf81e8852d1436c96b578869d`. Confirm the five pinned push workflows and the [manual preflight](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52252964793) succeeded on that exact commit on attempt 1.
+2. After the control PR merges, resolve the full current `refs/heads/main` SHA. Review the control files and any intervening changes at that exact commit. Record it as `workflow_sha`. The control commit cannot be known before merge. If main advances, stop and review the new SHA.
+3. Obtain separate publication authorization for both SHAs, the version and the proposed tag. Only MrPunyapal may manually dispatch **Publish reviewed Rust crate** from `main` using the inputs below. Never rerun an earlier attempt.
+4. After verification passes, the owner must personally compare the run, control SHA, source SHA and dry-run results before choosing **Review deployments → rust-release → Approve and deploy**. Approval permits an immediate upload. Reject unexpected values.
 
 | Input | Value |
 | --- | --- |
-| `workflow_sha` | Exact current reviewed main SHA containing the workflow |
-| `candidate_sha` | `45b92ece9d58110fb300edaab8f9159eaae5a4af` |
-| `version` | `0.4.1` |
-| `tag` | `rust/v0.4.1` (for later manual creation) |
+| `workflow_sha` | Full 40-character reviewed current main SHA from step 2 |
+| `candidate_sha` | `af3ec1f99d5e9eaa96c2928dd65a173bd13ec306` |
+| `version` | `0.5.0` |
+| `tag` | `rust/v0.5.0` (proposed for later manual creation) |
 
-The read-only verification job checks the reviewed source tree, exact successful CI and matching-tree release preflight, registry identity and owner, shared resources, archive README and Cargo dry-run. The publish job remains blocked until the owner manually reviews and approves the `rust-release` deployment in GitHub. Never automate that approval. It then rechecks the exact source, same lockfile resolution, current main, environment protection, approval and unoccupied version/tag before exchanging OIDC for a short-lived publish token. The normal Cargo publication retains package verification. A failed, ambiguous or rate-limited gate blocks upload; do not bypass it or rerun blindly.
+The read-only verification job checks the reviewed source tree, exact successful CI and same-commit release preflight, registry identity and owner, shared resources, archive README and Cargo dry-run. The publish job remains blocked until the owner manually reviews and approves the `rust-release` deployment in GitHub. Never automate that approval. It then rechecks the exact source, same lockfile resolution, current main, environment protection, approval and unoccupied version/tag before exchanging OIDC for a short-lived publish token. The normal Cargo publication retains package verification. A failed, ambiguous or rate-limited gate blocks upload; do not bypass it or rerun blindly.
 
-After registry confirmation, verify a fresh consumer; create the independently authorized Rust tag and non-Latest GitHub release from the source commit, not the workflow control commit. Remove this pilot's trust mapping before retiring or modifying the release workflow or environment. Future versions require a newly reviewed candidate gate. Keep PHP Latest.
+After registry confirmation, verify a fresh consumer; create the independently authorized Rust tag and non-Latest GitHub release from the source commit, not the workflow control commit. Remove the trust mapping before retiring or modifying the release workflow or environment. Future versions require a newly reviewed candidate gate. Keep PHP Latest.
 
 ## Package-specific release notes
 
