@@ -85,6 +85,8 @@ For each selected domain:
 
 The rule reference (`php artisan auditor:rules`, or `--applicable` / `--domain=`) contains the rule IDs, severity, evidence requirements, and false-positive considerations. Use it to map observations to stable rule IDs. Ecosystem packs (Livewire, Filament, Inertia, Sanctum, Pest) only apply when those packages are installed. Queue and DSA rules always apply.
 
+For dead code or duplication, name the consequence and the refactoring technique. Verify references across source, tests, routes, config, views and docs. If the permitted scope prevents that search, withhold the claim.
+
 ### Phase D: Verify
 
 Before reporting a high-severity finding, attempt to verify it:
