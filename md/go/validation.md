@@ -22,6 +22,8 @@ SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_T
 
 Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The release preflight installs the proposed module version into the pinned official v0.5.0 skeleton. It verifies a single framework version in both binaries, unchanged native routes, the separate sessions migration and default-build exclusion. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
 
+The [public Go v0.4.1 consumer proof](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920) verified the unchanged distributed module against Laravel Go v0.7.0 in the official application, with and without Auditor. The declared v0.5.0 baseline is unchanged.
+
 The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published `go.laravel.com` module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in `go.mod`. The normal compatibility matrix defines the supported floor.
 
 ## Troubleshooting

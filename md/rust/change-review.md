@@ -54,7 +54,7 @@ Git metadata describes the checkout when the review runs. It cannot authenticate
 
 ## Moving or renaming a queued job
 
-Portable observations omit queued job names. In Laravel Rust 0.5.0,
+Portable observations omit queued job names. In the earlier Laravel Rust 0.5.0 implementation (verify the corresponding behavior in the framework version your app runs),
 [`Job::NAME`](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/job.rs#L22-L29)
 defaults to the type path. The [worker resolves the stored name](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/payload.rs#L166-L184)
 before restoring the job. A module move can therefore strand earlier
