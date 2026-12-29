@@ -967,6 +967,33 @@ return $report;
 
 Use `Gate::authorize('view', $report)` to throw on denial, or explicitly stop the request when access is denied. Check the route middleware, form request and service layer first. Report the discarded decision only if the caller can still obtain the protected report. An unused result alone is insufficient evidence.
 
+### AI SDK and MCP tool record access
+
+Apply `AUD-SEC-001` to tool handlers as well as HTTP controllers. An
+authenticated agent may supply a valid ID for a record owned by someone
+else. Tool argument validation, an authenticated MCP server and a
+read-only tool annotation do not prove that the caller may read that
+record.
+
+For example, an MCP handler can use a validated record ID but must
+derive the principal from the server-side authenticated request. For an
+owner-only resource, constrain the query to that principal's records
+or enforce the relevant policy on the exact record before returning it.
+For AI SDK tools, propagate the trusted principal when the application
+constructs the tool; never let model-supplied user or tenant IDs grant
+access. Re-establish access in queued jobs using verified context.
+
+Use a disposable fixture with two owners, the same model-supplied ID,
+and an independently verified expected policy. Compare a handler that
+only validates the ID with one that enforces the record scope. A
+denied request must not return the protected data or perform the
+operation. Missing authentication must not widen the scope. No model
+call is necessary. Do not report public resources or unresolved
+authorization paths as vulnerabilities.
+
+See [Laravel AI SDK database tool guidance](https://laravel.com/blog/laravel-ai-sdk-building-production-safe-database-tools-for-agents)
+and [Laravel MCP authorization](https://laravel.com/docs/13.x/mcp#authorization).
+
 ## Performance auditing
 
 Performance rules are **context-gated**: a suspicious shape alone is not a finding. The agent must walk the pipeline
