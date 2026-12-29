@@ -1,0 +1,97 @@
+name: Verify Rust v0.5.0 from public registry
+on:
+  push:
+    branches: [proof/rust-v0.5.0-public-consumer]
+    paths: ['.github/workflows/rust-public-consumer-proof.yml']
+permissions:
+  contents: read
+jobs:
+  public-consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-root
+          POSTGRES_DB: auditdb
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 15
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: fixture-root
+          MYSQL_DATABASE: auditdb
+        ports:
+          - 3306:3306
+        options: --health-cmd "mysqladmin ping --silent" --health-interval 5s --health-timeout 5s --health-retries 15
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: fixture-root
+          MARIADB_DATABASE: auditdb
+        ports:
+          - 3307:3306
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: af3ec1f99d5e9eaa96c2928dd65a173bd13ec306
+          persist-credentials: false
+      - name: Verify published archive against reviewed source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = af3ec1f99d5e9eaa96c2928dd65a173bd13ec306
+          test "$(git rev-parse HEAD^{tree})" = e0f4ba6e70901a1cf81e8852d1436c96b578869d
+          curl --fail --silent --show-error --location --max-time 90 'https://crates.io/api/v1/crates/laravel-auditor/0.5.0/download' -o "$RUNNER_TEMP/laravel-auditor-0.5.0.crate"
+          echo "816b2e3f8505ac771b64d34397c91796d2d59affff8c0a4e9d526c3234c584d3  $RUNNER_TEMP/laravel-auditor-0.5.0.crate" | sha256sum --check
+          python3 - "$RUNNER_TEMP/laravel-auditor-0.5.0.crate" <<'PY'
+          import json, pathlib, subprocess, sys, tarfile
+          root = 'laravel-auditor-0.5.0/'
+          with tarfile.open(sys.argv[1], 'r:gz') as ar:
+              entries = ar.getmembers()
+              assert all((m.name.startswith(root) or (m.isdir() and m.name == root.rstrip('/'))) and (m.isfile() or m.isdir()) for m in entries)
+              members = {m.name: m for m in entries if m.isfile()}
+              assert len(members) == sum(m.isfile() for m in entries)
+              def read(name):
+                  return ar.extractfile(members[root + name]).read()
+              vcs = json.loads(read('.cargo_vcs_info.json'))
+              assert vcs['git']['sha1'] == 'af3ec1f99d5e9eaa96c2928dd65a173bd13ec306'
+              assert not vcs['git'].get('dirty') and vcs['path_in_vcs'] == 'packages/rust'
+              paths = subprocess.check_output(['git', 'ls-files', '-z', 'packages/rust/src', 'packages/rust/resources']).decode().strip('\0').split('\0')
+              assert paths and all(paths)
+              for path in paths:
+                  rel = path.removeprefix('packages/rust/')
+                  assert read(rel) == pathlib.Path(path).read_bytes(), rel
+              for name in ['README.md', 'LICENSE.md', 'CHANGELOG.md']:
+                  assert read(name) == pathlib.Path('packages/rust', name).read_bytes(), name
+              assert read('Cargo.toml.orig') == pathlib.Path('packages/rust/Cargo.toml').read_bytes()
+              print('Published checksum, exact VCS source and', len(paths), 'source/resource files verified')
+          PY
+          python3 .github/scripts/check_registry_archive_readme.py rust 0.5.0 "$RUNNER_TEMP/laravel-auditor-0.5.0.crate"
+      - name: Install minimum Rust toolchain
+        run: rustup toolchain install 1.99.0 --profile minimal
+      - name: Test exact registry crate in official Laravel Rust 0.7.0 starter
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$(mktemp -d "$RUNNER_TEMP/auditor-cargo.XXXXXX")"
+          export CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("packages/rust/tests/consumer.py").read_text()
+          old = "'laravel-auditor = { path = ' + json.dumps(str(crate)) + ', optional = true }\\n')"
+          new = "'laravel-auditor = { version = \"=0.5.0\", optional = true }\\n')"
+          marker = "        verify_framework_graph(metadata, args.expected_framework_version)\n"
+          extra = "        import tomllib\n        with (app / \"Cargo.lock\").open(\"rb\") as lockfile:\n            lock = tomllib.load(lockfile)\n        package, = [p for p in lock[\"package\"] if p[\"name\"] == \"laravel-auditor\"]\n        registry, = [p for p in metadata[\"packages\"] if p[\"name\"] == \"laravel-auditor\"]\n        assert package[\"version\"] == registry[\"version\"] == \"0.5.0\"\n        assert package[\"source\"] == registry[\"source\"] == \"registry+https://github.com/rust-lang/crates.io-index\"\n        assert package[\"checksum\"] == \"816b2e3f8505ac771b64d34397c91796d2d59affff8c0a4e9d526c3234c584d3\"\n        print(\"Exact public registry Auditor 0.5.0 and checksum verified in the official starter.\")\n"
+          assert source.count(old) == 1 and source.count(marker) == 1
+          Path("packages/rust/tests/consumer_registry_proof.py").write_text(source.replace(old, new, 1).replace(marker, marker + extra, 1))
+          PY
+          python3 packages/rust/tests/consumer_registry_proof.py "$RUNNER_TEMP/laravel-auditor-0.5.0.crate" --framework-version 0.7.0 --expected-framework-version 0.7.0
+          echo 'Registry crate 0.5.0 verified in clean official Laravel Rust 0.7.0 app' >> "$GITHUB_STEP_SUMMARY"
+        env:
+          AUDITOR_TEST_POSTGRES: ${{ job.services.postgres.id }}
+          AUDITOR_TEST_MYSQL: ${{ job.services.mysql.id }}
+          AUDITOR_TEST_MARIADB: ${{ job.services.mariadb.id }}
