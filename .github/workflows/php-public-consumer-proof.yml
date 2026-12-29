@@ -1,0 +1,41 @@
+name: Verify PHP v0.11.1 from Packagist
+on:
+  push:
+    branches: [proof/php-v0.11.1-public-consumer]
+    paths: ['.github/workflows/php-public-consumer-proof.yml']
+permissions:
+  contents: read
+jobs:
+  public-consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a78bd6b47fa0893708a2704c201ce24d7b5e6b88
+          persist-credentials: false
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: dom, curl, libxml, mbstring, zip, fileinfo, sqlite, pdo_sqlite, bcmath, intl
+          ini-values: error_reporting=E_ALL
+          tools: composer:v2
+          coverage: none
+      - name: Verify clean official Laravel 13 consumer with public package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = a78bd6b47fa0893708a2704c201ce24d7b5e6b88
+          test "$(git rev-parse HEAD^{tree})" = a51f474ac9cc185b7a916b6f3a92c3a497d2f553
+          python3 - <<'PY'
+          from pathlib import Path
+          original = Path(".github/scripts/boost_consumer.py").read_text()
+          replacements = [["    app, package = tmp / 'app', tmp / 'package'\n    package.mkdir()\n    # The matrix changes the checkout's dev requirements. Install the committed tree.\n    print('Auditor checkout:', run(ROOT, 'git', 'rev-parse', 'HEAD').strip())\n    run(ROOT, 'git', 'archive', '-o', tmp / 'package.tar', 'HEAD')\n    run(package, 'tar', '-xf', tmp / 'package.tar')\n","    app = tmp / 'app'\n    assert run(ROOT, 'git', 'rev-parse', 'HEAD').strip() == 'a78bd6b47fa0893708a2704c201ce24d7b5e6b88'\n"],["    config['repositories'] = [{\n        'type': 'path', 'url': str(package),\n        'options': {'symlink': False, 'versions': {PACKAGE: 'dev-qa'}},\n    }]\n    config['require-dev'].update({'laravel/boost': '2.11.2', PACKAGE: 'dev-qa'})\n","    assert not config.get('repositories'), 'Unexpected non-registry repository'\n    config['require']['laravel/framework'] = '13.49.0'\n    config['require-dev'].update({'laravel/boost': '2.11.2', PACKAGE: '0.11.1'})\n"],["    assert resolved[PACKAGE]['dist']['type'] == 'path'\n","    approved = 'a78bd6b47fa0893708a2704c201ce24d7b5e6b88'\n    selected_package = resolved[PACKAGE]\n    assert selected_package['version'].lstrip('v') == '0.11.1'\n    assert selected_package['dist']['type'] == 'zip'\n    assert selected_package['dist']['reference'] == selected_package['source']['reference'] == approved\n    installed = json.loads((app / 'vendor/composer/installed.json').read_text())['packages']\n    installed_package, = [p for p in installed if p['name'] == PACKAGE]\n    assert installed_package['installation-source'] == 'dist'\n    assert installed_package['dist']['reference'] == approved\n    paths = run(ROOT, 'git', 'ls-files', '-z', 'src', 'config', 'resources/auditor', 'resources/boost').strip('\\0').split('\\0')\n    assert paths and all(paths)\n    for path in paths:\n        assert (app / 'vendor' / PACKAGE / path).read_bytes() == (ROOT / path).read_bytes(), path\n    print('Verified exact Packagist dist version 0.11.1, source reference and', len(paths), 'package files.')\n"],["    assert resolved['laravel/framework']['version'].lstrip('v').startswith('13.')\n","    assert resolved['laravel/framework']['version'].lstrip('v') == '13.49.0'\n"]]
+          for old, new in replacements:
+              assert original.count(old) == 1
+              original = original.replace(old, new, 1)
+          Path(".github/scripts/boost_public_consumer.py").write_text(original)
+          PY
+          python3 .github/scripts/boost_public_consumer.py
+          echo 'PHP v0.11.1 exact Packagist dist and real Boost consumer passed' >> "$GITHUB_STEP_SUMMARY"
