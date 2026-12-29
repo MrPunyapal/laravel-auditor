@@ -7,14 +7,16 @@ slug: installation
 
 ## Install with Cargo
 
-[`laravel-auditor` 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) supports Laravel Rust `>=0.5.0, <0.6.0` and Rust 1.99 or later. For Laravel Rust 0.4.x, keep [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
+[`laravel-auditor` 0.5.0](https://crates.io/crates/laravel-auditor/0.5.0) requires exactly Laravel Rust 0.7.0 and Rust 1.99 or later. For Laravel Rust 0.5.x, keep [Auditor 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1). For Laravel Rust 0.4.x, keep [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
 
 Add the crate as an optional dependency and enable the SQLite collector when needed. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only:
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.4.1", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { version = "=0.5.0", optional = true, features = ["database-sqlite"] }
 ```
+
+With SQLite enabled, verify `cargo tree --features auditor -i laravel-rust` and `cargo tree --features auditor -i laravel-rust-database` each resolve a single 0.7.0 version. The [public registry consumer proof](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52600360070/job/162764370158) verifies an official Laravel Rust 0.7.0 application without a local replacement.
 
 For monorepo development, use this path dependency in place of the crates.io version requirement:
 

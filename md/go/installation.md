@@ -11,7 +11,7 @@ Install [Auditor v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-audito
 go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1
 ```
 
-Auditor Go v0.4.1 targets Laravel Go v0.5.0 and Go 1.27 or later. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
+Auditor Go v0.4.1 targets Laravel Go v0.5.0 as its baseline and Go 1.27 or later. The unchanged published module is also [verified with Laravel Go v0.7.0](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920) in the official application; no new Go release is needed. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
