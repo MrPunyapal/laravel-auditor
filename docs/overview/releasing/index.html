@@ -63,21 +63,21 @@
 <tbody>
 <tr>
 <td>Composer</td>
-<td>v0.11.0</td>
-<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.11.0">v0.11.0</a></td>
-<td>Published on <a href="https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.0">Packagist</a>; fresh Composer dist install verified with Illuminate Support 13.49.0</td>
+<td>v0.11.1</td>
+<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.11.1">v0.11.1</a></td>
+<td><a href="https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.1">Packagist</a>; <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/52605689739/job/162782703965">fresh Composer dist install</a> verified with Laravel 13.49.0 and Boost 2.11.2</td>
 </tr>
 <tr>
 <td>Cargo</td>
-<td>0.4.1</td>
-<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1">rust/v0.4.1</a></td>
-<td><a href="https://crates.io/crates/laravel-auditor/0.4.1">crates.io</a> · Laravel Rust 0.5.x and Rust 1.99+; Trusted Publishing, archive and clean consumer verified</td>
+<td>0.5.0</td>
+<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.5.0">rust/v0.5.0</a></td>
+<td><a href="https://crates.io/crates/laravel-auditor/0.5.0">crates.io</a> · Laravel Rust exactly 0.7.0 and Rust 1.99+; Trusted Publishing, archive and <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/52600360070/job/162764370158">clean registry consumer</a> verified</td>
 </tr>
 <tr>
 <td>Go modules</td>
 <td>v0.4.1</td>
 <td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1">packages/go/v0.4.1</a></td>
-<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1">Go module</a> · Laravel Go v0.5.0 and Go 1.27+; public proxy and clean consumer verified</td>
+<td><a href="https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1">Go module</a> · Laravel Go v0.5.0 baseline and Go 1.27+; public proxy and <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920">clean Laravel Go 0.7.0 consumer</a> verified</td>
 </tr>
 </tbody>
 </table></div>
@@ -92,6 +92,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Cargo</td>
+<td>0.4.1</td>
+<td><a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1">rust/v0.4.1</a></td>
+<td><a href="https://crates.io/crates/laravel-auditor/0.4.1">crates.io</a> · Laravel Rust 0.5.x and Rust 1.99+</td>
+</tr>
 <tr>
 <td>Cargo</td>
 <td>0.4.0</td>
@@ -186,22 +192,22 @@
 <p>Once explicitly authorized, tag only the exact reviewed commit, using the relevant package tag convention. Verify crate-name ownership or availability immediately before any Cargo upload; never publish to an unrelated registry. Publication requires separate maintainer authorization; the optional Rust pilot below uses a protected OIDC workflow instead of a permanent token. Rust's manifest restricts publication to crates.io. A package tag is itself a public release for Go consumers, even without a GitHub Release, so it requires authorization.</p>
 <p>For PHP, publish the authorized conventional GitHub release, verify Packagist synchronization and a clean Composer install. For Go, verify the authorized nested tag via a fresh module consumer without a local replacement or stale cache. For Rust, verify the actual registry crate and clean consuming build after authorized upload. Verify tag and registry version associations, not just a successful upload message.</p>
 <p>After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. Release-preparation checks never publish packages; each approved release is tied to its reviewed source commit.</p>
-<h2 id="rust-0-5-0-trusted-publishing-preparation">Rust 0.5.0 Trusted Publishing preparation</h2>
-<p><strong>Published on crates.io</strong> — <a href="https://crates.io/crates/laravel-auditor/0.4.1">0.4.1</a> for Laravel Rust 0.5.x. <strong>Unpublished candidate</strong> — 0.5.0 for exactly Laravel Rust 0.7.0. The archive check above exercises the local candidate. Keep public installation guidance on 0.4.1 until a fresh registry installation succeeds.</p>
+<h2 id="rust-0-5-0-trusted-publishing-record-completed">Rust 0.5.0 Trusted Publishing record (completed)</h2>
+<p><strong>Published and verified</strong> — <a href="https://crates.io/crates/laravel-auditor/0.5.0">0.5.0</a> requires exactly Laravel Rust 0.7.0. The owner-approved <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/52598502868">protected publication</a> and <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/52600360070/job/162764370158">public registry consumer</a> succeeded, and the <a href="https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.5.0">Rust GitHub release</a> points to the exact source. Registry archive SHA-256: <code>816b2e3f8505ac771b64d34397c91796d2d59affff8c0a4e9d526c3234c584d3</code>. Retain <a href="https://crates.io/crates/laravel-auditor/0.4.1">0.4.1</a> for Laravel Rust 0.5.x. This section records a completed release; never re-dispatch its workflow.</p>
 <p>The Rust 0.4.1 pilot completed successfully on December 25, 2026 (<a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/51760125274">protected publishing run</a>, <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/51768840803">public registry consumer</a>). The crate archive matched the exact reviewed source and a fresh consumer passed with and without framework support. Its <a href="https://github.com/MrPunyapal/laravel-auditor/commit/45b92ece9d58110fb300edaab8f9159eaae5a4af">source commit</a> and publishing run are historical. Never dispatch that release again.</p>
-<p>Before merging a change to the trusted workflow, the owner must confirm removal of the pilot trust mapping under the previous release procedure. Review the new control diff separately. Preparation, CI and a dry run grant no upload permission.</p>
-<h3 id="configure-after-separate-maintainer-approval">Configure after separate maintainer approval</h3>
+<p>Before merging a change to the trusted workflow, the owner must confirm removal of the current trust mapping under the protected release procedure. Review the new control diff separately. Preparation, CI and a dry run grant no upload permission.</p>
+<h3 id="security-controls-for-future-releases-separate-maintainer-approval-required">Security controls for future releases (separate maintainer approval required)</h3>
 <ol>
 <li>In the repository's <strong>Settings → Environments</strong>, verify <code>rust-release</code>. Set MrPunyapal as the sole required reviewer, allow self-review for the sole maintainer, disable administrator bypass, and allow deployments only from the <code>main</code> branch. Add no secrets. This provides a second explicit human approval; it does not protect against compromise of the sole maintainer's account. If the required protections are unavailable, leave trust disabled.</li>
 <li>In the existing <code>laravel-auditor</code> crate's <a href="https://crates.io/docs/trusted-publishing">Trusted Publishing settings</a>, configure the GitHub owner <code>MrPunyapal</code>, repository <code>laravel-auditor</code>, workflow filename <code>rust-publish.yml</code> and environment <code>rust-release</code>. Confirm the exact mapping; do not create a weaker mapping or store a long-lived API token.</li>
 <li>Verify the <a href="https://docs.github.com/en/actions/reference/security/oidc">GitHub OIDC subject</a>. The public repository was created after July 15, 2026 and uses the default immutable subject format: expected <code>repo:MrPunyapal@53343069/laravel-auditor@1332984685:environment:rust-release</code>. The expected audience is <code>crates.io</code>, and workflow ref is <code>MrPunyapal/laravel-auditor/.github/workflows/rust-publish.yml@refs/heads/main</code>. These are documented expectations, not a live token proof. Never log a token.</li>
 </ol>
-<h3 id="owner-only-release-procedure">Owner-only release procedure</h3>
+<h3 id="historical-owner-only-release-procedure-completed-do-not-repeat">Historical owner-only release procedure (completed; do not repeat)</h3>
 <ol>
-<li>Verify the <a href="https://github.com/MrPunyapal/laravel-auditor/commit/af3ec1f99d5e9eaa96c2928dd65a173bd13ec306">candidate source</a> has tree <code>e0f4ba6e70901a1cf81e8852d1436c96b578869d</code>. Confirm the five pinned push workflows and the <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/52252964793">manual preflight</a> succeeded on that exact commit on attempt 1.</li>
-<li>After the control PR merges, resolve the full current <code>refs/heads/main</code> SHA. Review the control files and any intervening changes at that exact commit. Record it as <code>workflow_sha</code>. The control commit cannot be known before merge. If main advances, stop and review the new SHA.</li>
-<li>Obtain separate publication authorization for both SHAs, the version and the proposed tag. Only MrPunyapal may manually dispatch <strong>Publish reviewed Rust crate</strong> from <code>main</code> using the inputs below. Never rerun an earlier attempt.</li>
-<li>After verification passes, the owner must personally compare the run, control SHA, source SHA and dry-run results before choosing <strong>Review deployments → rust-release → Approve and deploy</strong>. Approval permits an immediate upload. Reject unexpected values.</li>
+<li>The <a href="https://github.com/MrPunyapal/laravel-auditor/commit/af3ec1f99d5e9eaa96c2928dd65a173bd13ec306">candidate source</a> had tree <code>e0f4ba6e70901a1cf81e8852d1436c96b578869d</code>. The five pinned push workflows and the <a href="https://github.com/MrPunyapal/laravel-auditor/actions/runs/52252964793">manual preflight</a> succeeded on that exact commit on attempt 1.</li>
+<li>After the control PR merged, the owner separately approved the full reviewed control and source SHA, version and tag.</li>
+<li>The owner personally dispatched <strong>Publish reviewed Rust crate</strong> from <code>main</code>. An earlier dispatch failed safely on the exact-input guard before publication; the corrected run succeeded on its first attempt.</li>
+<li>After the verification job passed, the owner personally reviewed the deployment and approved <code>rust-release</code>. Never automate this approval. Future releases require a new candidate and fresh authorization for both SHAs, version and tag; if main advances, stop and review it.</li>
 </ol>
 <div class="table-scroll"><table>
 <thead>
@@ -213,7 +219,7 @@
 <tbody>
 <tr>
 <td><code>workflow_sha</code></td>
-<td>Full 40-character reviewed current main SHA from step 2</td>
+<td><code>9f1c6a0c0b247199d288bd56f3fbb2196e7184a3</code> (historical control commit)</td>
 </tr>
 <tr>
 <td><code>candidate_sha</code></td>
@@ -225,12 +231,12 @@
 </tr>
 <tr>
 <td><code>tag</code></td>
-<td><code>rust/v0.5.0</code> (proposed for later manual creation)</td>
+<td><code>rust/v0.5.0</code> (published from the source commit)</td>
 </tr>
 </tbody>
 </table></div>
 <p>The read-only verification job checks the reviewed source tree, exact successful CI and same-commit release preflight, registry identity and owner, shared resources, archive README and Cargo dry-run. The publish job remains blocked until the owner manually reviews and approves the <code>rust-release</code> deployment in GitHub. Never automate that approval. It then rechecks the exact source, same lockfile resolution, current main, environment protection, approval and unoccupied version/tag before exchanging OIDC for a short-lived publish token. The normal Cargo publication retains package verification. A failed, ambiguous or rate-limited gate blocks upload; do not bypass it or rerun blindly.</p>
-<p>After registry confirmation, verify a fresh consumer; create the independently authorized Rust tag and non-Latest GitHub release from the source commit, not the workflow control commit. Remove the trust mapping before retiring or modifying the release workflow or environment. Future versions require a newly reviewed candidate gate. Keep PHP Latest.</p>
+<p>The 0.5.0 registry confirmation, fresh consumer, Rust tag and non-Latest GitHub release are complete. For future versions, remove the trust mapping before retiring or modifying the release workflow or environment, require a newly reviewed candidate gate, and keep PHP Latest.</p>
 <h2 id="package-specific-release-notes">Package-specific release notes</h2>
 <ul>
 <li>PHP: prepare notes from the root changelog entry for the selected v-tag; keep native implementation details separate. Do not claim new PHP collectors or native support through Composer.</li>
@@ -241,7 +247,7 @@
 <pre class="phiki language-shellscript github-light phiki-themes github-dark" data-language="shellscript" style="background-color: #fff;color: #24292e;--phiki-dark-background-color: #24292e;--phiki-dark-color: #e1e4e8;"><code><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">git</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">tag</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">a</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">packages/go/v0.3.0</span><span class="token"> </span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&lt;</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">approved-candidate-sh</span><span class="token">a</span><span class="token" style="color: #d73a49;--phiki-dark-color: #f97583;">&gt;</span><span class="token"> </span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">-</span><span class="token" style="color: #005cc5;--phiki-dark-color: #79b8ff;">m</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">Laravel Auditor Go v0.3.0</span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">"</span><span class="token">
 </span></span><span class="line"><span class="token" style="color: #6f42c1;--phiki-dark-color: #b392f0;">git</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">push</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">origin</span><span class="token"> </span><span class="token" style="color: #032f62;--phiki-dark-color: #9ecbff;">refs/tags/packages/go/v0.3.0</span><span class="token">
 </span></span></code></pre>
-<p>Verify the tagged module from a fresh consumer using <code>go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0</code> without a local replacement. Go v0.4.1 resolves through the public proxy and passed a fresh registry consumer check. Rust 0.4.1 is published on crates.io from its own reviewed release commit, and its fresh registry consumer passed. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.</p>
+<p>Verify the tagged module from a fresh consumer using <code>go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0</code> without a local replacement. Go v0.4.1 resolves through the public proxy and passed the fresh Laravel Go 0.7.0 registry consumer check without changing its v0.5.0 baseline. Rust 0.4.1 and 0.5.0 are published from their respective reviewed source commits, with fresh registry consumers verified. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.</p>
 <p>Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.</p>
 
                 </div>
@@ -251,7 +257,7 @@
             </article>
             <nav class="pager" aria-label="Page navigation"><a class="pager-link" href="../roadmap/"><span>Previous</span><strong>Development roadmap</strong></a></nav>
         </main>
-        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-3" href="#previous-native-releases" data-docsmith-toc-link="previous-native-releases">Previous native releases</a><a class="toc-link toc-link-level-2" href="#framework-release-alerts" data-docsmith-toc-link="framework-release-alerts">Framework release alerts</a><a class="toc-link toc-link-level-2" href="#required-preflight" data-docsmith-toc-link="required-preflight">Required preflight</a><a class="toc-link toc-link-level-2" href="#revalidate-packages-without-publishing" data-docsmith-toc-link="revalidate-packages-without-publishing">Revalidate packages without publishing</a><a class="toc-link toc-link-level-2" href="#release-isolation-and-approval" data-docsmith-toc-link="release-isolation-and-approval">Release isolation and approval</a><a class="toc-link toc-link-level-2" href="#rust-0-5-0-trusted-publishing-preparation" data-docsmith-toc-link="rust-0-5-0-trusted-publishing-preparation">Rust 0.5.0 Trusted Publishing preparation</a><a class="toc-link toc-link-level-3" href="#configure-after-separate-maintainer-approval" data-docsmith-toc-link="configure-after-separate-maintainer-approval">Configure after separate maintainer approval</a><a class="toc-link toc-link-level-3" href="#owner-only-release-procedure" data-docsmith-toc-link="owner-only-release-procedure">Owner-only release procedure</a><a class="toc-link toc-link-level-2" href="#package-specific-release-notes" data-docsmith-toc-link="package-specific-release-notes">Package-specific release notes</a></nav></aside>
+        <aside class="toc-sidebar" data-docsmith-toc><p class="toc-title">On this page</p><nav class="toc-links"><a class="toc-link toc-link-level-3" href="#previous-native-releases" data-docsmith-toc-link="previous-native-releases">Previous native releases</a><a class="toc-link toc-link-level-2" href="#framework-release-alerts" data-docsmith-toc-link="framework-release-alerts">Framework release alerts</a><a class="toc-link toc-link-level-2" href="#required-preflight" data-docsmith-toc-link="required-preflight">Required preflight</a><a class="toc-link toc-link-level-2" href="#revalidate-packages-without-publishing" data-docsmith-toc-link="revalidate-packages-without-publishing">Revalidate packages without publishing</a><a class="toc-link toc-link-level-2" href="#release-isolation-and-approval" data-docsmith-toc-link="release-isolation-and-approval">Release isolation and approval</a><a class="toc-link toc-link-level-2" href="#rust-0-5-0-trusted-publishing-record-completed" data-docsmith-toc-link="rust-0-5-0-trusted-publishing-record-completed">Rust 0.5.0 Trusted Publishing record (completed)</a><a class="toc-link toc-link-level-3" href="#security-controls-for-future-releases-separate-maintainer-approval-required" data-docsmith-toc-link="security-controls-for-future-releases-separate-maintainer-approval-required">Security controls for future releases (separate maintainer approval required)</a><a class="toc-link toc-link-level-3" href="#historical-owner-only-release-procedure-completed-do-not-repeat" data-docsmith-toc-link="historical-owner-only-release-procedure-completed-do-not-repeat">Historical owner-only release procedure (completed; do not repeat)</a><a class="toc-link toc-link-level-2" href="#package-specific-release-notes" data-docsmith-toc-link="package-specific-release-notes">Package-specific release notes</a></nav></aside>
     </div>
     <div class="search-overlay" data-docsmith-search-overlay hidden role="dialog" aria-label="Search documentation">
     <div class="search-overlay-backdrop" data-docsmith-search-overlay-close></div>

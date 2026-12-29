@@ -17,9 +17,9 @@ Laravel Auditor equips existing coding agents and developers with structured evi
 
 | Package | Published version | Framework and toolchain | Start here |
 | --- | --- | --- | --- |
-| PHP | [v0.11.0](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.0) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
-| Rust | [0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) | Laravel Rust 0.5.x on Rust 1.99+. [0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust 0.4.x. [0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) supports Laravel Rust 0.2.x. Historical 0.1.0 requires Laravel Rust `=0.1.5` | [Rust installation](../rust/installation.md) |
-| Go | [v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) | Laravel Go v0.5.0 on Go 1.27+. [v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) targets Laravel Go v0.4.0. [v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) targets Laravel Go v0.2.0. | [Go installation](../go/installation.md) |
+| PHP | [v0.11.1](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.1) | Laravel 12/13; see tested matrix | [PHP installation](../php/installation.md) |
+| Rust | [0.5.0](https://crates.io/crates/laravel-auditor/0.5.0) | Laravel Rust exactly 0.7.0 on Rust 1.99+. [0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) supports Laravel Rust 0.5.x. [0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) supports Laravel Rust 0.4.x. [0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) supports Laravel Rust 0.2.x. Historical 0.1.0 requires Laravel Rust `=0.1.5` | [Rust installation](../rust/installation.md) |
+| Go | [v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) | Laravel Go v0.5.0 baseline on Go 1.27+; [public v0.4.1 consumer verified with Laravel Go v0.7.0](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920). [v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) targets Laravel Go v0.4.0. [v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) targets Laravel Go v0.2.0. | [Go installation](../go/installation.md) |
 
 Use the documentation switcher to move between implementations. All three are published independently; their commands, scopes, integrations and artifact formats differ.
 
@@ -56,13 +56,13 @@ Install only for development and audit trusted application code. Application boo
 
 # Multi-language architecture
 
-PHP v0.11.0, [Rust 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) and [Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) are published independently. The native packages share portable observation v1.
+PHP v0.11.1, [Rust 0.5.0](https://crates.io/crates/laravel-auditor/0.5.0) and [Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) are published independently. The native packages share portable observation v1.
 
 | Package | Framework and toolchain | Guide |
 | --- | --- | --- |
 | PHP | CI-tested: PHP 8.3/8.4/8.5 with Laravel 12; PHP 8.4/8.5/8.6 with Laravel 13. PHP 8.3/Laravel 13 is not in the current matrix. | [PHP installation](../php/installation.md) |
-| Rust | Crate 0.4.1 supports Laravel Rust 0.5.x. Crate 0.3.0 supports Laravel Rust 0.4.x. Crate 0.2.1 requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). Historical 0.1.0 requires Laravel Rust `=0.1.5`. | [crate 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) · [crate 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) · [crate 0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) · [Rust guide](../rust/index.md) |
-| Go | Module v0.4.1 targets Laravel Go v0.5.0. Module v0.3.0 targets Laravel Go v0.4.0. Module v0.2.1 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27+ (1.27.0 and 1.27.5 tested). Historical v0.1.0 targets Laravel Go v0.1.1. | [module v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · [module v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) · [module v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) · [Go guide](../go/index.md) |
+| Rust | Crate 0.5.0 requires exactly Laravel Rust 0.7.0. Crate 0.4.1 supports Laravel Rust 0.5.x. Crate 0.3.0 supports Laravel Rust 0.4.x. Crate 0.2.1 requires Laravel Rust `>=0.2.0, <0.3.0`; Rust 1.99+ (1.99.0 and 1.100.1 tested). Historical 0.1.0 requires Laravel Rust `=0.1.5`. | [crate 0.5.0](https://crates.io/crates/laravel-auditor/0.5.0) · [crate 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) · [crate 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0) · [crate 0.2.1](https://crates.io/crates/laravel-auditor/0.2.1) · [Rust guide](../rust/index.md) |
+| Go | Module v0.4.1 targets Laravel Go v0.5.0 and the published module is [verified with Laravel Go v0.7.0](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920). Module v0.3.0 targets Laravel Go v0.4.0. Module v0.2.1 targets Laravel Go v0.2.0 after its breaking authorization callback changes; Go 1.27+ (1.27.0 and 1.27.5 tested). Historical v0.1.0 targets Laravel Go v0.1.1. | [module v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · [module v0.3.0](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0) · [module v0.2.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.2.1) · [Go guide](../go/index.md) |
 
 Laravel 13's [official PHP support range](https://laravel.com/php/docs/13.x/releases) is PHP 8.3–8.5; the PHP 8.6 job checks package compatibility beyond supported versions.
 
@@ -95,7 +95,7 @@ Full PHP workflow parity is not claimed. Native commands have different flags an
 
 ## Evidence boundaries
 
-Rust database features enumerate registered migrations through `MigrationsInternals::by_name` in `laravel-rust-database`. The [weekly Rust workflow](https://github.com/MrPunyapal/laravel-auditor/actions/workflows/rust.yml) checks the latest supported patch against the official app and verifies registered migration names. A change to that internal trait requires review. Source declarations and applied ledger entries cannot establish registration.
+Rust database features enumerate registered migrations through `MigrationsInternals::by_name` in `laravel-rust-database`. The [weekly Rust workflow](https://github.com/MrPunyapal/laravel-auditor/actions/workflows/rust.yml) checks the exactly pinned framework against the official app and verifies registered migration names; newer versions require human review. A change to that internal trait requires review. Source declarations and applied ledger entries cannot establish registration.
 
 Native capture boots trusted application code. Explicitly enable audit integration only in development/test builds, using an optional application Cargo feature or a Go build tag. Default production builds exclude Auditor when the documented registration pattern is used. Optional dependencies can remain in manifests or lockfiles without being linked.
 
@@ -379,14 +379,15 @@ This guide is a maintainer runbook for independent package releases. Published v
 
 | Distribution | Published version | Tag | Notes |
 | --- | --- | --- | --- |
-| Composer | v0.11.0 | [v0.11.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.11.0) | Published on [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.0); fresh Composer dist install verified with Illuminate Support 13.49.0 |
-| Cargo | 0.4.1 | [rust/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.1) · Laravel Rust 0.5.x and Rust 1.99+; Trusted Publishing, archive and clean consumer verified |
-| Go modules | v0.4.1 | [packages/go/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · Laravel Go v0.5.0 and Go 1.27+; public proxy and clean consumer verified |
+| Composer | v0.11.1 | [v0.11.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/v0.11.1) | [Packagist](https://packagist.org/packages/mrpunyapal/laravel-auditor#v0.11.1); [fresh Composer dist install](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52605689739/job/162782703965) verified with Laravel 13.49.0 and Boost 2.11.2 |
+| Cargo | 0.5.0 | [rust/v0.5.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.5.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.5.0) · Laravel Rust exactly 0.7.0 and Rust 1.99+; Trusted Publishing, archive and [clean registry consumer](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52600360070/job/162764370158) verified |
+| Go modules | v0.4.1 | [packages/go/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.1) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) · Laravel Go v0.5.0 baseline and Go 1.27+; public proxy and [clean Laravel Go 0.7.0 consumer](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920) verified |
 
 ### Previous native releases
 
 | Distribution | Version | Tag | Notes |
 | --- | --- | --- | --- |
+| Cargo | 0.4.1 | [rust/v0.4.1](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.1) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.1) · Laravel Rust 0.5.x and Rust 1.99+ |
 | Cargo | 0.4.0 | [rust/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.4.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.4.0) · Laravel Rust 0.5.x and Rust 1.99+ |
 | Cargo | 0.3.0 | [rust/v0.3.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.3.0) | [crates.io](https://crates.io/crates/laravel-auditor/0.3.0) · Laravel Rust 0.4.x and Rust 1.99+ |
 | Go modules | v0.4.0 | [packages/go/v0.4.0](https://github.com/MrPunyapal/laravel-auditor/releases/tag/packages/go/v0.4.0) | [Go module](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.0) · Laravel Go v0.5.0 and Go 1.27+ |
@@ -453,37 +454,37 @@ For PHP, publish the authorized conventional GitHub release, verify Packagist sy
 
 After each successful publication, update the corresponding release-status documentation and native changelog (if not already finalized). Rebuild docs and verify live navigation. Never announce a registry installation as available until the real registry or module download is confirmed. If any package fails publication, leave its status pending; do not roll back or overwrite an already published version. Release-preparation checks never publish packages; each approved release is tied to its reviewed source commit.
 
-## Rust 0.5.0 Trusted Publishing preparation
+## Rust 0.5.0 Trusted Publishing record (completed)
 
-**Published on crates.io** — [0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) for Laravel Rust 0.5.x. **Unpublished candidate** — 0.5.0 for exactly Laravel Rust 0.7.0. The archive check above exercises the local candidate. Keep public installation guidance on 0.4.1 until a fresh registry installation succeeds.
+**Published and verified** — [0.5.0](https://crates.io/crates/laravel-auditor/0.5.0) requires exactly Laravel Rust 0.7.0. The owner-approved [protected publication](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52598502868) and [public registry consumer](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52600360070/job/162764370158) succeeded, and the [Rust GitHub release](https://github.com/MrPunyapal/laravel-auditor/releases/tag/rust/v0.5.0) points to the exact source. Registry archive SHA-256: `816b2e3f8505ac771b64d34397c91796d2d59affff8c0a4e9d526c3234c584d3`. Retain [0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) for Laravel Rust 0.5.x. This section records a completed release; never re-dispatch its workflow.
 
 The Rust 0.4.1 pilot completed successfully on December 25, 2026 ([protected publishing run](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51760125274), [public registry consumer](https://github.com/MrPunyapal/laravel-auditor/actions/runs/51768840803)). The crate archive matched the exact reviewed source and a fresh consumer passed with and without framework support. Its [source commit](https://github.com/MrPunyapal/laravel-auditor/commit/45b92ece9d58110fb300edaab8f9159eaae5a4af) and publishing run are historical. Never dispatch that release again.
 
-Before merging a change to the trusted workflow, the owner must confirm removal of the pilot trust mapping under the previous release procedure. Review the new control diff separately. Preparation, CI and a dry run grant no upload permission.
+Before merging a change to the trusted workflow, the owner must confirm removal of the current trust mapping under the protected release procedure. Review the new control diff separately. Preparation, CI and a dry run grant no upload permission.
 
-### Configure after separate maintainer approval
+### Security controls for future releases (separate maintainer approval required)
 
 1. In the repository's **Settings → Environments**, verify `rust-release`. Set MrPunyapal as the sole required reviewer, allow self-review for the sole maintainer, disable administrator bypass, and allow deployments only from the `main` branch. Add no secrets. This provides a second explicit human approval; it does not protect against compromise of the sole maintainer's account. If the required protections are unavailable, leave trust disabled.
 2. In the existing `laravel-auditor` crate's [Trusted Publishing settings](https://crates.io/docs/trusted-publishing), configure the GitHub owner `MrPunyapal`, repository `laravel-auditor`, workflow filename `rust-publish.yml` and environment `rust-release`. Confirm the exact mapping; do not create a weaker mapping or store a long-lived API token.
 3. Verify the [GitHub OIDC subject](https://docs.github.com/en/actions/reference/security/oidc). The public repository was created after July 15, 2026 and uses the default immutable subject format: expected `repo:MrPunyapal@53343069/laravel-auditor@1332984685:environment:rust-release`. The expected audience is `crates.io`, and workflow ref is `MrPunyapal/laravel-auditor/.github/workflows/rust-publish.yml@refs/heads/main`. These are documented expectations, not a live token proof. Never log a token.
 
-### Owner-only release procedure
+### Historical owner-only release procedure (completed; do not repeat)
 
-1. Verify the [candidate source](https://github.com/MrPunyapal/laravel-auditor/commit/af3ec1f99d5e9eaa96c2928dd65a173bd13ec306) has tree `e0f4ba6e70901a1cf81e8852d1436c96b578869d`. Confirm the five pinned push workflows and the [manual preflight](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52252964793) succeeded on that exact commit on attempt 1.
-2. After the control PR merges, resolve the full current `refs/heads/main` SHA. Review the control files and any intervening changes at that exact commit. Record it as `workflow_sha`. The control commit cannot be known before merge. If main advances, stop and review the new SHA.
-3. Obtain separate publication authorization for both SHAs, the version and the proposed tag. Only MrPunyapal may manually dispatch **Publish reviewed Rust crate** from `main` using the inputs below. Never rerun an earlier attempt.
-4. After verification passes, the owner must personally compare the run, control SHA, source SHA and dry-run results before choosing **Review deployments → rust-release → Approve and deploy**. Approval permits an immediate upload. Reject unexpected values.
+1. The [candidate source](https://github.com/MrPunyapal/laravel-auditor/commit/af3ec1f99d5e9eaa96c2928dd65a173bd13ec306) had tree `e0f4ba6e70901a1cf81e8852d1436c96b578869d`. The five pinned push workflows and the [manual preflight](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52252964793) succeeded on that exact commit on attempt 1.
+2. After the control PR merged, the owner separately approved the full reviewed control and source SHA, version and tag.
+3. The owner personally dispatched **Publish reviewed Rust crate** from `main`. An earlier dispatch failed safely on the exact-input guard before publication; the corrected run succeeded on its first attempt.
+4. After the verification job passed, the owner personally reviewed the deployment and approved `rust-release`. Never automate this approval. Future releases require a new candidate and fresh authorization for both SHAs, version and tag; if main advances, stop and review it.
 
 | Input | Value |
 | --- | --- |
-| `workflow_sha` | Full 40-character reviewed current main SHA from step 2 |
+| `workflow_sha` | `9f1c6a0c0b247199d288bd56f3fbb2196e7184a3` (historical control commit) |
 | `candidate_sha` | `af3ec1f99d5e9eaa96c2928dd65a173bd13ec306` |
 | `version` | `0.5.0` |
-| `tag` | `rust/v0.5.0` (proposed for later manual creation) |
+| `tag` | `rust/v0.5.0` (published from the source commit) |
 
 The read-only verification job checks the reviewed source tree, exact successful CI and same-commit release preflight, registry identity and owner, shared resources, archive README and Cargo dry-run. The publish job remains blocked until the owner manually reviews and approves the `rust-release` deployment in GitHub. Never automate that approval. It then rechecks the exact source, same lockfile resolution, current main, environment protection, approval and unoccupied version/tag before exchanging OIDC for a short-lived publish token. The normal Cargo publication retains package verification. A failed, ambiguous or rate-limited gate blocks upload; do not bypass it or rerun blindly.
 
-After registry confirmation, verify a fresh consumer; create the independently authorized Rust tag and non-Latest GitHub release from the source commit, not the workflow control commit. Remove the trust mapping before retiring or modifying the release workflow or environment. Future versions require a newly reviewed candidate gate. Keep PHP Latest.
+The 0.5.0 registry confirmation, fresh consumer, Rust tag and non-Latest GitHub release are complete. For future versions, remove the trust mapping before retiring or modifying the release workflow or environment, require a newly reviewed candidate gate, and keep PHP Latest.
 
 ## Package-specific release notes
 
@@ -498,7 +499,7 @@ git tag -a packages/go/v0.3.0 <approved-candidate-sha> -m "Laravel Auditor Go v0
 git push origin refs/tags/packages/go/v0.3.0
 ~~~
 
-Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0` without a local replacement. Go v0.4.1 resolves through the public proxy and passed a fresh registry consumer check. Rust 0.4.1 is published on crates.io from its own reviewed release commit, and its fresh registry consumer passed. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
+Verify the tagged module from a fresh consumer using `go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.3.0` without a local replacement. Go v0.4.1 resolves through the public proxy and passed the fresh Laravel Go 0.7.0 registry consumer check without changing its v0.5.0 baseline. Rust 0.4.1 and 0.5.0 are published from their respective reviewed source commits, with fresh registry consumers verified. For future releases, require explicit authorization, registry availability, owner permission checks and a successful Cargo dry run.
 
 Native coverage limitations remain documented. No guarantee of audit completeness, security, or deployment safety is implied.
 
@@ -2128,7 +2129,7 @@ Copy the [manual change-review workflow](https://github.com/mrpunyapal/laravel-a
 
 > Development-only Laravel Rust evidence collection and agent-assisted review.
 
-Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. [Auditor 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) supports Laravel Rust `>=0.5.0, <0.6.0` and Rust 1.99 or later. For Laravel Rust 0.4.x, use [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, use Auditor 0.2.1. Verify a single 0.5.x framework with `cargo tree --features auditor -i laravel-rust`. The provider registers console commands only.
+Laravel Auditor captures structural evidence from a booted Laravel Rust application and supports audits performed by developers and existing coding agents. [Auditor 0.5.0](https://crates.io/crates/laravel-auditor/0.5.0) requires exactly Laravel Rust 0.7.0 and Rust 1.99 or later. For Laravel Rust 0.5.x, keep [Auditor 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1). For Laravel Rust 0.4.x, use [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, use Auditor 0.2.1. Verify a single framework and database component version, 0.7.0, with `cargo tree --features auditor -i laravel-rust` and `cargo tree --features auditor -i laravel-rust-database` when database features are enabled. The provider registers console commands only.
 
 ## Start here
 
@@ -2148,14 +2149,16 @@ See [shared methodology](../overview/methodology.md) for evidence boundaries. PH
 
 ## Install with Cargo
 
-[`laravel-auditor` 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1) supports Laravel Rust `>=0.5.0, <0.6.0` and Rust 1.99 or later. For Laravel Rust 0.4.x, keep [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
+[`laravel-auditor` 0.5.0](https://crates.io/crates/laravel-auditor/0.5.0) requires exactly Laravel Rust 0.7.0 and Rust 1.99 or later. For Laravel Rust 0.5.x, keep [Auditor 0.4.1](https://crates.io/crates/laravel-auditor/0.4.1). For Laravel Rust 0.4.x, keep [Auditor 0.3.0](https://crates.io/crates/laravel-auditor/0.3.0); for 0.2.x, keep Auditor 0.2.1. Auditor 0.1.0 remains available for applications pinned to Laravel Rust 0.1.5.
 
 Add the crate as an optional dependency and enable the SQLite collector when needed. Choose `database-postgres` or `database-mysql` for those drivers, or omit database features for route, source and Cargo evidence only:
 
 ```toml
 [dependencies]
-laravel-auditor = { version = "=0.4.1", optional = true, features = ["database-sqlite"] }
+laravel-auditor = { version = "=0.5.0", optional = true, features = ["database-sqlite"] }
 ```
+
+With SQLite enabled, verify `cargo tree --features auditor -i laravel-rust` and `cargo tree --features auditor -i laravel-rust-database` each resolve a single 0.7.0 version. The [public registry consumer proof](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52600360070/job/162764370158) verifies an official Laravel Rust 0.7.0 application without a local replacement.
 
 For monorepo development, use this path dependency in place of the crates.io version requirement:
 
@@ -2209,11 +2212,11 @@ Compare observations from the same application and intended environment. Single-
 
 | Section | Scope and limits |
 | --- | --- |
-| Routes and order | `route-table.display` reflects the displayed native table, including retained fallback entries. It lists grouped and route-level middleware type names where representable. The framework adds a GET/HEAD API fallback. Laravel Rust 0.5.0 omits fallback flags and constraints from `RouteInfo`, and GET can include framework-provided HEAD. ANY keeps its display token. Nonempty route metadata is partial. Safe, unique display identities can still yield observed order. Order describes the displayed table, with retained fallbacks at the end. Global middleware, health checks, asset serving and dispatch precedence are outside this scope. |
+| Routes and order | `route-table.display` reflects the displayed native table, including retained fallback entries. It lists grouped and route-level middleware type names where representable. The framework adds a GET/HEAD API fallback. Auditor does not capture fallback flags or constraints from `RouteInfo`, and GET can include framework-provided HEAD. ANY keeps its display token. Nonempty route metadata is partial. Safe, unique display identities can still yield observed order. Order describes the displayed table, with retained fallbacks at the end. Global middleware, health checks, asset serving and dispatch precedence are outside this scope. |
 | Schema | `schema.<driver>.<alias>.base-tables` describes Laravel's configured reader. SQLite reads the main schema, PostgreSQL reads base tables on the active search path, and MySQL/MariaDB read the account-visible metadata in the selected database. MySQL and MariaDB always report partial coverage because `INFORMATION_SCHEMA` can hide tables and columns. Capture works with a restricted account. The catalog includes tables, columns, native types, nullability, generated/hidden flags, ordered index keys and paired foreign keys. PostgreSQL namespaces are retained. SQLite foreign keys get a structural identity derived from their ordered source and target columns and target table. If a native SQLite index is named `primary` and a synthetic rowid primary index projects to that name, both are omitted and coverage is partial. Unsupported index forms, untyped or literal-bearing types, implicit foreign key target columns, cross-database references and redactions also make coverage partial. Compare stable catalogs on the same connection and PostgreSQL search path. |
 | Cargo dependencies | `cargo.locked.workspace.manifest-dir.default.all-targets` covers resolved workspace dependency edges from `cargo metadata --format-version 1 --frozen`. An explicit `--target x86_64-unknown-linux-gnu` gives a target-specific scope. Cargo runs in the selected manifest's canonical parent directory. A workspace manifest uses the root's configuration. A member manifest also picks up that member's configuration. Cargo applies its normal ancestor and Cargo home configuration. Use the same manifest and invocation context when comparing. Prepare a current lockfile and local Cargo cache before capture. `direct` means an incoming edge from a workspace member. `scopes` includes incoming dependency kinds and `optional` for an activated edge backed by an optional declaration. Features are Cargo's unified default-feature resolution for this invocation. Inactive optional declarations and unreferenced workspace roots are outside the resolved package list. Source aliases digest workspace-relative manifest paths or sanitized remote identities, including the immutable Git revision. Effective patched packages retain their resolved identities. Registry or Git declarations make replacement coverage partial because metadata alone cannot establish the underlying source or vendor substitution. In that case `replacement: null` leaves replacement evidence unknown. |
 | Authorization | `rust.syntax.src` scans ordinary Rust syntax under `src/` for policy attributes, ability declarations and authorization call-site candidates. The supplied application root needs `Cargo.toml` and readable Rust source under `src/`. A missing or empty source tree fails capture. Malformed files, recognized authorization aliases and opaque `include!` calls make coverage partial. In `#[policy]` blocks, methods of any visibility count as ability candidates except the `before` hook. A bare `authenticated` in `#[validate(...)]` on a struct with named fields counts as one `call_site` candidate. `anyone` and field rules do not count as authentication checks. References use relative paths and per-file ordinals that can shift across Auditor versions. Compare snapshots captured with the same version. Macro expansion, semantic name resolution, runtime registration and authorization outcomes are outside this scope. |
-| Migrations | Source scope inspects conventional Rust files under `database/migrations/`. That directory can be absent for a verified source tree. Laravel Rust 0.5.x declares migrations with the module-level `laravel::db::migrations!` macro and passes its generated function to the builder; Auditor uses the database component’s internal enumeration trait to read registered names. Source capture recognizes `laravel::session::table!()` independently. `--connection` reads applied names from the configured reader's migrations ledger. Proven absent ledgers contribute no applied records. Unreadable or ambiguous ledger lookups make coverage partial and preserve registered and source evidence. Duplicate applied names are omitted. Source, registered and applied records have distinct kinds and can legitimately disagree. |
+| Migrations | Source scope inspects conventional Rust files under `database/migrations/`. That directory can be absent for a verified source tree. Laravel Rust 0.7.0 declares migrations with the module-level `laravel::db::migrations!` macro and passes its generated function to the builder; Auditor uses the database component’s internal enumeration trait to read registered names. Source capture recognizes `laravel::session::table!()` independently. `--connection` reads applied names from the configured reader's migrations ledger. Proven absent ledgers contribute no applied records. Unreadable or ambiguous ledger lookups make coverage partial and preserve registered and source evidence. Duplicate applied names are omitted. Source, registered and applied records have distinct kinds and can legitimately disagree. |
 
 Use a development application and a read-only database account or a disposable database fixture. The framework can run application-defined boot or connection initialization code when it opens the configured connection. Auditor itself issues catalog reads and, when selected, reads migration names. It does not query application rows or emit defaults, comments, expressions, credentials, raw source, absolute paths or raw driver errors. Route literals, identifier names, feature names and repository-relative references are application-controlled. Review those fields before sharing an observation. The portable reader validates structure and coverage, and callers remain responsible for the sensitivity of imported data.
 
@@ -2275,7 +2278,7 @@ Git metadata describes the checkout when the review runs. It cannot authenticate
 
 ## Moving or renaming a queued job
 
-Portable observations omit queued job names. In Laravel Rust 0.5.0,
+Portable observations omit queued job names. In the earlier Laravel Rust 0.5.0 implementation (verify the corresponding behavior in the framework version your app runs),
 [`Job::NAME`](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/job.rs#L22-L29)
 defaults to the type path. The [worker resolves the stored name](https://github.com/laravel/rust-framework/blob/f4b1062234b5b20f3d4de43939b1aad4339fc5a7/crates/queue/src/queue/payload.rs#L166-L184)
 before restoring the job. A module move can therefore strand earlier
@@ -2305,7 +2308,7 @@ Install the Codex or Claude skill using the commands above, capture relevant evi
 
 ## Validation and packaging
 
-Run the following from the repository root. The packaged-crate test installs the extracted crate into the pinned official Laravel Rust v0.5.0 application skeleton. The exact-minimum lane resolves framework 0.5.0; the scheduled/manual compatibility lane resolves the latest stable 0.5.x crate while keeping the same pinned application skeleton. Both assert the exact resolved framework package through `cargo metadata`. SQLite runs locally by default. CI adds PostgreSQL 16, MySQL 8.4 and MariaDB 11.8 fixtures, including restricted views of catalog metadata and migration ledgers.
+Run the following from the repository root. The packaged-crate test installs the extracted crate into the pinned official Laravel Rust v0.7.0 application skeleton. The framework dependency is exactly pinned to 0.7.0; the normal and scheduled/manual compatibility lanes assert the exact resolved framework and database packages through `cargo metadata`. The [published 0.5.0 consumer proof](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52600360070/job/162764370158) separately verifies the public registry archive and exact dependencies without a local replacement. SQLite runs locally by default. CI adds PostgreSQL 16, MySQL 8.4 and MariaDB 11.8 fixtures, including restricted views of catalog metadata and migration ledgers.
 
 ```sh
 python3 packages/sync-native-resources.py --package rust --check
@@ -2314,7 +2317,7 @@ cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --all-features
 cargo +1.99.0 test --manifest-path packages/rust/Cargo.toml --no-default-features
 cargo +1.99.0 clippy --manifest-path packages/rust/Cargo.toml --all-targets --all-features -- -D warnings
 cargo +1.99.0 package --manifest-path packages/rust/Cargo.toml
-python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.4.0.crate --framework-version 0.5.0 --expected-framework-version 0.5.0
+python3 packages/rust/tests/consumer.py packages/rust/target/package/laravel-auditor-0.5.0.crate --framework-version 0.7.0 --expected-framework-version 0.7.0
 ```
 
 Repository integration tests read canonical fixtures directly. The archive embeds the shared contracts and methodology plus Rust-specific skills. Python is only used by repository validation. The scheduled lane reports newer upstream minor releases for human review but never widens the dependency range or updates the manifest automatically. The crate manifest permits crates.io publication only; packaging and verification do not publish. See the [release preparation guide](../overview/releasing.md).
@@ -2333,7 +2336,7 @@ Repository integration tests read canonical fixtures directly. The archive embed
 
 > Development-only Laravel Go evidence collection and agent-assisted review.
 
-[Laravel Auditor for Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) targets Laravel Go v0.5.0 and Go 1.27 or later, including the framework's context-aware authorization APIs. Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
+[Laravel Auditor for Go v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1) targets Laravel Go v0.5.0 as its baseline and Go 1.27 or later, including the framework's context-aware authorization APIs. The unchanged published v0.4.1 module is also [verified with Laravel Go v0.7.0](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920). Use Auditor v0.3.0 for Laravel Go v0.4.0. The earlier Auditor v0.1.0 targets Laravel Go v0.1.1. Keep Auditor v0.2.1 for Laravel Go v0.2.0.
 
 ## Start here
 
@@ -2357,7 +2360,7 @@ Install [Auditor v0.4.1](https://pkg.go.dev/github.com/MrPunyapal/laravel-audito
 go get github.com/MrPunyapal/laravel-auditor/packages/go@v0.4.1
 ```
 
-Auditor Go v0.4.1 targets Laravel Go v0.5.0 and Go 1.27 or later. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
+Auditor Go v0.4.1 targets Laravel Go v0.5.0 as its baseline and Go 1.27 or later. The unchanged published module is also [verified with Laravel Go v0.7.0](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920) in the official application; no new Go release is needed. For Laravel Go v0.4.0, keep Auditor v0.3.0. For Laravel Go v0.2.0, keep Auditor v0.2.1. Use the local replacement below to test a development checkout.
 
 Register Auditor before running `go mod tidy`. Adapt the [consumer example](https://github.com/MrPunyapal/laravel-auditor/tree/main/packages/go/examples/consumer) to the application.
 
@@ -2567,6 +2570,8 @@ go test -race ./...
 SQLite runs in memory by default. To run the server driver tests, set `AUDITOR_TEST_POSTGRES`, `AUDITOR_TEST_MYSQL` or `AUDITOR_TEST_MARIADB` to a connection URL for an **empty disposable database**. The integration test creates fixture tables there. CI uses PostgreSQL 18, MySQL 8.4 and MariaDB 11.8 and exercises Go 1.27.0 and the current Go 1.27 patch on Linux and Windows.
 
 Native consumers use embedded resources. The Go workflow creates a disposable local tag to verify the real module archive and install it in an independent app. The release preflight installs the proposed module version into the pinned official v0.5.0 skeleton. It verifies a single framework version in both binaries, unchanged native routes, the separate sessions migration and default-build exclusion. See the [release preparation guide](../overview/releasing.md). Major versions v2 and above also require the major version in the module path.
+
+The [public Go v0.4.1 consumer proof](https://github.com/MrPunyapal/laravel-auditor/actions/runs/52285121896/job/161694590920) verified the unchanged distributed module against Laravel Go v0.7.0 in the official application, with and without Auditor. The declared v0.5.0 baseline is unchanged.
 
 The experimental framework-forward-compatibility workflow runs weekly and on demand against the latest published `go.laravel.com` module. It is an early compatibility signal only: a passing run does not expand the supported Laravel Go range or change the declared minimum in `go.mod`. The normal compatibility matrix defines the supported floor.
 
