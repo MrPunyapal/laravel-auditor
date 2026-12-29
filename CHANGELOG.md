@@ -1,10 +1,26 @@
 # Release Notes
 
-## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.11.0...HEAD)
+## [Unreleased](https://github.com/mrpunyapal/laravel-auditor/compare/v0.11.1...HEAD)
 
 ### Added
 
 ### Fixed
+
+## [v0.11.1](https://github.com/mrpunyapal/laravel-auditor/compare/v0.11.0...v0.11.1) - 2026-12-29
+
+Laravel Auditor for PHP v0.11.1
+
+This release responds to real-world feedback from Laravel 13 and Livewire 4 users.
+
+- Make optional generated agent-skill directory exclusions easier to configure for review_scope (changed_files.ignore); defaults are unchanged. A filtered-empty scope is not reported as a clean worktree.
+- auditor:status now diagnoses Boost third-party package selection separately from generated skills and MCP readiness.
+- Compact the managed Boost guidelines while retaining detailed audit skills. Missing-skill guidance and real Boost install/update regressions are included.
+- Preserve both paths for staged renames, recognize individually registered migration files, and improve CSRF and route binding evidence. Route context may include optional binding_scope metadata.
+- Incomplete non-default SQLite index metadata now refuses a clean schema snapshot rather than presenting misleading completeness.
+
+Verified on Laravel 12 and 13, with a real Laravel 13 + Boost test showing all nine skills available and about 2.6 KB of managed CLAUDE.md content. This is the PHP edition only.
+
+Changes: #129, #130, #131, #132, #118, #120, #115, #117, #119.
 
 ## [v0.11.0](https://github.com/mrpunyapal/laravel-auditor/compare/v0.10.0...v0.11.0) - 2026-12-26
 
