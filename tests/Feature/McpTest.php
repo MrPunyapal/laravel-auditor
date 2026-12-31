@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Auth\Access\Gate;
 use LaravelAuditor\Context\ContextCollector;
 use LaravelAuditor\Context\ContextRegistry;
 use LaravelAuditor\MCP\McpServer;
@@ -110,6 +111,40 @@ it('returns a structured error when a tool throws', function () {
 
     expect($result['isError'])->toBeTrue();
     expect($result['content'][0]['text'])->toContain('boom');
+});
+
+it('reports unencodable authorization evidence as a tool error over stdio', function () {
+    app(Gate::class)->define("synthetic-\xFF", static fn (): bool => false);
+
+    $input = fopen('php://temp', 'r+');
+    $output = fopen('php://temp', 'r+');
+    fwrite($input, json_encode([
+        'jsonrpc' => '2.0',
+        'id' => 1,
+        'method' => 'tools/call',
+        'params' => ['name' => 'policies_authorization'],
+    ], JSON_THROW_ON_ERROR)."\n");
+    rewind($input);
+
+    (new McpServer(app(McpToolRegistry::class), $input, $output))->run();
+
+    rewind($output);
+    $response = json_decode((string) stream_get_contents($output), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($response['result']['isError'] ?? false)->toBeTrue()
+        ->and($response['result']['content'][0]['text'])->toBe('Could not encode tool output as JSON.');
+});
+
+it('preserves compact authorization JSON for valid gate names', function () {
+    app(Gate::class)->define('synthetic/read', static fn (): bool => false);
+    $tool = collect(app(McpToolRegistry::class)->all())->first(fn (McpTool $tool): bool => $tool->name === 'policies_authorization');
+
+    $result = $tool->call();
+    $text = $result['content'][0]['text'];
+
+    expect($result['isError'] ?? false)->toBeFalse()
+        ->and($text)->toContain('"synthetic/read"')
+        ->and($text)->toBe(json_encode($tool->collector->collect(), JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 });
 
 it('encodes tool output as compact JSON without dropping fields', function () {
