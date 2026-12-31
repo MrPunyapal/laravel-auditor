@@ -125,13 +125,13 @@ final class DependenciesCollector implements ContextCollector, FilterableCollect
 
         $locked = (bool) config('laravel-auditor.context.composer_audit_locked', false);
         $noDev = (bool) config('laravel-auditor.context.composer_audit_no_dev', false);
-        $process = new Process(self::composerAuditCommand($locked, $noDev), base_path());
 
         try {
+            $process = new Process(self::composerAuditCommand($locked, $noDev), base_path());
             $process->setTimeout(60);
             $process->run();
-        } catch (Throwable $e) {
-            return ['available' => false, 'reason' => 'composer audit could not run: '.$e->getMessage()];
+        } catch (Throwable) {
+            return ['available' => false, 'reason' => 'composer audit could not run'];
         }
 
         $output = json_decode($process->getOutput(), true);
@@ -198,13 +198,12 @@ final class DependenciesCollector implements ContextCollector, FilterableCollect
             return ['available' => false, 'reason' => 'npm lockfile is missing'];
         }
 
-        $process = new Process(['npm', 'audit', '--json', '--omit=dev', '--ignore-scripts'], base_path());
-
         try {
+            $process = new Process(['npm', 'audit', '--json', '--omit=dev', '--ignore-scripts'], base_path());
             $process->setTimeout(60);
             $process->run();
-        } catch (Throwable $e) {
-            return ['available' => false, 'reason' => 'npm audit could not run: '.$e->getMessage()];
+        } catch (Throwable) {
+            return ['available' => false, 'reason' => 'npm audit could not run'];
         }
 
         $output = json_decode($process->getOutput(), true);
@@ -213,8 +212,7 @@ final class DependenciesCollector implements ContextCollector, FilterableCollect
         if ($parsed === null) {
             return [
                 'available' => false,
-                'reason' => 'npm audit produced no parseable vulnerability report (exit '.($process->getExitCode() ?? -1).'): '.
-                    self::truncateDiagnostic($process->getErrorOutput()),
+                'reason' => self::npmAuditFailureReason($process->getExitCode(), $process->getErrorOutput()),
             ];
         }
 
@@ -222,38 +220,37 @@ final class DependenciesCollector implements ContextCollector, FilterableCollect
     }
 
     /**
-     * Explain a failed `composer audit --format=json` run using the process
-     * exit code and stderr, so agents do not treat a network or Composer
-     * error as a JSON parsing problem.
+     * Process diagnostics can include private manifest excerpts, URLs and local paths.
+     * Only return fixed descriptions and the exit code to evidence consumers.
      */
     public static function composerAuditFailureReason(?int $exitCode, string $stdout, string $stderr): string
     {
         $exit = $exitCode ?? -1;
-        $stderr = self::truncateDiagnostic($stderr);
 
-        if ($stderr !== '') {
-            return "composer audit failed (exit {$exit}): {$stderr}";
+        if (trim($stderr) === '') {
+            return trim($stdout) === ''
+                ? "composer audit produced no parseable JSON output (exit {$exit})"
+                : "composer audit produced an invalid report (exit {$exit})";
         }
 
-        $stdout = self::truncateDiagnostic($stdout);
+        $reason = "composer audit failed (exit {$exit})";
 
-        if ($stdout !== '') {
-            return "composer audit produced no parseable JSON output (exit {$exit}): {$stdout}";
-        }
-
-        return "composer audit produced no parseable JSON output (exit {$exit})";
+        return match (true) {
+            str_contains($stderr, 'curl error') => $reason.': download error',
+            str_contains($stderr, 'does not contain valid JSON') => $reason.': invalid JSON input',
+            default => $reason,
+        };
     }
 
-    private static function truncateDiagnostic(string $value, int $limit = 300): string
+    public static function npmAuditFailureReason(?int $exitCode, string $stderr): string
     {
-        $normalized = preg_replace('/\s+/', ' ', trim($value));
-        $value = is_string($normalized) ? $normalized : trim($value);
+        $exit = $exitCode ?? -1;
 
-        if (strlen($value) <= $limit) {
-            return $value;
+        if (str_contains($stderr, 'code ENOLOCK')) {
+            return "npm audit failed (exit {$exit}): lockfile unavailable";
         }
 
-        return rtrim(substr($value, 0, $limit - 3)).'...';
+        return "npm audit produced no parseable vulnerability report (exit {$exit})";
     }
 
     /**

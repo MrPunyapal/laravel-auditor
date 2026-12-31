@@ -11,25 +11,28 @@ it('scopes schema collection away from an empty listing', function () {
     expect(DatabaseSchemaCollector::hasSchemaScope([]))->toBeFalse();
 });
 
-it('explains composer audit failures with the exit code and stderr', function () {
-    expect(DependenciesCollector::composerAuditFailureReason(
-        100,
-        '',
-        "curl error 7 while downloading https://packagist.org/api/security-advisories/\nFailed to download",
-    ))->toBe('composer audit failed (exit 100): curl error 7 while downloading https://packagist.org/api/security-advisories/ Failed to download');
+it('keeps Composer failure categories and exit codes without exposing process output', function () {
+    $private = 'https://example.invalid/private?token=synthetic-marker';
 
-    expect(DependenciesCollector::composerAuditFailureReason(2, '{"broken":', ''))
-        ->toBe('composer audit produced no parseable JSON output (exit 2): {"broken":');
-
+    expect(DependenciesCollector::composerAuditFailureReason(100, '', "curl error 7 while downloading {$private}"))
+        ->toBe('composer audit failed (exit 100): download error');
+    expect(DependenciesCollector::composerAuditFailureReason(1, '', "composer.json does not contain valid JSON\n{$private}"))
+        ->toBe('composer audit failed (exit 1): invalid JSON input');
+    expect(DependenciesCollector::composerAuditFailureReason(2, '{"broken":"synthetic-marker', ''))
+        ->toBe('composer audit produced an invalid report (exit 2)');
     expect(DependenciesCollector::composerAuditFailureReason(null, '', ''))
         ->toBe('composer audit produced no parseable JSON output (exit -1)');
+    expect(DependenciesCollector::composerAuditFailureReason(1, $private, "private-marker\xFF"))
+        ->toBe('composer audit failed (exit 1)');
+});
 
-    $long = str_repeat('x', 400);
-    $reason = DependenciesCollector::composerAuditFailureReason(1, '', $long);
-
-    expect($reason)->toStartWith('composer audit failed (exit 1): ')
-        ->and(strlen($reason))->toBeLessThan(400)
-        ->and($reason)->toEndWith('...');
+it('keeps npm audit exit codes without exposing registry diagnostics or log paths', function () {
+    expect(DependenciesCollector::npmAuditFailureReason(1, "npm error code ENOLOCK\nLog: /private/marker"))
+        ->toBe('npm audit failed (exit 1): lockfile unavailable');
+    expect(DependenciesCollector::npmAuditFailureReason(2, 'npm warn audit private-marker'))
+        ->toBe('npm audit produced no parseable vulnerability report (exit 2)');
+    expect(DependenciesCollector::npmAuditFailureReason(null, ''))
+        ->toBe('npm audit produced no parseable vulnerability report (exit -1)');
 });
 
 it('builds the Composer command for installed and locked audits', function () {
