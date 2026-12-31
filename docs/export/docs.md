@@ -943,6 +943,8 @@ Advisories become `AUD-DEP-001` security findings with stable IDs. `--include-ab
 
 For optional npm 7+ production auditing, set `context.npm_audit` to `true`. It requires `package.json` and `package-lock.json` or `npm-shrinkwrap.json`. The collector runs `npm audit --json --omit=dev --ignore-scripts` and returns `npm_audit.available`, `count`, and `vulnerabilities`, or an unavailable reason. Yarn and pnpm lockfiles are not supported. Both scanners are read-only: they do not install, update, or fix dependencies.
 
+When a scanner fails, the dependencies collector reports a fixed reason and the process exit code when available. Inspect detailed diagnostics locally. Raw failure output and process exception messages are omitted from the reason.
+
 Composer context preserves `advisories`, `ignored_advisories`, `abandoned`, `filter`, `cooldown`, and `unreachable_repositories`. An unavailable audit or `complete: false` is not a clean security result. See [Scheduled dependency security checks](security-monitoring.md) for a consumer GitHub Actions example.
 ## Configuration
 
