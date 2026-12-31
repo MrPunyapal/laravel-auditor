@@ -125,8 +125,15 @@ php artisan auditor:rules --json
 
 ## Render reports
 
+Preview a report using the bundled sample findings:
+
 ```bash
 php artisan auditor:report --example
+```
+
+Render a report from your own findings:
+
+```bash
 php artisan auditor:report --findings=storage/auditor-findings.json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=sarif
