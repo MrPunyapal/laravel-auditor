@@ -4,7 +4,28 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
 use LaravelAuditor\Audit\Enums\AuditDomain;
+use LaravelAuditor\Audit\Rules\RuleRegistry;
 use LaravelAuditor\Facades\LaravelAuditor;
+
+it('fails JSON output without disclosing unencodable custom rule metadata', function () {
+    $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'auditor-json-'.bin2hex(random_bytes(8));
+    mkdir($dir);
+    $file = $dir.DIRECTORY_SEPARATOR.'extra.php';
+
+    try {
+        file_put_contents($file, '<?php return [["id" => "AUD-X-999", "name" => "private-marker\xFF", "domain" => "testing", "severity" => "low", "confidence" => "low", "description" => "extra"]];');
+        config(['laravel-auditor.rules' => [$dir]]);
+        $this->app->forgetInstance(RuleRegistry::class);
+
+        $exit = Artisan::call('auditor:rules', ['--json' => true]);
+
+        expect($exit)->toBe(1)
+            ->and(Artisan::output())->toContain('Could not encode audit rules as JSON.')->not->toContain('private-marker');
+    } finally {
+        unlink($file);
+        rmdir($dir);
+    }
+});
 
 it('lists rules in a table and accepts a domain filter', function () {
     $this->artisan('auditor:rules')

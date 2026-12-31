@@ -66,10 +66,18 @@ class AuditorRulesCommand extends Command
         }
 
         if ($this->option('json')) {
-            $this->line((string) json_encode(
+            $json = json_encode(
                 array_map(static fn (RuleDefinition $rule): array => $rule->toArray(), $rules),
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES,
-            ));
+            );
+
+            if ($json === false) {
+                $this->components->error('Could not encode audit rules as JSON.');
+
+                return self::FAILURE;
+            }
+
+            $this->line($json);
 
             return self::SUCCESS;
         }
