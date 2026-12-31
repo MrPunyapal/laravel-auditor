@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LaravelAuditor\MCP;
 
+use JsonException;
 use LaravelAuditor\Context\ContextCollector;
 use LaravelAuditor\Context\FilterableCollector;
 use stdClass;
@@ -67,7 +68,7 @@ final class McpTool
                         'type' => 'text',
                         // Compact encoding keeps payloads token-lean without
                         // dropping a single field from the collected data.
-                        'text' => (string) json_encode($result, JSON_UNESCAPED_SLASHES),
+                        'text' => json_encode($result, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                     ],
                 ],
             ];
@@ -76,7 +77,9 @@ final class McpTool
                 'content' => [
                     [
                         'type' => 'text',
-                        'text' => 'Error collecting context: '.$e->getMessage(),
+                        'text' => $e instanceof JsonException
+                            ? 'Could not encode tool output as JSON.'
+                            : 'Error collecting context: '.$e->getMessage(),
                     ],
                 ],
                 'isError' => true,
