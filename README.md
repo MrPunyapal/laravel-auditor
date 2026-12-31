@@ -354,10 +354,17 @@ Use `auditor:snapshot --with-provenance` to record Git and runtime metadata. Wit
 
 ## Reporting and diagnostics
 
+Preview the bundled sample report:
+
+```bash
+php artisan auditor:report --example
+```
+
+For your project's reports and diagnostics:
+
 ```bash
 php artisan auditor:status
 php artisan auditor:report
-php artisan auditor:report --example
 php artisan auditor:report --format=json
 php artisan auditor:report --format=text
 php artisan auditor:report --findings=storage/auditor-findings.json --output=storage/auditor-report.md
@@ -369,7 +376,9 @@ php artisan auditor:ci --findings=storage/auditor-findings.json --baseline=stora
 
 Finding, report, and baseline JSON schemas live in `resources/auditor/schema`. See the [findings docs](https://mrpunyapal.github.io/laravel-auditor/findings/).
 
-`auditor:report` does not invent findings. The agent produces findings; the command renders them as Markdown, JSON, or CLI text with project facts, domain scope, counts, key risks, evidence, and recommendations.
+`auditor:report` does not invent findings. The agent produces findings; the command renders them with project facts, domain scope, counts, key risks, evidence, and recommendations.
+
+Formats: `markdown`, `json`, `text`, `sarif`.
 
 ### Scoping a run to a branch or to uncommitted work
 
