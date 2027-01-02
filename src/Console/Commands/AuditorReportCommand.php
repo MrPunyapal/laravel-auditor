@@ -25,7 +25,7 @@ class AuditorReportCommand extends Command
      */
     protected $signature = 'auditor:report
         {--findings= : Path to a JSON file containing findings}
-        {--example : Render the packaged example findings}
+        {--example : Preview a report using sample findings.}
         {--format= : Output format (markdown, json, text, sarif, github)}
         {--output= : Write the report to a file instead of stdout}
         {--baseline= : Compare findings with a saved baseline}
@@ -35,7 +35,7 @@ class AuditorReportCommand extends Command
     /**
      * The command description.
      */
-    protected $description = 'Generate an audit report.';
+    protected $description = 'Render a report from existing findings.';
 
     public function __construct(
         private readonly ProjectContext $project,

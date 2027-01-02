@@ -60,7 +60,7 @@ class AuditorStatusCommand extends Command
 
         if ($this->boost->isInstalled()) {
             $this->components->twoColumnDetail('Laravel Boost', $this->boost->version() ?? 'installed');
-            $this->components->twoColumnDetail('Mechanism', 'Third-party guidelines/skills via Boost');
+            $this->components->twoColumnDetail('Integration method', 'Third-party guidelines/skills via Boost');
 
             $selection = $this->boostSelection();
             $this->components->twoColumnDetail('Auditor in boost.json', $selection);
@@ -73,7 +73,7 @@ class AuditorStatusCommand extends Command
             }
         } else {
             $this->components->twoColumnDetail('Laravel Boost', 'not installed');
-            $this->components->twoColumnDetail('Mechanism', 'Standalone installer / resources');
+            $this->components->twoColumnDetail('Integration method', 'Standalone installer / resources');
             $this->components->twoColumnDetail(
                 'Standalone resources',
                 $this->files->isDirectory(base_path($this->resourcesTarget())) ? 'present' : 'not prepared (run `auditor:install`)',
