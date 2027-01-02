@@ -8,7 +8,7 @@ It is an **early 0.x development tool**. It is **not** an autonomous scanner, a 
 
 PHP package requirements: **PHP 8.3+** and **Laravel 12 or 13**. See [tested combinations](../overview/architecture.md); Laravel 13 is tested with PHP 8.4–8.6, including PHP 8.6 compatibility testing beyond Laravel's published support ceiling. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
 
-This guide describes the published PHP v0.8.0 Composer package only. See the [product overview](../overview/index.md) for Rust and Go.
+This guide covers the PHP Composer package. See [releases](https://github.com/MrPunyapal/laravel-auditor/releases) for published versions and the [product overview](../overview/index.md) for Rust and Go.
 
 ## Why it exists
 
@@ -37,7 +37,7 @@ Discover → Scope → Investigate → Verify → Report
 
 **Verify.** Before reporting a high-severity finding, the agent verifies it against actual routes, middleware, models, schema, config, or tests. If verification fails, the finding is labeled with lower confidence.
 
-**Report.** The agent produces structured findings with evidence. Laravel Auditor renders them as Markdown, JSON, text, or SARIF.
+**Report.** The agent produces structured findings with evidence. Laravel Auditor renders them as Markdown, JSON, text, or SARIF, or emits GitHub Actions annotations.
 
 ## What the package provides
 
@@ -51,7 +51,7 @@ Laravel Auditor contributes seven things to the audit:
 | **Context collectors** | 13 read-only collectors that provide deterministic Laravel facts (routes, models, schema, etc.) |
 | **MCP server** | A bridge that lets a supported AI agent call the context tools directly |
 | **Finding schema** | A structured format for findings with severity, confidence, evidence, and recommendations |
-| **Report and CI tooling** | Commands that render findings as Markdown, JSON, text, or SARIF, and gate CI on severity, with optional GitHub Actions annotations |
+| **Report and CI tooling** | Commands that render reports, emit GitHub Actions annotations, and gate CI on severity |
 
 ## What the AI agent provides
 
@@ -358,15 +358,24 @@ php artisan auditor:rules --json
 
 ## Render reports
 
+Preview a report using bundled sample findings (not findings from your project):
+
 ```bash
 php artisan auditor:report --example
+```
+
+Render a report from your own findings:
+
+```bash
 php artisan auditor:report --findings=storage/auditor-findings.json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=sarif
 php artisan auditor:report --findings=storage/auditor-findings.json --output=storage/auditor-report.md
 ```
 
-Formats: `markdown`, `json`, `text`, `sarif`.
+Report formats: `markdown`, `json`, `text`, `sarif`, `github` (see [GitHub Actions annotations](github-annotations.md); this is not a full report).
+
+Without `--findings` or `--example`, no findings are loaded; this is not a completed audit.
 
 Reports include project facts, severity and domain counts, a **P0-P3 priority synthesis**, evidence, and recommendations. See [Findings and reports](findings.md).
 
@@ -377,7 +386,7 @@ php artisan auditor:ci --findings=storage/auditor-findings.json --fail-on=high
 php artisan auditor:ci --findings=storage/auditor-findings.json --fail-on=high --format=sarif --output=auditor.sarif
 ```
 
-CI output formats: `text`, `json`, `sarif`.
+CI output formats: `text`, `json`, `sarif`, `github`.
 
 The `--fail-on` threshold accepts: `critical`, `high`, `medium`, `low`, `info`.
 
@@ -1071,7 +1080,7 @@ creates finding (JSON)
    ↓
 Auditor loads and validates the finding
    ↓
-Auditor renders it as Markdown, JSON, text, or SARIF
+Auditor renders reports or emits GitHub Actions annotations
 ```
 
 ## Finding schema
@@ -1167,15 +1176,22 @@ Every promoted ID appears exactly once in the priority synthesis.
 
 ## Reports
 
-The agent writes findings as JSON. Auditor renders them:
+Preview a report using bundled sample findings (not findings from your project):
+
+```bash
+php artisan auditor:report --example
+```
+
+Render a report from your own findings. The agent writes findings as JSON; Auditor renders them:
 
 ```bash
 php artisan auditor:report --findings=storage/auditor-findings.json --format=markdown
 php artisan auditor:report --findings=storage/auditor-findings.json --format=json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=text
 php artisan auditor:report --findings=storage/auditor-findings.json --format=sarif
-php artisan auditor:report --example
 ```
+
+The `github` format emits [GitHub Actions annotations](github-annotations.md) instead of a full report. Without `--findings` or `--example`, no findings are loaded; this is not a completed audit.
 
 Reports include project facts, severity and domain counts, a priority synthesis, key risks, and all findings with evidence and recommendations.
 
