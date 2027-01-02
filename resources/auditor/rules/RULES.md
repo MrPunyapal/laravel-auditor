@@ -28,6 +28,7 @@ The V1 rules intentionally favor a smaller, trustworthy set over volume. See the
 | AUD-SEC-016 | Unverified externally triggered webhook | high | medium |
 | AUD-SEC-017 | CSP permits unprotected inline scripts | medium | medium |
 | AUD-SEC-018 | New password not checked against known breaches | low | medium |
+| AUD-SEC-019 | Security events not logged, traceable, or alerted on | medium | medium |
 | AUD-DEP-001 | Known vulnerable dependency | high | high |
 | AUD-DEP-007 | Known vulnerable npm dependency | high | high |
 
@@ -42,6 +43,8 @@ For AI SDK and MCP tools, `AUD-SEC-001` also covers model-supplied record IDs wh
 `AUD-SEC-002` also covers direct Eloquent builder updates. A restrictive `$fillable` protects instance mass assignment only. Identify a sensitive column the client can set without permission before reporting.
 
 `AUD-SEC-011` requires a state change reachable from an untrusted origin using browser credentials or creating an unwanted session. Check Laravel 13 origin verification and token fallback before reporting a missing token.
+
+`AUD-SEC-019` covers OWASP A09:2025. It follows a specific security event (repeated authentication failure, denied access, sensitive or administrative action) to its record and its alert, and checks that the record supports incident reconstruction, resists alteration, and contains no secrets. A `Log::warning()` call or an installed audit package is not proof of compliance, and controls configured outside the repository are listed as unverified rather than missing. It owns secrets written to security and audit records; every other exposure stays with `AUD-SEC-003`.
 
 ## Performance
 
