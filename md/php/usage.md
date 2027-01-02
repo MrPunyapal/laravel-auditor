@@ -125,15 +125,24 @@ php artisan auditor:rules --json
 
 ## Render reports
 
+Preview a report using bundled sample findings (not findings from your project):
+
 ```bash
 php artisan auditor:report --example
+```
+
+Render a report from your own findings:
+
+```bash
 php artisan auditor:report --findings=storage/auditor-findings.json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=sarif
 php artisan auditor:report --findings=storage/auditor-findings.json --output=storage/auditor-report.md
 ```
 
-Formats: `markdown`, `json`, `text`, `sarif`.
+Report formats: `markdown`, `json`, `text`, `sarif`, `github` (see [GitHub Actions annotations](github-annotations.md); this is not a full report).
+
+Without `--findings` or `--example`, no findings are loaded; this is not a completed audit.
 
 Reports include project facts, severity and domain counts, a **P0-P3 priority synthesis**, evidence, and recommendations. See [Findings and reports](findings.md).
 
@@ -144,7 +153,7 @@ php artisan auditor:ci --findings=storage/auditor-findings.json --fail-on=high
 php artisan auditor:ci --findings=storage/auditor-findings.json --fail-on=high --format=sarif --output=auditor.sarif
 ```
 
-CI output formats: `text`, `json`, `sarif`.
+CI output formats: `text`, `json`, `sarif`, `github`.
 
 The `--fail-on` threshold accepts: `critical`, `high`, `medium`, `low`, `info`.
 

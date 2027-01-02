@@ -14,7 +14,7 @@ It is an **early 0.x development tool**. It is **not** an autonomous scanner, a 
 
 PHP package requirements: **PHP 8.3+** and **Laravel 12 or 13**. See [tested combinations](../overview/architecture.md); Laravel 13 is tested with PHP 8.4–8.6, including PHP 8.6 compatibility testing beyond Laravel's published support ceiling. Documented command, config, MCP, finding, and rule interfaces are maintained for backward compatibility across 0.x releases.
 
-This guide describes the published PHP v0.8.0 Composer package only. See the [product overview](../overview/index.md) for Rust and Go.
+This guide covers the PHP Composer package. See [releases](https://github.com/MrPunyapal/laravel-auditor/releases) for published versions and the [product overview](../overview/index.md) for Rust and Go.
 
 ## Why it exists
 
@@ -43,7 +43,7 @@ Discover → Scope → Investigate → Verify → Report
 
 **Verify.** Before reporting a high-severity finding, the agent verifies it against actual routes, middleware, models, schema, config, or tests. If verification fails, the finding is labeled with lower confidence.
 
-**Report.** The agent produces structured findings with evidence. Laravel Auditor renders them as Markdown, JSON, text, or SARIF.
+**Report.** The agent produces structured findings with evidence. Laravel Auditor renders them as Markdown, JSON, text, or SARIF, or emits GitHub Actions annotations.
 
 ## What the package provides
 
@@ -57,7 +57,7 @@ Laravel Auditor contributes seven things to the audit:
 | **Context collectors** | 13 read-only collectors that provide deterministic Laravel facts (routes, models, schema, etc.) |
 | **MCP server** | A bridge that lets a supported AI agent call the context tools directly |
 | **Finding schema** | A structured format for findings with severity, confidence, evidence, and recommendations |
-| **Report and CI tooling** | Commands that render findings as Markdown, JSON, text, or SARIF, and gate CI on severity, with optional GitHub Actions annotations |
+| **Report and CI tooling** | Commands that render reports, emit GitHub Actions annotations, and gate CI on severity |
 
 ## What the AI agent provides
 
