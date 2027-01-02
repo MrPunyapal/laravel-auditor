@@ -29,7 +29,7 @@ creates finding (JSON)
    ↓
 Auditor loads and validates the finding
    ↓
-Auditor renders it as Markdown, JSON, text, or SARIF
+Auditor renders reports or emits GitHub Actions annotations
 ```
 
 ## Finding schema
@@ -125,15 +125,22 @@ Every promoted ID appears exactly once in the priority synthesis.
 
 ## Reports
 
-The agent writes findings as JSON. Auditor renders them:
+Preview a report using bundled sample findings (not findings from your project):
+
+```bash
+php artisan auditor:report --example
+```
+
+Render a report from your own findings. The agent writes findings as JSON; Auditor renders them:
 
 ```bash
 php artisan auditor:report --findings=storage/auditor-findings.json --format=markdown
 php artisan auditor:report --findings=storage/auditor-findings.json --format=json
 php artisan auditor:report --findings=storage/auditor-findings.json --format=text
 php artisan auditor:report --findings=storage/auditor-findings.json --format=sarif
-php artisan auditor:report --example
 ```
+
+The `github` format emits [GitHub Actions annotations](github-annotations.md) instead of a full report. Without `--findings` or `--example`, no findings are loaded; this is not a completed audit.
 
 Reports include project facts, severity and domain counts, a priority synthesis, key risks, and all findings with evidence and recommendations.
 

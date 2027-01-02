@@ -354,13 +354,13 @@ Use `auditor:snapshot --with-provenance` to record Git and runtime metadata. Wit
 
 ## Reporting and diagnostics
 
-Preview the bundled sample report:
+Preview a report using bundled sample findings (not findings from your project):
 
 ```bash
 php artisan auditor:report --example
 ```
 
-For your project's reports and diagnostics:
+For project context, supplied findings, and diagnostics:
 
 ```bash
 php artisan auditor:status
@@ -376,9 +376,9 @@ php artisan auditor:ci --findings=storage/auditor-findings.json --baseline=stora
 
 Finding, report, and baseline JSON schemas live in `resources/auditor/schema`. See the [findings docs](https://mrpunyapal.github.io/laravel-auditor/findings/).
 
-`auditor:report` does not invent findings. The agent produces findings; the command renders them with project facts, domain scope, counts, key risks, evidence, and recommendations.
+`auditor:report` does not invent findings. The agent produces findings; the command renders the supplied findings. Without `--findings` or `--example`, no findings are loaded; this is not a completed audit.
 
-Formats: `markdown`, `json`, `text`, `sarif`.
+Report formats: `markdown`, `json`, `text`, `sarif`, `github` (GitHub Actions annotations, not a full report).
 
 ### Scoping a run to a branch or to uncommitted work
 
@@ -394,7 +394,7 @@ The ref has to exist locally. In GitHub Actions, check out with `fetch-depth: 0`
 
 A finding is in scope when its `evidence` or `affected_resources` reference a changed file. A finding with no file reference is kept. The scope uses the same `changed_files` ignore list and file cap as the collector, and each run reports how many files and findings it considered. If git cannot resolve the scope, or the change set exceeds `changed_files.max_files`, the command fails with a reason instead of reporting everything or gating on a partial list.
 
-There is no web dashboard. Reports are CLI, Markdown, JSON, or SARIF.
+There is no web dashboard.
 
 ## Architecture
 
